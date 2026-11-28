@@ -1,5 +1,6 @@
 #include <pstdlib.h>
-#include <time.h>
+
+#include <ltdl.h>
 
 #include <pheonix-engine.h>
 #include <err-codes.h>
@@ -346,6 +347,7 @@ static void enginef_cleanup(void) {
     px_ws_shutdown();
 
 	if (engine_exec_path) { dealloc(engine_exec_path); engine_exec_path = NULL; }
+	lt_dlexit();
 }
 
 static bool enginef_init_dropdowns(void) {
@@ -724,11 +726,8 @@ static double enginef_core_get_time(void) {
 
 int main(int argc, char** argv) {
 	__stdlib_plib_connector_init(argc, argv);
-
-	#ifdef USE_DETOUR
-		detour_api = detour_init(argv);
-		if (!detour_api) return ERR_LOADER_INITIALIZATION_FAILED;
-	#endif
+	if (lt_dlinit() < 0) return ERR_MAIN_INIT_FAILED;
+	if (!aexitf(enginef_cleanup)) return ERR_MAIN_INIT_FAILED;
 	
     // Important Variables
     t_err_codes last_err = ERR_SUCCESS;
@@ -958,8 +957,7 @@ int main(int argc, char** argv) {
         last_err = px_ws_poll(&engine_window_main);
         if (last_err != ERR_SUCCESS) {
             fprints(s_stderr, "Error: Failed to poll events! (%u)\n", last_err);
-            enginef_cleanup();
-            return last_err;
+            return last_err; // Will cleanup
         }
 
         PX_WEvent ev;
@@ -1117,9 +1115,6 @@ int main(int argc, char** argv) {
         px_ws_set_mouse_locked(&engine_window_main, false);
         engine_mouse_locked = false;
     }
-
-    // Cleanup
-    enginef_cleanup();
 
     return ERR_SUCCESS;
 }

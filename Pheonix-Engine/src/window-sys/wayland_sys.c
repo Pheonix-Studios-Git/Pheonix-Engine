@@ -10,7 +10,7 @@
 #include <unistd.h>
 #include <fcntl.h>
 #include <sys/mman.h>
-#include <dlfcn.h>
+#include <ltdl.h>
 
 #include <window-sys.h>
 #include <err-codes.h>
@@ -158,7 +158,7 @@ struct wayland_lib {
 	const struct wl_interface* shm_pool_interface;
 	const struct wl_interface* output_interface;
 
-	void* lib;
+	lt_dlhandle lib;
 };
 
 static void wl_reg_handle_global(void* data, struct wl_registry* wl_registry, uint32_t name, const char* interface, uint32_t version);
@@ -353,14 +353,14 @@ static int64_t wl_allocate_shm_file(size_t size) {
 __attribute__((unused))
 static t_err_codes wayland_init(void) {
 	// Load lib
-	g_wl_lib.lib = dlopen("libwayland-client.so.0", RTLD_LAZY);
+	g_wl_lib.lib = lt_dlopen("libwayland-client.so.0");
 	if (!g_wl_lib.lib) {
-		fprints(s_stderr, "[Wayland] Failed to load library 'libwayland-client.so.0': %s\n", dlerror());
+		fprints(s_stderr, "[Wayland] Failed to load library 'libwayland-client.so.0': %s\n", lt_dlerror());
 		return ERR_WS_INIT_FAILED;
 	}
 
 	#define WL_LOAD_SYMBOL(lib, fn, name) { \
-		*(void**)(&(fn)) = dlsym((lib), (name)); \
+		*(void**)(&(fn)) = lt_dlsym((lib), (name)); \
 		if (!(fn)) { \
 			fprints(s_stderr, "[Wayland] Failed to find symbol '%s'\n", (name)); \
 			goto lib_load_fail; \
@@ -368,7 +368,7 @@ static t_err_codes wayland_init(void) {
 	}
 
 	#define WL_LOAD_DATA_SYMBOL(lib, var, name) { \
-		*(void**)(&(var)) = dlsym((lib), (name)); \
+		*(void**)(&(var)) = lt_dlsym((lib), (name)); \
 		if (!(var)) { \
 			fprints(s_stderr, "[Wayland] Failed to find symbol '%s'\n", (name)); \
 			goto lib_load_fail; \
@@ -486,7 +486,7 @@ static t_err_codes wayland_init(void) {
 	}
 	init_failed:
 	lib_load_fail: {
-		if (g_wl_lib.lib) dlclose(g_wl_lib.lib);
+		if (g_wl_lib.lib) lt_dlclose(g_wl_lib.lib);
 		fillbuf(&g_wl_lib, 0, sizeof(struct wayland_lib));
 		return ERR_WS_INIT_FAILED;
 	}
@@ -519,7 +519,7 @@ static void wayland_shutdown(void) {
 		g_shm_fd = -1;
 	}
 	
-	dlclose(g_wl_lib.lib);
+	lt_dlclose(g_wl_lib.lib);
 	fillbuf(&g_wl_lib, 0, sizeof(struct wayland_lib));
 }
 

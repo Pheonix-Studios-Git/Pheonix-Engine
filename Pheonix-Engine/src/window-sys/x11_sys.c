@@ -4,7 +4,7 @@
 
 #include <unistd.h>
 #include <time.h>
-#include <dlfcn.h>
+#include <ltdl.h>
 
 #include <pheonix-engine.h>
 #include <window-sys.h>
@@ -53,9 +53,9 @@ struct winarray {
 };
 
 struct x11_lib {
-    void* x11;
-    void* xrender;
-    void* gl;
+    lt_dlhandle x11;
+    lt_dlhandle xrender;
+    lt_dlhandle gl;
 
     // XLib
     Display* (*XOpenDisplay)(const char*);
@@ -432,14 +432,30 @@ static GLXFBConfig x11_choose_fb_config(Display* display) {
 
 static t_err_codes x11_init(void) {
 	struct x11_lib xlib = {0};
-	xlib.x11 = dlopen("libX11.so.6", RTLD_LAZY | RTLD_LOCAL);
-	xlib.gl = dlopen("libGL.so.1", RTLD_LAZY | RTLD_LOCAL);
-	xlib.xrender = dlopen("libXrender.so.1", RTLD_LAZY | RTLD_LOCAL);
+	xlib.x11 = lt_dlopen("libX11.so.6");
+	if (!xlib.x11) {
+		fprints(s_stderr, "[X11] Failed to load libX11: %s\n", lt_dlerror());
+		goto failure;
+	}
+
+	xlib.gl = lt_dlopen("libGL.so.1");
+	if (!xlib.gl) {
+    	fprints(s_stderr, "[X11] Failed to load libGL: %s\n", lt_dlerror());
+    	goto failure;
+	}
+
+	xlib.xrender = lt_dlopen("libXrender.so.1");
+	if (!xlib.xrender) {
+    	fprints(s_stderr, "[X11] Failed to load libXrender: %s\n", lt_dlerror());
+    	goto failure;
+	}
 
 	#define LOAD_SYM(lib, fn, name) { \
-		*(void**)(&(fn)) = dlsym((lib), (name)); \
+		lt_dlerror(); \
+		*(void **)(&(fn)) = lt_dlsym((lib), (name)); \
 		if (!(fn)) { \
-			fprints(s_stderr, "[X11] Failed to find symbol '%s'\n", (name)); \
+			const char *err = lt_dlerror(); \
+			fprints(s_stderr, "[X11] Failed to find symbol '%s': %s\n", (name), err ? err : "Unknown error"); \
 			goto failure; \
 		} \
 	}
@@ -544,9 +560,9 @@ static t_err_codes x11_init(void) {
 			g_display = NULL;
 		}
 
-		if (xlib.x11) dlclose(xlib.x11);
-		if (xlib.gl) dlclose(xlib.gl);
-		if (xlib.xrender) dlclose(xlib.xrender);
+		if (xlib.x11) lt_dlclose(xlib.x11);
+		if (xlib.gl) lt_dlclose(xlib.gl);
+		if (xlib.xrender) lt_dlclose(xlib.xrender);
 
 		fillbuf(&g_xlib, 0, sizeof(struct x11_lib));
 		return ERR_WS_INIT_FAILED;
@@ -561,9 +577,9 @@ static void x11_shutdown(void) {
         g_display = NULL;
     }
 
-	if (g_xlib.x11) dlclose(g_xlib.x11);
-	if (g_xlib.gl) dlclose(g_xlib.gl);
-	if (g_xlib.xrender) dlclose(g_xlib.xrender);
+	if (g_xlib.x11) lt_dlclose(g_xlib.x11);
+	if (g_xlib.gl) lt_dlclose(g_xlib.gl);
+	if (g_xlib.xrender) lt_dlclose(g_xlib.xrender);
 	fillbuf(&g_xlib, 0, sizeof(struct x11_lib));
 }
 

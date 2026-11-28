@@ -1,6 +1,6 @@
 #include <pstdlib.h>
 
-#include <dlfcn.h>
+#include <ltdl.h>
 #include <cglm/cglm.h>
 
 #define __PHEONIX_ENGINE__WINDOW_SYS__VULKAN_SPECIFIC_INC__
@@ -18,7 +18,7 @@
 #include <rendering-sys/internal.h>
 
 struct vulkan_loader {
-	void* lib;
+	lt_dlhandle lib;
 	PFN_vkGetInstanceProcAddr GetInstanceProcAddr;
 	
 	PFN_vkCreateInstance CreateInstance;
@@ -659,16 +659,16 @@ t_err_codes px_rs_vk_init(PX_WContext* ctx) {
 	if (gr_vk_loader.loaded && gr_vk_loader.lib) return ERR_SUCCESS;
 
 	struct vulkan_loader vkli = {0};
-	vkli.lib = dlopen("libvulkan.so.1", RTLD_NOW | RTLD_LOCAL);
+	vkli.lib = lt_dlopen("libvulkan.so.1");
 	if (!vkli.lib) {
-		const char* err = dlerror();
+		const char* err = lt_dlerror();
 		fprints(s_stderr, "[Vulkan] Failed to load libvulkan.so.1\n");
-		fprints(s_stderr, "[Vulkan] dlerror: %s\n", err ? err : "unknown error");
+		fprints(s_stderr, "[Vulkan] lt_dlerror: %s\n", err ? err : "unknown error");
 
 		return ERR_VK_LIB_LOAD_FAILED;
 	}
 
-	vkli.GetInstanceProcAddr = (PFN_vkGetInstanceProcAddr)dlsym(vkli.lib, "vkGetInstanceProcAddr");
+	vkli.GetInstanceProcAddr = (PFN_vkGetInstanceProcAddr)lt_dlsym(vkli.lib, "vkGetInstanceProcAddr");
 	if (!vkli.GetInstanceProcAddr) {
 		fprints(s_stderr, "[Vulkan] Failed to find symbol 'vkGetInstanceProcAddr'\n");
 		goto fail;
@@ -971,14 +971,14 @@ t_err_codes px_rs_vk_init(PX_WContext* ctx) {
 	return ERR_SUCCESS;
 
 	fail: {
-		dlclose(vkli.lib);
+		lt_dlclose(vkli.lib);
 		return ERR_VK_LIB_LOAD_FAILED;
 	}
 
 	late_fail: {
 		gr_vk_loader = (struct vulkan_loader){0};
 
-		dlclose(vkli.lib);
+		lt_dlclose(vkli.lib);
 		return late_err_code;
 	}
 }
@@ -1000,7 +1000,7 @@ void px_rs_vk_shutdown(void) {
     }
 	if (gr_vk_base->instance != VK_NULL_HANDLE && gr_vk_loader.DestroyInstance) gr_vk_loader.DestroyInstance(gr_vk_base->instance, VK_NULL_HANDLE);
 
-	dlclose(gr_vk_loader.lib);
+	lt_dlclose(gr_vk_loader.lib);
 
 	gr_vk_loader = (struct vulkan_loader){0};
 	gr_vk_base_raw = (struct base_renderer){0};

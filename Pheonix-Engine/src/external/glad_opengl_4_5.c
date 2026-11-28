@@ -75,8 +75,8 @@ void close_gl(void) {
     }
 }
 #else
-#include <dlfcn.h>
-static void* libGL;
+#include <ltdl.h>
+static lt_dlhandle libGL;
 
 #if !defined(__APPLE__) && !defined(__HAIKU__)
 typedef void* (APIENTRYP PFNGLXGETPROCADDRESSPROC_PRIVATE)(const char*);
@@ -98,13 +98,13 @@ int open_gl(void) {
 
     unsigned int index = 0;
     for(index = 0; index < (sizeof(NAMES) / sizeof(NAMES[0])); index++) {
-        libGL = dlopen(NAMES[index], RTLD_NOW | RTLD_GLOBAL);
+        libGL = lt_dlopen(NAMES[index]);
 
         if(libGL != NULL) {
 #if defined(__APPLE__) || defined(__HAIKU__)
             return 1;
 #else
-            gladGetProcAddressPtr = (PFNGLXGETPROCADDRESSPROC_PRIVATE)dlsym(libGL,
+            gladGetProcAddressPtr = (PFNGLXGETPROCADDRESSPROC_PRIVATE)lt_dlsym(libGL,
                 "glXGetProcAddressARB");
             return gladGetProcAddressPtr != NULL;
 #endif
@@ -117,7 +117,7 @@ int open_gl(void) {
 static
 void close_gl(void) {
     if(libGL != NULL) {
-        dlclose(libGL);
+        lt_dlclose(libGL);
         libGL = NULL;
     }
 }
@@ -137,7 +137,7 @@ void* get_proc(const char *namez) {
 #if defined(_WIN32) || defined(__CYGWIN__)
         result = (void*)GetProcAddress((HMODULE) libGL, namez);
 #else
-        result = dlsym(libGL, namez);
+        result = lt_dlsym(libGL, namez);
 #endif
     }
 

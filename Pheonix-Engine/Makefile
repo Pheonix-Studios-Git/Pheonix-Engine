@@ -61,7 +61,7 @@ INCS := -I$(INC_DIR) -I $(PSTDLIB_DIR)/inc
 
 OPT_LEVEL ?= 3
 TARGET_CPU ?= generic
-EXTRA ?= -I libs/detour -DUSE_DETOUR # Detour usage, until PDL
+EXTRA ?= 
 EXTRA_LDFLAGS ?=
 
 CPU_FLAGS :=
@@ -71,10 +71,10 @@ ifneq ($(TARGET_CPU),generic)
 endif
 
 CFLAGS := -fno-builtin -nostdlib $(CSTD) $(WARN) $(DEFS) $(INCS) -fno-strict-aliasing $(GLOBAL_MACROS) -O$(OPT_LEVEL) $(CPU_FLAGS) $(EXTRA)
-LDFLAGS := -e _start -fno-builtin -nostdlib $(EXTRA) -L $(OUT_DIR) -lpstdlib -lm -lassimp -Wl,--no-as-needed -ldl $(EXTRA_LDFLAGS)
+LDFLAGS := -e _start -fno-builtin -nostdlib $(EXTRA) -L $(OUT_DIR) -lpstdlib -lm -lassimp -lltdl -Wl,--no-as-needed -Wl,-rpath,'$$ORIGIN' $(EXTRA_LDFLAGS)
 
 # === Sources ===
-EXTRA_OBJ ?= libs/detour/loader.o # Detour usage, until PDL
+EXTRA_OBJ ?= 
 
 SRC := $(shell find $(SRC_DIR) -type f -name '*.c')
 OBJ := $(patsubst $(SRC_DIR)/%.c,$(BUILD_DIR)/%.o,$(SRC)) $(PSTDLIB_BIN_DIR)/$(OS)/$(ARCH)/psrt.o
