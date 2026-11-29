@@ -1,4 +1,5 @@
 #include <pstdlib.h>
+#include <pio.h>
 
 #include <ltdl.h>
 
@@ -104,7 +105,7 @@ static bool engine_mouse_locked = false;
 static bool engine_mouse_ignore1 = false;
 
 // Dropdowns
-static size_t engine_menu_dropdown_widget_identifier = 0;
+static usize_t engine_menu_dropdown_widget_identifier = 0;
 static PX_Dropdown engine_menu_dropdown = {
 	.text_start_offset = (const PX_Vector2){4, 8},
 	.node_spacing = 16.0f,
@@ -119,7 +120,7 @@ static PX_Dropdown engine_menu_dropdown = {
 	.visible = true,
 	.screen_pos_fixed = true
 };
-static size_t engine_scene_panel_context_menu_widget_identifier = 0;
+static usize_t engine_scene_panel_context_menu_widget_identifier = 0;
 static PX_Dropdown engine_scene_panel_context_menu = {
 	.text_start_offset = (const PX_Vector2){4, 8},
 	.node_spacing = 16.0f,
@@ -142,7 +143,7 @@ PX_EditorGrid_3D engine_3drenderer_editor_grid = {
     .color = (const PX_Color4){0x24, 0x24, 0x24, 0xFF},
     .spacing = 5.0f
 };
-static size_t engine_3drenderer_gizmo_idx;
+static usize_t engine_3drenderer_gizmo_idx;
 // Engine 2D Objects
 
 PX_EditorGrid_2D engine_2drenderer_editor_grid = {
@@ -151,7 +152,7 @@ PX_EditorGrid_2D engine_2drenderer_editor_grid = {
     .color = (const PX_Color4){0x24, 0x24, 0x24, 0xFF},
     .spacing = 5.0f
 };
-static size_t engine_2drenderer_gizmo_idx;
+static usize_t engine_2drenderer_gizmo_idx;
 
 // 3D Renderer
 PX_Scene_3D engine_3drenderer_main_scene = {0};
@@ -296,7 +297,7 @@ static void parse_args(t_args* args, int argc, char** argv) {
 }
 
 void enginef_deinit_3drenderer_main_scene(void) {
-	for (size_t i = 0; i < engine_3drenderer_main_scene.object_count; i++) {
+	for (usize_t i = 0; i < engine_3drenderer_main_scene.object_count; i++) {
 		PX_3D_Object* obj = &engine_3drenderer_main_scene.objects[i];
 
 		if (obj->properties) px_util_destroy_properties(obj->properties, &obj->properties);
@@ -313,7 +314,7 @@ void enginef_deinit_3drenderer_main_scene(void) {
 }
 
 void enginef_deinit_2drenderer_main_scene(void) {
-	for (size_t i = 0; i < engine_2drenderer_main_scene.object_count; i++) {
+	for (usize_t i = 0; i < engine_2drenderer_main_scene.object_count; i++) {
 		PX_2D_Object* obj = &engine_2drenderer_main_scene.objects[i];
 
 		if (obj->properties) px_util_destroy_properties(obj->properties, &obj->properties);
@@ -725,9 +726,15 @@ static double enginef_core_get_time(void) {
 }
 
 int main(int argc, char** argv) {
-	__stdlib_plib_connector_init(argc, argv);
-	if (lt_dlinit() < 0) return ERR_MAIN_INIT_FAILED;
-	if (!aexitf(enginef_cleanup)) return ERR_MAIN_INIT_FAILED;
+	
+	if (lt_dlinit() != 0) {
+		fprints(s_stderr, "Failed to initialize loader: %s\n", lt_dlerror());
+		return ERR_MAIN_INIT_FAILED;
+	}
+	if (!aexitf(enginef_cleanup)) {
+		fprints(s_stderr, "Failed to initialize exit handlers!\n");
+		return ERR_MAIN_INIT_FAILED;
+	}
 	
     // Important Variables
     t_err_codes last_err = ERR_SUCCESS;
@@ -832,7 +839,7 @@ int main(int argc, char** argv) {
     event_sys_init((PX_Scale2){engine_window_main_w, engine_window_main_h}, (PX_Vector2){0});
 
     // Load Fonts
-	// size_t tmp_path_len = strlen(engine_exec_path) + PX_OS_BASE_DIR_LEN + 32; // +32 because : PX_OS_PATH_SLASH + PX_OS_PATH_SLASH + main path + NULL
+	// usize_t tmp_path_len = strlen(engine_exec_path) + PX_OS_BASE_DIR_LEN + 32; // +32 because : PX_OS_PATH_SLASH + PX_OS_PATH_SLASH + main path + NULL
 	// char* tmp_path = (char*)zalloc(tmp_path_len);
 	// if (!tmp_path) {
 	// 	fperror("Error: Failed to allocate memory!\n");

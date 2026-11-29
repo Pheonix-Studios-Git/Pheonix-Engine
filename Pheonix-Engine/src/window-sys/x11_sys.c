@@ -1,6 +1,7 @@
 #ifdef __linux__
 
 #include <pstdlib.h>
+#include <pio.h>
 
 #include <unistd.h>
 #include <time.h>
@@ -371,7 +372,7 @@ static void destroy_all_windows(void) {
 }
 
 static PX_EKeycodes x11_map_keysym(KeySym sym) {
-    for (size_t i = 0; i < sizeof(g_keysym_map)/sizeof(g_keysym_map[0]); i++) {
+    for (usize_t i = 0; i < sizeof(g_keysym_map)/sizeof(g_keysym_map[0]); i++) {
         if (g_keysym_map[i].sym == sym)
             return g_keysym_map[i].key;
     }
@@ -963,7 +964,7 @@ static t_err_codes x11_create_ctx(PX_Window* win) {
 
 		case PX_RS_GPU_BACKEND_VULKAN: {
 			ctx->vulkan.required_extensions = (const char**)g_vk_instance_extensions;
-			ctx->vulkan.required_extension_count = (size_t)(sizeof(g_vk_instance_extensions) / sizeof(const char*));
+			ctx->vulkan.required_extension_count = (usize_t)(sizeof(g_vk_instance_extensions) / sizeof(const char*));
 			break;
 		}
 
@@ -973,7 +974,7 @@ static t_err_codes x11_create_ctx(PX_Window* win) {
 		}
 	}
 
-	win->ctx_handle = (uint64_t)((uintptr_t)ctx);
+	win->ctx_handle = (u64)((uintptr_t)ctx);
     return ERR_SUCCESS;
 }
 
@@ -1008,7 +1009,7 @@ static char* x11_open_file_selector_dialog(void) {
     // const char* file = tinyfd_openFileDialog("Select File", "", 0, NULL, NULL, 0);
     // if (!file) return NULL;
     
-    // size_t sz = strlen(file);
+    // usize_t sz = strlen(file);
     // char* f = (char*)alloc(sz + 1);
 	// if (!f) return NULL;
 	

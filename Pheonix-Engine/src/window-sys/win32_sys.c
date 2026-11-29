@@ -1,7 +1,7 @@
 #ifdef _WIN32
 
-#include <core/stdlib_pstdlib_connector.h>
 #include <pstdlib.h>
+#include <pio.h>
 
 #include <windows.h>
 
@@ -42,14 +42,14 @@ struct winarray {
     struct winarray* next;
     struct winarray* prev;
     
-    int64_t handle;
+    i64 handle;
 };
 
 typedef HGLRC (WINAPI *PFNWGLCREATECONTEXTATTRIBSARBPROC)(HDC hDC, HGLRC hShareContext, const int* attribList);
 typedef BOOL (WINAPI *FNWGLSWAPINTERVALEXTPROC)(int);
 
 static struct winarray* g_windows = NULL;
-static int64_t g_handle = 0;
+static i64 g_handle = 0;
 
 static WNDCLASSW g_class;
 
@@ -145,7 +145,7 @@ static const struct keysym_map g_keysym_map[] = {
     { VK_OEM_2, EKeycode_Slash },
 };
 
-static int64_t append_window(struct window* win) {
+static i64 append_window(struct window* win) {
     struct winarray* node = (struct winarray*)zalloc(sizeof(struct winarray));
     if (!node) return -1;
     
@@ -154,7 +154,7 @@ static int64_t append_window(struct window* win) {
 
     if (g_windows) {
         struct winarray* nxt = g_windows;
-        for (size_t i = 0; i < PX_WS_MAX_WINDOWS; i++) {
+        for (usize_t i = 0; i < PX_WS_MAX_WINDOWS; i++) {
             if (nxt->next) nxt = nxt->next;
             else break;
         }
@@ -171,11 +171,11 @@ static int64_t append_window(struct window* win) {
     return node->handle;
 }
 
-static struct window* get_window(int64_t handle) {
+static struct window* get_window(i64 handle) {
     if (!g_windows) return NULL;
 
     struct winarray* nxt = g_windows;
-    for (size_t i = 0; i < PX_WS_MAX_WINDOWS; i++) {
+    for (usize_t i = 0; i < PX_WS_MAX_WINDOWS; i++) {
         if (nxt->handle == handle) return nxt->win;
         if (nxt->next) nxt = nxt->next;
         else break;
@@ -184,12 +184,12 @@ static struct window* get_window(int64_t handle) {
     return NULL;
 }
 
-static void remove_window(int64_t handle) {
+static void remove_window(i64 handle) {
     if (!g_windows) return;
 
     struct winarray* nxt = g_windows;
     bool found = false;
-    for (size_t i = 0; i < PX_WS_MAX_WINDOWS; i++) {
+    for (usize_t i = 0; i < PX_WS_MAX_WINDOWS; i++) {
         if (nxt->handle == handle) {
             found = true;
             break;
@@ -213,7 +213,7 @@ static void destroy_all_windows(void) {
     if (!g_windows) return;
 
     struct winarray* nxt = g_windows;
-    for (size_t i = 0; i < PX_WS_MAX_WINDOWS; i++) {
+    for (usize_t i = 0; i < PX_WS_MAX_WINDOWS; i++) {
         if (nxt->win) {
 			if (nxt->win->gl_ctx_valid) {
 				if (nxt->win->gl_ctx) {
@@ -231,7 +231,7 @@ static void destroy_all_windows(void) {
     }
 
     struct winarray* cur = nxt;
-    for (size_t i = 0; i < PX_WS_MAX_WINDOWS; i++) {
+    for (usize_t i = 0; i < PX_WS_MAX_WINDOWS; i++) {
         if (nxt->prev) nxt = nxt->prev;
         dealloc(cur);
         cur = nxt;
@@ -264,7 +264,7 @@ static PX_EKeycodes win32_map_keysym(WPARAM sym, LPARAM lParam) {
 		default: break;
 	}
 
-    for (size_t i = 0; i < sizeof(g_keysym_map)/sizeof(g_keysym_map[0]); i++) {
+    for (usize_t i = 0; i < sizeof(g_keysym_map)/sizeof(g_keysym_map[0]); i++) {
         if (g_keysym_map[i].sym == sym)
             return g_keysym_map[i].key;
     }
@@ -520,7 +520,7 @@ static t_err_codes win32_create(PX_Window* win, PX_GPU_Backend gpu_backend_api) 
 	ShowWindow(hwnd, SW_SHOWDEFAULT);
 	iwin->hwnd = hwnd;
 
-	int64_t handle = append_window(iwin);
+	i64 handle = append_window(iwin);
 	if (handle < 0) {
 		DestroyWindow(hwnd);
 		dealloc(iwin);
@@ -729,7 +729,7 @@ static t_err_codes win32_create_ctx(PX_Window* win) {
 
 		case PX_RS_GPU_BACKEND_VULKAN: {
 			ctx->vulkan.required_extensions = (const char**)g_vk_instance_extensions;
-			ctx->vulkan.required_extension_count = (size_t)(sizeof(g_vk_instance_extensions) / sizeof(const char*));
+			ctx->vulkan.required_extension_count = (usize_t)(sizeof(g_vk_instance_extensions) / sizeof(const char*));
 			break;
 		}
 
@@ -739,7 +739,7 @@ static t_err_codes win32_create_ctx(PX_Window* win) {
 		}
 	}
 
-	win->ctx_handle = (uint64_t)((uintptr_t)ctx);
+	win->ctx_handle = (u64)((uintptr_t)ctx);
     return ERR_SUCCESS;
 }
 
@@ -771,7 +771,7 @@ static char* win32_open_file_selector_dialog(void) {
     const char* file = tinyfd_openFileDialog("Select File", "", 0, NULL, NULL, 0);
     if (!file) return NULL;
     
-    size_t sz = strlen(file);
+    usize_t sz = strlen(file);
     char* f = (char*)alloc(sz + 1);
 	if (!f) return NULL;
 

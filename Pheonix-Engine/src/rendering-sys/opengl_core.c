@@ -59,10 +59,10 @@ struct ui_renderer {
     GLuint flatFBO;
     GLuint flatColorTex;
 
-	uint32_t screen_x;
-	uint32_t screen_y;
-    uint32_t screen_w;
-    uint32_t screen_h;
+	u32 screen_x;
+	u32 screen_y;
+    u32 screen_w;
+    u32 screen_h;
 };
 
 struct renderer_3d {
@@ -87,10 +87,10 @@ struct renderer_3d {
 
     GLuint blank_tex;
 
-    uint32_t screen_w;
-    uint32_t screen_h;
-    uint32_t screen_x;
-    uint32_t screen_y;
+    u32 screen_w;
+    u32 screen_h;
+    u32 screen_x;
+    u32 screen_y;
 
     GLuint flatFBO;
     GLuint flatColorTex;
@@ -107,7 +107,7 @@ static char* read_shader(const char* name) {
 	if (!name) return NULL;
     if (!engine_exec_path) return NULL;
 
-	size_t tmp_path_len = strlen(engine_exec_path) + strlen(name) + PX_OS_BASE_DIR_LEN + 10; // +10 because : PX_OS_PATH_SLASH + PX_OS_PATH_SLASH + main string + NULL
+	usize_t tmp_path_len = strlen(engine_exec_path) + strlen(name) + PX_OS_BASE_DIR_LEN + 10; // +10 because : PX_OS_PATH_SLASH + PX_OS_PATH_SLASH + main string + NULL
 	char* tmp_path = (char*)zalloc(tmp_path_len);
 	if (!tmp_path) return NULL;
 
@@ -530,7 +530,7 @@ t_err_codes px_rs_gl_init_2d(PX_AnchorRect viewport) {
     gr_gl_2d->text_attr_color = glGetAttribLocation(gr_gl_2d->text_program, "a_color");
 
     // Textures Pre-made
-    uint8_t white_pixel[4] = {0xFF, 0xFF, 0xFF, 0xFF};
+    u8 white_pixel[4] = {0xFF, 0xFF, 0xFF, 0xFF};
     glGenTextures(1, &gr_gl_2d->blank_tex);
     glBindTexture(GL_TEXTURE_2D, gr_gl_2d->blank_tex);
     glTexImage2D(
@@ -603,16 +603,16 @@ t_err_codes px_rs_gl_init_2d(PX_AnchorRect viewport) {
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, gr_gl_2d->ebo);
 
     unsigned short indices[MAX_VERTEX_COUNT / 4 * 6];
-    for (size_t i = 0, v = 0; i < (MAX_VERTEX_COUNT / 4 * 6); i += 6, v += 4) {
+    for (usize_t i = 0, v = 0; i < (MAX_VERTEX_COUNT / 4 * 6); i += 6, v += 4) {
         indices[i + 0] = v + 0; indices[i + 1] = v + 1; indices[i + 2] = v + 2;
         indices[i + 3] = v + 2; indices[i + 4] = v + 3; indices[i + 5] = v + 0;
     }
     glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices, GL_STATIC_DRAW);
 
-    gr_gl_2d->screen_w = (uint32_t)t.scale.w;
-    gr_gl_2d->screen_h = (uint32_t)t.scale.h;
-	gr_gl_2d->screen_x = (uint32_t)t.pos.x;
-	gr_gl_2d->screen_y = (uint32_t)t.pos.y;
+    gr_gl_2d->screen_w = (u32)t.scale.w;
+    gr_gl_2d->screen_h = (u32)t.scale.h;
+	gr_gl_2d->screen_x = (u32)t.pos.x;
+	gr_gl_2d->screen_y = (u32)t.pos.y;
     gr_gl_2d->initialized = true;
 
     glViewport((GLint)t.pos.x, (GLint)t.pos.y, (GLsizei)t.scale.w, (GLsizei)t.scale.h);
@@ -659,7 +659,7 @@ t_err_codes px_rs_gl_init_3d(PX_AnchorRect viewport) {
 
     // Textures Pre-made
 	if (!gr_gl_2d->blank_tex) {
-		uint8_t white_pixel[4] = {0xFF, 0xFF, 0xFF, 0xFF};
+		u8 white_pixel[4] = {0xFF, 0xFF, 0xFF, 0xFF};
 		glGenTextures(1, &gr_gl_2d->blank_tex);
 		glBindTexture(GL_TEXTURE_2D, gr_gl_2d->blank_tex);
 		glTexImage2D(
@@ -749,10 +749,10 @@ t_err_codes px_rs_gl_init_3d(PX_AnchorRect viewport) {
     glBindBuffer(GL_ARRAY_BUFFER, gr_gl_3d->vbo);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, gr_gl_3d->ebo);
 
-    gr_gl_3d->screen_w = (uint32_t)t.scale.w;
-    gr_gl_3d->screen_h = (uint32_t)t.scale.h;
-    gr_gl_3d->screen_x = (uint32_t)t.pos.x;
-    gr_gl_3d->screen_y = (uint32_t)t.pos.y;
+    gr_gl_3d->screen_w = (u32)t.scale.w;
+    gr_gl_3d->screen_h = (u32)t.scale.h;
+    gr_gl_3d->screen_x = (u32)t.pos.x;
+    gr_gl_3d->screen_y = (u32)t.pos.y;
     gr_gl_3d->initialized = true;
 
     glViewport((GLint)t.pos.x, (GLint)t.pos.y, (GLsizei)t.scale.w, (GLsizei)t.scale.h);
@@ -840,7 +840,7 @@ void px_rs_gl_2d_frame_end(void) {
     glLineWidth(oldWidth);
 	GL_CHECK("Setting Line Width");
 
-    for (size_t i = 0; i < gr_batch_2d->batch_count; i++) {
+    for (usize_t i = 0; i < gr_batch_2d->batch_count; i++) {
         struct batch_2d* b = &gr_batch_2d->batches[i];
         if (b->vertex_count <= 0) continue;
 
@@ -989,7 +989,7 @@ void px_rs_gl_3d_frame_end(void) {
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, gr_gl_3d->ebo);
     glBufferData(
         GL_ELEMENT_ARRAY_BUFFER,
-        sizeof(uint32_t) * gr_batch_3d->index_count,
+        sizeof(u32) * gr_batch_3d->index_count,
         gr_batch_3d->indices,
         GL_DYNAMIC_DRAW
     );
@@ -1024,7 +1024,7 @@ void px_rs_gl_3d_frame_end(void) {
     glGetIntegerv(GL_FRAMEBUFFER_BINDING, (GLint*)&curFBO);
     bool pure_color_enabled = false;
 
-    for (size_t i = 0; i < gr_batch_3d->batch_count; i++) {
+    for (usize_t i = 0; i < gr_batch_3d->batch_count; i++) {
         struct batch_3d* b = &gr_batch_3d->batches[i];
         if (b->vertex_count <= 0) continue;
 
@@ -1158,7 +1158,7 @@ void px_rs_gl_3d_frame_end(void) {
             mode,
             b->index_count,
             GL_UNSIGNED_INT,
-            (void*)(b->index_offset * sizeof(uint32_t))
+            (void*)(b->index_offset * sizeof(u32))
         );
 		GL_CHECK("Drawing Elements");
 
@@ -1226,20 +1226,20 @@ void px_rs_gl_frame_update(void) {
 void px_rs_gl_2d_resize(PX_AnchorRect viewport) {
 	PX_Transform2 t = px_util_convert_anchor_to_transform(viewport);
 
-    gr_gl_2d->screen_w = (uint32_t)t.scale.w;
-    gr_gl_2d->screen_h = (uint32_t)t.scale.h;
-    gr_gl_2d->screen_x = (uint32_t)t.pos.x;
-    gr_gl_2d->screen_y = (uint32_t)t.pos.y;
+    gr_gl_2d->screen_w = (u32)t.scale.w;
+    gr_gl_2d->screen_h = (u32)t.scale.h;
+    gr_gl_2d->screen_x = (u32)t.pos.x;
+    gr_gl_2d->screen_y = (u32)t.pos.y;
     glViewport((GLint)t.pos.x, (GLint)t.pos.y, (GLsizei)t.scale.w, (GLsizei)t.scale.h);
 }
 
 void px_rs_gl_3d_resize(PX_AnchorRect viewport) {
 	PX_Transform2 t = px_util_convert_anchor_to_transform(viewport);
 
-    gr_gl_3d->screen_w = (uint32_t)t.scale.w;
-    gr_gl_3d->screen_h = (uint32_t)t.scale.h;
-    gr_gl_3d->screen_x = (uint32_t)t.pos.x;
-    gr_gl_3d->screen_y = (uint32_t)t.pos.y;
+    gr_gl_3d->screen_w = (u32)t.scale.w;
+    gr_gl_3d->screen_h = (u32)t.scale.h;
+    gr_gl_3d->screen_x = (u32)t.pos.x;
+    gr_gl_3d->screen_y = (u32)t.pos.y;
     glViewport((GLint)t.pos.x, (GLint)t.pos.y, (GLsizei)t.scale.w, (GLsizei)t.scale.h);
 }
 
@@ -1256,10 +1256,10 @@ void px_rs_gl_handle_mouse_move(PX_Vector2 mpos, bool _2d) {
 		return;
 	}
 
-	int64_t tlocal_x = (int64_t)local_x;
-    int64_t tlocal_y = (int64_t)(_2d ? gr_gl_2d->screen_h : gr_gl_3d->screen_h) - (int64_t)local_y - 1;
+	i64 tlocal_x = (i64)local_x;
+    i64 tlocal_y = (i64)(_2d ? gr_gl_2d->screen_h : gr_gl_3d->screen_h) - (i64)local_y - 1;
 
-    uint8_t pixel[4];
+    u8 pixel[4];
 
     glBindFramebuffer(GL_READ_FRAMEBUFFER, (_2d ? gr_gl_2d->flatFBO : gr_gl_3d->flatFBO));
     glReadBuffer(GL_COLOR_ATTACHMENT0);
@@ -1273,9 +1273,9 @@ void px_rs_gl_handle_mouse_move(PX_Vector2 mpos, bool _2d) {
         pixel
     );
 
-    uint16_t id = (pixel[1] << 8) | pixel[0];
-    uint8_t objType = pixel[2];
-    uint8_t subId = pixel[3];
+    u16 id = (pixel[1] << 8) | pixel[0];
+    u8 objType = pixel[2];
+    u8 subId = pixel[3];
 
     if (subId <= 0) return; // Nothing there
 
@@ -1343,7 +1343,7 @@ t_err_codes px_rs_gl_create_texture(PX_Texture* texture) {
 	return ERR_SUCCESS;
 }
 
-t_err_codes px_rs_gl_upload_texture(PX_Texture* texture, PX_TextureFormat source_format, uint32_t mip_level, const void* data) {
+t_err_codes px_rs_gl_upload_texture(PX_Texture* texture, PX_TextureFormat source_format, u32 mip_level, const void* data) {
 	if (!texture || !data) return ERR_INVALID_ARGUMENTS;
 	if (texture->handle == PX_RS_GPU_INVALID_HANDLE) return ERR_RS_INVALID_HANDLE;
 	if (mip_level >= texture->mip_levels) return ERR_RS_INVALID_MIP_LEVEL;
@@ -1356,9 +1356,9 @@ t_err_codes px_rs_gl_upload_texture(PX_Texture* texture, PX_TextureFormat source
 	GLenum type = pxgl_get_texture_upload_type(source_format);
 	if (type == GL_INVALID_ENUM) return ERR_RS_INVALID_TEXTURE_FORMAT;
 
-	uint32_t width = texture->width >> mip_level;
-	uint32_t height = texture->height >> mip_level;
-	uint32_t depth = texture->depth >> mip_level;
+	u32 width = texture->width >> mip_level;
+	u32 height = texture->height >> mip_level;
+	u32 depth = texture->depth >> mip_level;
 
 	if (width == 0) width = 1;
 	if (height == 0) height = 1;

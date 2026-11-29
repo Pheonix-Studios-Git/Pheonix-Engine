@@ -71,7 +71,7 @@ ifneq ($(TARGET_CPU),generic)
 endif
 
 CFLAGS := -fno-builtin -nostdlib $(CSTD) $(WARN) $(DEFS) $(INCS) -fno-strict-aliasing $(GLOBAL_MACROS) -O$(OPT_LEVEL) $(CPU_FLAGS) $(EXTRA)
-LDFLAGS := -e _start -fno-builtin -nostdlib $(EXTRA) -L $(OUT_DIR) -lpstdlib -lm -lassimp -lltdl -Wl,--no-as-needed -Wl,-rpath,'$$ORIGIN' $(EXTRA_LDFLAGS)
+LDFLAGS := -e _start -fno-builtin -nostdlib $(EXTRA) -L $(OUT_DIR) -Wl,--no-as-needed -lpstdlib -lm -lassimp -lltdl -Wl,-rpath,'$$ORIGIN' $(EXTRA_LDFLAGS)
 
 # === Sources ===
 EXTRA_OBJ ?= 

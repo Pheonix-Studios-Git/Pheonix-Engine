@@ -1,4 +1,5 @@
 #include <pstdlib.h>
+#include <pio.h>
 
 #include <cglm/cglm.h>
 
@@ -258,7 +259,7 @@ static void push_3d_grid(PX_EditorGrid_3D* grid, PX_Transform3 transform, struct
         if (gr_batch_3d->index_count + 4 >= gr_batch_3d->index_capacity)
             break;
 
-        uint32_t base = (uint32_t)gr_batch_3d->vertex_count;
+        u32 base = (u32)gr_batch_3d->vertex_count;
 
         float p = i * spacing;
 
@@ -322,7 +323,7 @@ static void push_3d_line(PX_Color4 color, PX_Transform3 transform, PX_Vector3 en
     b->vertex_offset = gr_batch_3d->vertex_count;
     b->index_offset = gr_batch_3d->index_count;
 
-    uint32_t base = (uint32_t)gr_batch_3d->vertex_count;
+    u32 base = (u32)gr_batch_3d->vertex_count;
 
     struct vertex_3d v0 = {
         .x = transform.pos.x,
@@ -648,7 +649,7 @@ t_err_codes px_rs_init_3d(PX_AnchorRect viewport) {
     }
 
     gr_batch_3d->index_capacity = MAX_3D_INDICES;
-    gr_batch_3d->indices = (uint32_t*)alloc(sizeof(uint32_t) * gr_batch_3d->index_capacity);
+    gr_batch_3d->indices = (u32*)alloc(sizeof(u32) * gr_batch_3d->index_capacity);
     if (!gr_batch_3d->indices) {
         dealloc(gr_batch_3d->vertices);
         return ERR_ALLOC_FAILED;
@@ -912,7 +913,7 @@ int px_rs_text_width(PX_Font* font, const char* text, float pixel_height) {
     float pen_x = 0.0f;
 
     for (const char* p = text; *p; ) {
-        uint32_t cp = px_utf8_decode(&p);
+        u32 cp = px_utf8_decode(&p);
         const struct px_sdf_glyph* g = px_sdf_find_glyph(font, cp);
         if (!g) continue;
 
@@ -954,7 +955,7 @@ t_err_codes px_rs_render_text(const char* text, float pixel_height, PX_AnchorRec
     float pen_y = fpos.y + px_sdf_ascent(font) * scale;
 
     for (const char* p = text; *p;) {
-        uint32_t cp = px_utf8_decode(&p);
+        u32 cp = px_utf8_decode(&p);
         const struct px_sdf_glyph* g = px_sdf_find_glyph(font, cp);
         if (!g) continue;
 
@@ -1044,7 +1045,7 @@ static t_err_codes px_rs_draw_dropdown_node(PX_AnchorRect local_viewport, PX_Dro
 			submenu_t.scale.w = text_start_off.x;
 			submenu_t.scale.h = text_start_off.y;
 
-			for (size_t cidx = 0; cidx < cnode->children_count; cidx++) {
+			for (usize_t cidx = 0; cidx < cnode->children_count; cidx++) {
 				PX_DropdownNode* child = cnode->children[cidx];
 
 				if (cnode->label) {
@@ -1131,7 +1132,7 @@ t_err_codes px_rs_draw_editor_objects_3d(PX_Scene_3D* scene) {
 	PX_Scale2 sscale = get_flat_fbo_scale(false);
 	if (sscale.w < 1 || sscale.h < 1) return ERR_INTERNAL;
 
-    for (size_t i = 0; i < scene->editor_object_count; i++) {
+    for (usize_t i = 0; i < scene->editor_object_count; i++) {
         struct batch_3d batch = {0};
         batch.depth_override = false;
         batch.switch_fbo = false;
@@ -1177,9 +1178,9 @@ t_err_codes px_rs_draw_editor_objects_3d(PX_Scene_3D* scene) {
                 
                 // Picker
                 PX_Color3 main_color = {
-                    .r = (uint8_t)(obj->id & 0xFF),
-                    .g = (uint8_t)((obj->id >> 8) & 0xFF),
-                    .b = (uint8_t)obj->type
+                    .r = (u8)(obj->id & 0xFF),
+                    .g = (u8)((obj->id >> 8) & 0xFF),
+                    .b = (u8)obj->type
                 };
                 push_3d_line((PX_Color4){main_color.r, main_color.g, main_color.b, 0xFF}, finalT, GXep, 4.0f, &batch);
                 batch.depth_override = true;
@@ -1226,7 +1227,7 @@ t_err_codes px_rs_draw_editor_objects_2d(PX_AnchorRect local_viewport, PX_Scene_
 	PX_Scale2 sscale = get_flat_fbo_scale(true);
 	if (sscale.w < 1 || sscale.h < 1) return ERR_INTERNAL;
 
-    for (size_t i = 0; i < scene->editor_object_count; i++) {
+    for (usize_t i = 0; i < scene->editor_object_count; i++) {
         struct batch_2d batch = {0};
         batch.switch_fbo = false;
         batch.pure_color = false;
@@ -1280,9 +1281,9 @@ t_err_codes px_rs_draw_editor_objects_2d(PX_AnchorRect local_viewport, PX_Scene_
                 
                 // Picker
                 PX_Color3 main_color = {
-                    .r = (uint8_t)(obj->id & 0xFF),
-                    .g = (uint8_t)((obj->id >> 8) & 0xFF),
-                    .b = (uint8_t)obj->type
+                    .r = (u8)(obj->id & 0xFF),
+                    .g = (u8)((obj->id >> 8) & 0xFF),
+                    .b = (u8)obj->type
                 };
 
 				push_2d_line((PX_Color4){main_color.r, main_color.g, main_color.b, 0xFF}, gizmoXT.pos, GXep, 4.0f, &batch);
@@ -1315,7 +1316,7 @@ t_err_codes px_rs_draw_editor_objects_2d(PX_AnchorRect local_viewport, PX_Scene_
 t_err_codes px_rs_draw_scene_3d(PX_Scene_3D* scene) {
 	if (!scene) return ERR_INVALID_ARGUMENTS;
 
-    for (size_t i = 0; i < scene->object_count; i++) {
+    for (usize_t i = 0; i < scene->object_count; i++) {
         PX_3D_Object* obj = &scene->objects[i];
         if (!obj->active) continue;
         PX_Transform3 localT = obj->local_transform;
@@ -1346,7 +1347,7 @@ t_err_codes px_rs_draw_scene_3d(PX_Scene_3D* scene) {
                 gr_batch_3d->vertex_count += b->vertex_count;
 
                 batch.index_offset = gr_batch_3d->index_count;
-                for (size_t j = 0; j < b->index_count; j++) {
+                for (usize_t j = 0; j < b->index_count; j++) {
                     gr_batch_3d->indices[gr_batch_3d->index_count + j] =  b->indices[j] + batch.vertex_offset;
                 }
                 gr_batch_3d->index_count += b->index_count;
@@ -1363,7 +1364,7 @@ t_err_codes px_rs_draw_scene_3d(PX_Scene_3D* scene) {
 t_err_codes px_rs_draw_scene_2d(PX_AnchorRect local_viewport, PX_Scene_2D* scene) {
 	if (!scene) return ERR_INVALID_ARGUMENTS;
 
-    for (size_t i = 0; i < scene->object_count; i++) {
+    for (usize_t i = 0; i < scene->object_count; i++) {
         PX_2D_Object* obj = &scene->objects[i];
         if (!obj->active) continue;
         PX_Transform2 localT = obj->local_transform;
@@ -1415,7 +1416,7 @@ t_err_codes px_rs_create_texture(PX_Texture* texture) {
 	}
 }
 
-t_err_codes px_rs_upload_texture(PX_Texture* texture, PX_TextureFormat source_format, uint32_t mip_level, const void* data) {
+t_err_codes px_rs_upload_texture(PX_Texture* texture, PX_TextureFormat source_format, u32 mip_level, const void* data) {
 	switch (current_backend) {
 		case PX_RS_GPU_BACKEND_OPENGL: return px_rs_gl_upload_texture(texture, source_format, mip_level, data);
 		case PX_RS_GPU_BACKEND_VULKAN: return px_rs_vk_upload_texture(texture, source_format, mip_level, data);

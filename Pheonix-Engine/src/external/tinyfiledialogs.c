@@ -91,7 +91,6 @@ misrepresented as being the original software.
 
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 #include <ctype.h>
 #include <sys/stat.h>
 
@@ -114,7 +113,6 @@ misrepresented as being the original software.
  #define SLASH "\\"
  int tinyfd_winUtf8 = 0 ; /* on windows string char can be 0:MBSC or 1:UTF-8 */
 #else
- #include <limits.h>
  #include <unistd.h>
  #include <dirent.h> /* on old systems try <sys/dir.h> instead */
  #include <termios.h>
@@ -669,7 +667,7 @@ static void runSilentA(char const * const aString)
 	ULONG rc;
 	int lStringLen = 0;
 
-	memset(&StartupInfo, 0, sizeof(StartupInfo));
+	fillbuf(&StartupInfo, 0, sizeof(StartupInfo));
 	StartupInfo.cb = sizeof(STARTUPINFOA);
 	StartupInfo.dwFlags = STARTF_USESHOWWINDOW;
 	StartupInfo.wShowWindow = SW_HIDE;
@@ -726,7 +724,7 @@ static void runSilentW(wchar_t const * const aString)
 	wchar_t * pDefaultCMD = L"CMD.EXE";
 	int lStringLen = 0;
 
-	memset(&StartupInfo, 0, sizeof(StartupInfo));
+	fillbuf(&StartupInfo, 0, sizeof(StartupInfo));
 	StartupInfo.cb = sizeof(STARTUPINFOW);
 	StartupInfo.dwFlags = STARTF_USESHOWWINDOW;
 	StartupInfo.wShowWindow = SW_HIDE;
@@ -1271,14 +1269,14 @@ wchar_t const * tinyfd_openFileDialogW(
 {
 	static wchar_t lBuff[MAX_MULTIPLE_FILES*MAX_PATH_OR_CMD];
 
-	size_t lLengths[MAX_MULTIPLE_FILES];
+	usize_t lLengths[MAX_MULTIPLE_FILES];
 	wchar_t lDirname[MAX_PATH_OR_CMD];
 	wchar_t lFilterPatterns[MAX_PATH_OR_CMD] = L"";
 	wchar_t lDialogString[MAX_PATH_OR_CMD];
 	wchar_t * lPointers[MAX_MULTIPLE_FILES];
 	wchar_t * lRetval, * p;
 	int i, j;
-	size_t lBuffLen;
+	usize_t lBuffLen;
 	HRESULT lHResult;
 	OPENFILENAMEW ofn = { 0 };
 
@@ -1826,10 +1824,10 @@ static char const * openFileDialogWinGuiA (
 	char lFilterPatterns[MAX_PATH_OR_CMD] = "";
 	char lDialogString[MAX_PATH_OR_CMD] ;
 	char * lPointers[MAX_MULTIPLE_FILES];
-	size_t lLengths[MAX_MULTIPLE_FILES];
+	usize_t lLengths[MAX_MULTIPLE_FILES];
 	int i , j ;
 	char * p;
-	size_t lBuffLen ;
+	usize_t lBuffLen ;
 	char * lRetval;
 	HRESULT lHResult;
 	OPENFILENAMEA ofn = {0};

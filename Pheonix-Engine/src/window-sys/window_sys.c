@@ -1,4 +1,5 @@
 #include <pstdlib.h>
+#include <pio.h>
 
 #include <window-sys.h>
 #include <rendering-sys.h>

@@ -1,4 +1,5 @@
 #include <pstdlib.h>
+#include <pio.h>
 
 #include <ltdl.h>
 #include <cglm/cglm.h>
@@ -63,7 +64,7 @@ struct vulkan_swapchain {
     VkExtent2D extent;
 
     VkImage* images;
-    uint32_t image_count;
+    u32 image_count;
 
     VkImageView* image_views;
 };
@@ -75,10 +76,10 @@ struct vulkan_physical_device {
 	VkPhysicalDeviceMemoryProperties memory_properties;
 
 	VkQueueFamilyProperties* queue_families;
-	uint32_t queue_family_count;
+	u32 queue_family_count;
 
-	uint32_t graphics_queue_family_idx;
-	uint32_t present_queue_family_idx;
+	u32 graphics_queue_family_idx;
+	u32 present_queue_family_idx;
 
 	VkDeviceSize video_memory_in_bytes;
 };
@@ -105,7 +106,7 @@ static struct vulkan_loader gr_vk_loader = {0};
 static struct base_renderer gr_vk_base_raw = {0};
 static struct base_renderer* gr_vk_base = &gr_vk_base_raw;
 
-static const char* pxvk_beautify_bytes_unit(uint64_t bytes) {
+static const char* pxvk_beautify_bytes_unit(u64 bytes) {
     static const char* units[] = {
         "B",
         "KiB",
@@ -118,7 +119,7 @@ static const char* pxvk_beautify_bytes_unit(uint64_t bytes) {
 
 	double v = (double)bytes;
 
-    uint32_t unit = 0;
+    u32 unit = 0;
     while (v >= 1024.0f && unit < 6) {
         v /= 1024.0f;
         unit++;
@@ -127,10 +128,10 @@ static const char* pxvk_beautify_bytes_unit(uint64_t bytes) {
     return units[unit];
 }
 
-static double pxvk_beautify_bytes_value(uint64_t bytes) {
+static double pxvk_beautify_bytes_value(u64 bytes) {
     double v = (double)bytes;
 
-    uint32_t unit = 0;
+    u32 unit = 0;
     while (v >= 1024.0f && unit < 6) {
         v /= 1024.0f;
         unit++;
@@ -139,10 +140,10 @@ static double pxvk_beautify_bytes_value(uint64_t bytes) {
     return v;
 }
 
-static t_err_codes pxvk_load_extensions_and_layers(const char** needed_layers, size_t needed_layer_count, const char** needed_extensions, size_t needed_ext_count) {
+static t_err_codes pxvk_load_extensions_and_layers(const char** needed_layers, usize_t needed_layer_count, const char** needed_extensions, usize_t needed_ext_count) {
 	if ((needed_layer_count > 0 && !needed_layers) || (needed_ext_count > 0 && !needed_extensions)) return ERR_INVALID_ARGUMENTS;
 
-    uint32_t extension_count = 0;
+    u32 extension_count = 0;
     VkResult result;
 
     result = gr_vk_loader.EnumerateInstanceExtensionProperties(VK_NULL_HANDLE, &extension_count, VK_NULL_HANDLE);
@@ -160,10 +161,10 @@ static t_err_codes pxvk_load_extensions_and_layers(const char** needed_layers, s
         }
     }
 
-	size_t loaded_ext = 0;
-    for (uint32_t i = 0; i < extension_count; i++) {
+	usize_t loaded_ext = 0;
+    for (u32 i = 0; i < extension_count; i++) {
         fprint("[Vulkan] Found Vulkan Extension: %s\n", extensions[i].extensionName);
-		for (size_t j = 0; j < needed_ext_count; j++) {
+		for (usize_t j = 0; j < needed_ext_count; j++) {
 			if (strcmp(extensions[i].extensionName, needed_extensions[j]) == 0) {
 				loaded_ext++;
 				fprint("\tLoaded Vulkan Extension\n");
@@ -174,7 +175,7 @@ static t_err_codes pxvk_load_extensions_and_layers(const char** needed_layers, s
 
 	if (loaded_ext != needed_ext_count) return ERR_VK_LAYER_ENUMERATION_FAILED;
 
-    uint32_t layer_count = 0;
+    u32 layer_count = 0;
     result = gr_vk_loader.EnumerateInstanceLayerProperties(&layer_count, VK_NULL_HANDLE);
     if (result != VK_SUCCESS) return ERR_VK_LAYER_ENUMERATION_FAILED;
 
@@ -190,10 +191,10 @@ static t_err_codes pxvk_load_extensions_and_layers(const char** needed_layers, s
         }
     }
 
-	size_t loaded_layers = 0;
-    for (uint32_t i = 0; i < layer_count; i++) {
+	usize_t loaded_layers = 0;
+    for (u32 i = 0; i < layer_count; i++) {
         fprint("[Vulkan] Found Vulkan layer: %s\n", layers[i].layerName);
-		for (size_t j = 0; j < needed_layer_count; j++) {
+		for (usize_t j = 0; j < needed_layer_count; j++) {
 			if (strcmp(layers[i].layerName, needed_layers[j]) == 0) {
 				loaded_layers++;
 				fprint("\tLoaded Vulkan Layer\n");
@@ -206,8 +207,8 @@ static t_err_codes pxvk_load_extensions_and_layers(const char** needed_layers, s
     return ERR_SUCCESS;
 }
 
-static size_t pxvk_score_gpu(VkPhysicalDeviceMemoryProperties memory_properties, VkPhysicalDeviceProperties properties, VkPhysicalDeviceFeatures features, uint32_t queue_family_count, uint64_t* out_vram) {
-    size_t score = 0;
+static usize_t pxvk_score_gpu(VkPhysicalDeviceMemoryProperties memory_properties, VkPhysicalDeviceProperties properties, VkPhysicalDeviceFeatures features, u32 queue_family_count, u64* out_vram) {
+    usize_t score = 0;
 	if (queue_family_count < 1) return 0; // Can't use it without queues!
 
     switch (properties.deviceType) {
@@ -232,14 +233,14 @@ static size_t pxvk_score_gpu(VkPhysicalDeviceMemoryProperties memory_properties,
     }
 
 	VkDeviceSize device_local_memory = 0;
-    for (uint32_t i = 0; i < memory_properties.memoryHeapCount; ++i) {
+    for (u32 i = 0; i < memory_properties.memoryHeapCount; ++i) {
         if (memory_properties.memoryHeaps[i].flags & VK_MEMORY_HEAP_DEVICE_LOCAL_BIT) {
             device_local_memory += memory_properties.memoryHeaps[i].size;
         }
     }
     
-	if (out_vram) *out_vram = (uint64_t)device_local_memory;
-	size_t vram_gib = device_local_memory / (1024ULL * 1024ULL * 1024ULL);
+	if (out_vram) *out_vram = (u64)device_local_memory;
+	usize_t vram_gib = device_local_memory / (1024ULL * 1024ULL * 1024ULL);
     score += vram_gib * 100;
 
 	if (features.samplerAnisotropy) score += 100;
@@ -255,7 +256,7 @@ static size_t pxvk_score_gpu(VkPhysicalDeviceMemoryProperties memory_properties,
 
 static t_err_codes pxvk_load_best_gpu(struct vulkan_physical_device* out, VkSurfaceKHR surfaceKHR) {
 	if (!out) return ERR_INVALID_ARGUMENTS;
-	uint32_t device_count = 0;
+	u32 device_count = 0;
 
 	VkResult result = gr_vk_loader.EnumeratePhysicalDevices(gr_vk_base->instance, &device_count, VK_NULL_HANDLE);
 	if (result != VK_SUCCESS || device_count == 0) {
@@ -274,10 +275,10 @@ static t_err_codes pxvk_load_best_gpu(struct vulkan_physical_device* out, VkSurf
 		return ERR_VK_PHYSICAL_DEVICE_ENUMERATION_FAILED;
 	}
 
-	size_t best_score = 0;
+	usize_t best_score = 0;
 	struct vulkan_physical_device best_device;
 
-	for (uint32_t i = 0; i < device_count; ++i) {
+	for (u32 i = 0; i < device_count; ++i) {
 		const char* cont_without_score_error = "Unknown";
 
 		VkPhysicalDeviceProperties properties;
@@ -300,15 +301,15 @@ static t_err_codes pxvk_load_best_gpu(struct vulkan_physical_device* out, VkSurf
 		result = gr_vk_loader.GetPhysicalDeviceSurfaceCapabilitiesKHR(devices[i], surfaceKHR, &capabilities);
 		if (result != VK_SUCCESS) continue;
 
-		uint32_t format_count = 0;
+		u32 format_count = 0;
 		result = gr_vk_loader.GetPhysicalDeviceSurfaceFormatsKHR(devices[i], surfaceKHR, &format_count, VK_NULL_HANDLE);
 		if (result != VK_SUCCESS || format_count == 0) continue;
 
-		uint32_t present_mode_count = 0;
+		u32 present_mode_count = 0;
 		result = gr_vk_loader.GetPhysicalDeviceSurfacePresentModesKHR(devices[i], surfaceKHR, &present_mode_count, VK_NULL_HANDLE);
 		if (result != VK_SUCCESS || present_mode_count == 0) continue;
 
-		uint32_t queue_count;
+		u32 queue_count;
 		gr_vk_loader.GetPhysicalDeviceQueueFamilyProperties(devices[i], &queue_count, VK_NULL_HANDLE);
 		if (queue_count == 0) {
 			cont_without_score_error = "No Queue Families";
@@ -332,11 +333,11 @@ static t_err_codes pxvk_load_best_gpu(struct vulkan_physical_device* out, VkSurf
 
 		gr_vk_loader.GetPhysicalDeviceQueueFamilyProperties(devices[i], &queue_count, queue_families);
 		
-		int64_t graphics_queue = -1; // To use -1 as a invalid signal
-		int64_t present_queue = -1;
+		i64 graphics_queue = -1; // To use -1 as a invalid signal
+		i64 present_queue = -1;
 
 		fprint("\tQueue Families:\n");
-		for (uint32_t j = 0; j < queue_count; j++) {
+		for (u32 j = 0; j < queue_count; j++) {
 			VkQueueFamilyProperties* qfp = &queue_families[j];
 
 			fprint("\tQueue Family %u:\n", j);
@@ -344,13 +345,13 @@ static t_err_codes pxvk_load_best_gpu(struct vulkan_physical_device* out, VkSurf
 			fprint("\t\tFlags: 0x%04x\n", qfp->queueFlags);
 			if (qfp->queueCount < 1) continue;
 
-			if (qfp->queueFlags & VK_QUEUE_GRAPHICS_BIT) graphics_queue = (int64_t)j;
+			if (qfp->queueFlags & VK_QUEUE_GRAPHICS_BIT) graphics_queue = (i64)j;
 		
 			VkBool32 present_supported = VK_FALSE;
 			VkResult result = gr_vk_loader.GetPhysicalDeviceSurfaceSupportKHR(devices[i], j, surfaceKHR, &present_supported);
 			if (result != VK_SUCCESS) continue;
 			
-			if (present_supported) present_queue = (int64_t)j;
+			if (present_supported) present_queue = (i64)j;
 			if (present_queue >= 0 && graphics_queue >= 0) break;
 		}
 
@@ -359,8 +360,8 @@ static t_err_codes pxvk_load_best_gpu(struct vulkan_physical_device* out, VkSurf
 			continue;
 		}
 
-		uint64_t vram = 0;
-		size_t score = pxvk_score_gpu(mem_properties, properties, features, queue_count, &vram);
+		u64 vram = 0;
+		usize_t score = pxvk_score_gpu(mem_properties, properties, features, queue_count, &vram);
 		if (score > best_score) {
 			best_score = score;
 			best_device.device = devices[i];
@@ -369,8 +370,8 @@ static t_err_codes pxvk_load_best_gpu(struct vulkan_physical_device* out, VkSurf
 			best_device.memory_properties = mem_properties;
 			best_device.video_memory_in_bytes = (VkDeviceSize)vram;
 			best_device.queue_family_count = queue_count;
-			best_device.graphics_queue_family_idx = (uint32_t)graphics_queue;
-			best_device.present_queue_family_idx = (uint32_t)present_queue;
+			best_device.graphics_queue_family_idx = (u32)graphics_queue;
+			best_device.present_queue_family_idx = (u32)present_queue;
 			best_device.queue_families = queue_families;
 		} else {
 			dealloc(queue_families);
@@ -401,10 +402,10 @@ static void pxvk_destroy_physical_device(struct vulkan_physical_device* pdev) {
 	fillbuf(pdev, 0, sizeof(struct vulkan_physical_device));
 }
 
-static t_err_codes pxvk_choose_surface_format(VkSurfaceFormatKHR* out, VkSurfaceFormatKHR* formats, uint32_t format_count) {
+static t_err_codes pxvk_choose_surface_format(VkSurfaceFormatKHR* out, VkSurfaceFormatKHR* formats, u32 format_count) {
 	if (!out || !formats || format_count == 0) return ERR_INVALID_ARGUMENTS;
 
-	for (uint32_t i = 0; i < format_count; ++i) {
+	for (u32 i = 0; i < format_count; ++i) {
 		if (formats[i].format == VK_FORMAT_B8G8R8A8_SRGB && formats[i].colorSpace == VK_COLOR_SPACE_SRGB_NONLINEAR_KHR) {
 			*out = formats[i];
 			return ERR_SUCCESS;
@@ -416,7 +417,7 @@ static t_err_codes pxvk_choose_surface_format(VkSurfaceFormatKHR* out, VkSurface
 	return ERR_SUCCESS;
 }
 
-static t_err_codes pxvk_choose_present_mode(VkPresentModeKHR* out, VkPresentModeKHR* modes, uint32_t mode_count) {
+static t_err_codes pxvk_choose_present_mode(VkPresentModeKHR* out, VkPresentModeKHR* modes, u32 mode_count) {
 	if (!out || !modes || mode_count == 0) return ERR_INVALID_ARGUMENTS;
 
 	*out = VK_PRESENT_MODE_FIFO_KHR;
@@ -431,15 +432,15 @@ static VkExtent2D pxvk_choose_extent(const VkSurfaceCapabilitiesKHR* capabilitie
 	return extent;
 }
 
-static t_err_codes pxvk_create_device(VkDevice* out, struct vulkan_physical_device* pdev, const char** layers, size_t layer_count, const char** extensions, size_t ext_count) {
+static t_err_codes pxvk_create_device(VkDevice* out, struct vulkan_physical_device* pdev, const char** layers, usize_t layer_count, const char** extensions, usize_t ext_count) {
 	if (!out || !pdev || ((!layers && layer_count > 0) || (!extensions && ext_count > 0))) return ERR_INVALID_ARGUMENTS;
 
-    uint32_t graphics_idx = pdev->graphics_queue_family_idx;
-	uint32_t present_idx = pdev->present_queue_family_idx;
+    u32 graphics_idx = pdev->graphics_queue_family_idx;
+	u32 present_idx = pdev->present_queue_family_idx;
 
     float queue_priority = 1.0f;
 	VkDeviceQueueCreateInfo queue_infos[2] = {0};
-	uint32_t queue_info_count = 0;
+	u32 queue_info_count = 0;
 
     queue_infos[queue_info_count++] = (VkDeviceQueueCreateInfo){
         .sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO,
@@ -508,7 +509,7 @@ static t_err_codes pxvk_create_swapchain(struct vulkan_swapchain* out, struct vu
 		return ERR_VK_SWAPCHAIN_CREATION_FAILED;
 	}
 
-	uint32_t format_count = 0;
+	u32 format_count = 0;
 	result = gr_vk_loader.GetPhysicalDeviceSurfaceFormatsKHR(physical_device, surface, &format_count, VK_NULL_HANDLE);
 
 	if (result != VK_SUCCESS || format_count == 0) {
@@ -532,7 +533,7 @@ static t_err_codes pxvk_create_swapchain(struct vulkan_swapchain* out, struct vu
 
 	if (err != ERR_SUCCESS) return err;
 
-	uint32_t present_mode_count = 0;
+	u32 present_mode_count = 0;
 	result = gr_vk_loader.GetPhysicalDeviceSurfacePresentModesKHR(physical_device, surface, &present_mode_count, VK_NULL_HANDLE);
 	if (result != VK_SUCCESS || present_mode_count == 0) {
 		fprints(s_stderr, "[Vulkan] Failed to get present modes!\n");
@@ -561,7 +562,7 @@ static t_err_codes pxvk_create_swapchain(struct vulkan_swapchain* out, struct vu
 		return ERR_VK_SWAPCHAIN_CREATION_FAILED;
 	}
 
-	uint32_t image_count = capabilities.minImageCount + 1;
+	u32 image_count = capabilities.minImageCount + 1;
 	if (capabilities.maxImageCount > 0 && image_count > capabilities.maxImageCount) {
 		image_count = capabilities.maxImageCount;
 	}
@@ -584,7 +585,7 @@ static t_err_codes pxvk_create_swapchain(struct vulkan_swapchain* out, struct vu
 		.oldSwapchain = VK_NULL_HANDLE
 	};
 
-	uint32_t queue_family_indices[] = {
+	u32 queue_family_indices[] = {
 		gr_vk_base->physical_device.graphics_queue_family_idx,
 		gr_vk_base->physical_device.present_queue_family_idx
 	};
@@ -607,7 +608,7 @@ static t_err_codes pxvk_create_swapchain(struct vulkan_swapchain* out, struct vu
 		return ERR_VK_SWAPCHAIN_CREATION_FAILED;
 	}
 
-	uint32_t actual_image_count = 0;
+	u32 actual_image_count = 0;
 	result = gr_vk_loader.GetSwapchainImagesKHR(gr_vk_base->device.device, swapchain, &actual_image_count, VK_NULL_HANDLE);
 	if (result != VK_SUCCESS || actual_image_count == 0) {
 		fprints(s_stderr, "[Vulkan] Failed to get swapchain image count!\n");
@@ -1022,7 +1023,7 @@ PX_GPU_Handle px_rs_vk_get_blank_tex(void) { return PX_RS_GPU_INVALID_HANDLE; }
 PX_Scale2 px_rs_vk_get_flat_fbo_scale(bool _2d) { return (PX_Scale2){0}; }
 void px_rs_vk_handle_mouse_move(PX_Vector2 mpos, bool _2d) {}
 t_err_codes px_rs_vk_create_texture(PX_Texture* texture) { return ERR_UNIMPLEMENTED; }
-t_err_codes px_rs_vk_upload_texture(PX_Texture* texture, PX_TextureFormat source_format, uint32_t mip_level, const void* data) { return ERR_UNIMPLEMENTED; }
+t_err_codes px_rs_vk_upload_texture(PX_Texture* texture, PX_TextureFormat source_format, u32 mip_level, const void* data) { return ERR_UNIMPLEMENTED; }
 t_err_codes px_rs_vk_set_sampler(PX_Texture* texture, PX_Sampler* sampler) { return ERR_UNIMPLEMENTED; }
 void px_rs_vk_destroy_texture(PX_Texture* texture) {}
 void px_rs_vk_destroy_sampler(PX_Sampler* sampler) {}

@@ -1,6 +1,5 @@
 #pragma once
 
-#include <core/stdlib_pstdlib_connector.h>
 #include <pstdlib.h>
 
 #include <err-codes.h>
@@ -35,29 +34,29 @@ typedef struct {
 } PX_WE_Queue;
 
 typedef struct {
-    uint32_t width;
-    uint32_t height;
+    u32 width;
+    u32 height;
 
     const char* title;
-    uint32_t flags;
-    int64_t handle;
+    u32 flags;
+    i64 handle;
 
     PX_WE_Queue queue;
 
 	PX_GPU_Backend gpu_backend_api;
-	uint64_t ctx_handle;
+	u64 ctx_handle;
     bool vsync_off;
 } PX_Window;
 
 typedef struct {
-    uint32_t bg_color;
-    uint32_t fg_color;
+    u32 bg_color;
+    u32 fg_color;
     int border_radius;
     int border_thickness;
-    uint32_t border_color;
+    u32 border_color;
     int title_bar_height;
-    uint32_t title_bar_color;
-    uint32_t title_text_color;
+    u32 title_bar_color;
+    u32 title_text_color;
 } PX_WindowDesign;
 
 typedef enum {

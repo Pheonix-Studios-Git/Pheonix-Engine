@@ -1,8 +1,6 @@
 #pragma once
 
-#include <core/stdlib_pstdlib_connector.h>
 #include <pstdlib.h>
-
 #include <err-codes.h>
 
 typedef enum {
@@ -18,7 +16,7 @@ typedef struct PX_Font {
             PX_Texture texture;
 			PX_Sampler sampler;
             struct px_sdf_glyph* glyphs;
-            uint16_t glyph_count;
+            u16 glyph_count;
 
             float ascent;
             float descent;
@@ -37,9 +35,9 @@ typedef struct {
 } PX_FontStyle;
 
 typedef struct {
-    uint32_t pixel_size; // base font size
-    uint32_t atlas_size; // atlas width/height (square)
-    uint32_t sdf_range; // distance range in pixels
+    u32 pixel_size; // base font size
+    u32 atlas_size; // atlas width/height (square)
+    u32 sdf_range; // distance range in pixels
     bool ascii_only; // true = 32–126
 } PX_SDFBuildDesc;
 

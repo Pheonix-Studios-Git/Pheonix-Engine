@@ -1,4 +1,5 @@
 #include <pstdlib.h>
+#include <pio.h>
 
 #include <pheonix-engine.h>
 #include <rendering-sys.h>
@@ -12,7 +13,7 @@
 
 struct PX_Event_TextField_WIdentifier {
 	PX_Event_TextField text_field;
-	size_t identifier;
+	usize_t identifier;
 
 	PX_Property* link;
 };
@@ -24,7 +25,7 @@ PX_2D_Object* property_cur_2d_object = NULL;
 PX_3D_Object* property_cur_3d_object = NULL;
 
 struct PX_Event_TextField_WIdentifier property_text_fields[64]; // 64 fields
-size_t property_text_field_ptr;
+usize_t property_text_field_ptr;
 
 static t_err_codes editor_init_state(char* proj_name, PX_EditorMode base_mode) {
     state->editor_version = PX_EDITOR_CUR_VERSION;
@@ -151,7 +152,7 @@ static int editor_render_object_3d(PX_AnchorRect lv, PX_Vector2 mpos, PX_3D_Obje
         int child_start_y = current_y + yspacing;
         int child_end_y = child_start_y;
 
-        for (size_t i = 0; i < sizeof(obj->children) / sizeof(uintptr_t); i++) {
+        for (usize_t i = 0; i < sizeof(obj->children) / sizeof(uintptr_t); i++) {
             PX_3D_Object* child = obj->children[i];
 
             if (!child) continue;
@@ -257,7 +258,7 @@ static int editor_render_object_2d(PX_AnchorRect lv, PX_Vector2 mpos, PX_2D_Obje
         int child_start_y = current_y + yspacing;
         int child_end_y = child_start_y;
 
-        for (size_t i = 0; i < sizeof(obj->children) / sizeof(uintptr_t); i++) {
+        for (usize_t i = 0; i < sizeof(obj->children) / sizeof(uintptr_t); i++) {
             PX_2D_Object* child = obj->children[i];
 
             if (!child) continue;
@@ -333,7 +334,7 @@ static int editor_click_object_3d(PX_Scene_3D* scene, PX_Vector2 mpos, PX_3D_Obj
         int child_start_y = current_y + yspacing;
         int child_end_y = child_start_y;
 
-        for (size_t i = 0; i < sizeof(obj->children) / sizeof(uintptr_t); i++) {
+        for (usize_t i = 0; i < sizeof(obj->children) / sizeof(uintptr_t); i++) {
             PX_3D_Object* child = obj->children[i];
 
             if (!child) continue;
@@ -397,7 +398,7 @@ static int editor_click_object_2d(PX_Scene_2D* scene, PX_Vector2 mpos, PX_2D_Obj
         int child_start_y = current_y + yspacing;
         int child_end_y = child_start_y;
 
-        for (size_t i = 0; i < sizeof(obj->children) / sizeof(uintptr_t); i++) {
+        for (usize_t i = 0; i < sizeof(obj->children) / sizeof(uintptr_t); i++) {
             PX_2D_Object* child = obj->children[i];
 
             if (!child) continue;
@@ -450,7 +451,7 @@ void editor_draw_scene_panel(PX_AnchorRect local_viewport, PX_Vector2 mpos, PX_T
 
 	switch (state->current_mode) {
 		case PX_EDITOR_MODE_3D: {
-			for (size_t i = 0; i < state->scene_3d->object_count; i++) {
+			for (usize_t i = 0; i < state->scene_3d->object_count; i++) {
 				y = editor_render_object_3d(
 					local_viewport,
 					mpos,
@@ -475,7 +476,7 @@ void editor_draw_scene_panel(PX_AnchorRect local_viewport, PX_Vector2 mpos, PX_T
 		}
 
 		case PX_EDITOR_MODE_2D: {
-			for (size_t i = 0; i < state->scene_2d->object_count; i++) {
+			for (usize_t i = 0; i < state->scene_2d->object_count; i++) {
 				y = editor_render_object_2d(
 					local_viewport,
 					mpos,
@@ -514,7 +515,7 @@ void editor_click_scene_panel(PX_Vector2 mpos, PX_Transform2 transform, PX_Font*
 
 	switch (state->current_mode) {
 		case PX_EDITOR_MODE_3D: {
-			for (size_t i = 0; i < state->scene_3d->object_count; i++) {
+			for (usize_t i = 0; i < state->scene_3d->object_count; i++) {
 				y = editor_click_object_3d(
 					state->scene_3d,
 					mpos,
@@ -534,7 +535,7 @@ void editor_click_scene_panel(PX_Vector2 mpos, PX_Transform2 transform, PX_Font*
 			break;
 		}
 		case PX_EDITOR_MODE_2D: {
-			for (size_t i = 0; i < state->scene_2d->object_count; i++) {
+			for (usize_t i = 0; i < state->scene_2d->object_count; i++) {
 				y = editor_click_object_2d(
 					state->scene_2d,
 					mpos,
@@ -559,7 +560,7 @@ void editor_click_scene_panel(PX_Vector2 mpos, PX_Transform2 transform, PX_Font*
 }
 
 static struct PX_Event_TextField_WIdentifier* editor_find_text_field(PX_Property* p) {
-	for (size_t i = 0; i < sizeof(property_text_fields)/sizeof(struct PX_Event_TextField_WIdentifier); i++) {
+	for (usize_t i = 0; i < sizeof(property_text_fields)/sizeof(struct PX_Event_TextField_WIdentifier); i++) {
 		struct PX_Event_TextField_WIdentifier* tfield = &property_text_fields[i];
 		if (tfield->link == p) return tfield;
 	}
@@ -738,7 +739,7 @@ void editor_draw_properties_panel(PX_AnchorRect local_viewport, PX_Vector2 mpos,
 			if (!obj->properties) return;
 
 			if (property_cur_3d_object != obj || property_cur_2d_object) {
-				for (size_t i = 0; i < sizeof(property_text_fields)/sizeof(struct PX_Event_TextField_WIdentifier); i++) {
+				for (usize_t i = 0; i < sizeof(property_text_fields)/sizeof(struct PX_Event_TextField_WIdentifier); i++) {
 					if (property_text_fields[i].identifier > 0) event_unregister_widget(property_text_fields[i].identifier);
 				}
 				
@@ -758,7 +759,7 @@ void editor_draw_properties_panel(PX_AnchorRect local_viewport, PX_Vector2 mpos,
 			if (!obj->properties) return;
 
 			if (property_cur_2d_object != obj || property_cur_3d_object) {
-				for (size_t i = 0; i < sizeof(property_text_fields)/sizeof(struct PX_Event_TextField_WIdentifier); i++) {
+				for (usize_t i = 0; i < sizeof(property_text_fields)/sizeof(struct PX_Event_TextField_WIdentifier); i++) {
 					if (property_text_fields[i].identifier > 0) event_unregister_widget(property_text_fields[i].identifier);
 				}
 				

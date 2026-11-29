@@ -1,4 +1,5 @@
 #include <pstdlib.h>
+#include <pio.h>
 
 #include <rendering-sys.h>
 #include <font.h>
@@ -11,7 +12,7 @@
 
 #include <external/stb_image.h>
 
-size_t px_rs_loader_load_file(PX_Scene_3D* s, const char* path) {
+usize_t px_rs_loader_load_file(PX_Scene_3D* s, const char* path) {
     const struct aiScene* scene =  aiImportFile(path,
         aiProcess_Triangulate |
         aiProcess_GenSmoothNormals |
@@ -31,9 +32,9 @@ size_t px_rs_loader_load_file(PX_Scene_3D* s, const char* path) {
         return 0;
     }
 
-    uint64_t base_idx = s->object_count; // 1-based
+    u64 base_idx = s->object_count; // 1-based
 
-    for (uint32_t mesh_idx = 0; mesh_idx < scene->mNumMeshes; mesh_idx++) {
+    for (u32 mesh_idx = 0; mesh_idx < scene->mNumMeshes; mesh_idx++) {
         struct aiMesh* mesh = scene->mMeshes[mesh_idx];
         struct batch_3d* b = (struct batch_3d*)alloc(sizeof(struct batch_3d));
         if (!b) continue;
@@ -42,10 +43,10 @@ size_t px_rs_loader_load_file(PX_Scene_3D* s, const char* path) {
 
         if (mesh->mNumVertices <= 0) {dealloc(b); continue;}
 
-        uint64_t total_indices = 0;
-        for (uint32_t i = 0; i < mesh->mNumFaces; i++) {
+        u64 total_indices = 0;
+        for (u32 i = 0; i < mesh->mNumFaces; i++) {
             struct aiFace face = mesh->mFaces[i];
-            for (uint32_t j = 0; j < face.mNumIndices; j++) {
+            for (u32 j = 0; j < face.mNumIndices; j++) {
                 total_indices++;
             }
         }
@@ -53,10 +54,10 @@ size_t px_rs_loader_load_file(PX_Scene_3D* s, const char* path) {
 
         struct vertex_3d* vertices = (struct vertex_3d*)alloc(sizeof(struct vertex_3d) * mesh->mNumVertices);
         if (!vertices) {dealloc(b); continue;}
-        uint32_t* indices = (uint32_t*)alloc(sizeof(uint32_t) * total_indices);
+        u32* indices = (u32*)alloc(sizeof(u32) * total_indices);
         if (!indices) {dealloc(vertices); dealloc(b); continue;}
 
-        for (uint32_t i = 0; i < mesh->mNumVertices; i++) {
+        for (u32 i = 0; i < mesh->mNumVertices; i++) {
             struct vertex_3d v = {0};
 
             v.x = mesh->mVertices[i].x;
@@ -76,11 +77,11 @@ size_t px_rs_loader_load_file(PX_Scene_3D* s, const char* path) {
 
             vertices[i] = v;
         }
-        uint64_t idx_ptr = 0;
-        for (uint32_t i = 0; i < mesh->mNumFaces; i++) {
+        u64 idx_ptr = 0;
+        for (u32 i = 0; i < mesh->mNumFaces; i++) {
             struct aiFace face = mesh->mFaces[i];
 
-            for (uint32_t j = 0; j < face.mNumIndices; j++) {
+            for (u32 j = 0; j < face.mNumIndices; j++) {
                 indices[idx_ptr++] = face.mIndices[j];
             }
         }
@@ -158,7 +159,7 @@ void px_rs_loader_destroy_load(PX_Scene_3D* s, PX_3D_Object* object) {
     }
     bool found = false;
 
-    for (uint32_t i = 0; i < s->object_count; i++) {
+    for (u32 i = 0; i < s->object_count; i++) {
         if (&s->objects[i] == object) {
             found = true;
         }

@@ -1,4 +1,5 @@
 #include <pstdlib.h>
+#include <pio.h>
 
 #include <pheonix-engine.h>
 #include <window-sys.h>
@@ -74,7 +75,7 @@ void menu_evs_init(char* path_to_save) {
 void menu_evs_handle_events(PX_DropdownNode* node, void* identifier) {
 	if (!node || !identifier) return;
 
-    switch (*(size_t*)identifier) {
+    switch (*(usize_t*)identifier) {
 		// File (Identifier 1, Options 1000-1005)
 		// File -> New (Identifier 1000, Options 10001-10003)
 		case 10001: handle_file_new_project(); break;

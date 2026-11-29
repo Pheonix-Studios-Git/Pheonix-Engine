@@ -34,7 +34,7 @@ PX_GPU_Handle px_rs_gl_get_blank_tex(void);
 PX_Scale2 px_rs_gl_get_flat_fbo_scale(bool _2d);
 void px_rs_gl_handle_mouse_move(PX_Vector2 mpos, bool _2d);
 t_err_codes px_rs_gl_create_texture(PX_Texture* texture);
-t_err_codes px_rs_gl_upload_texture(PX_Texture* texture, PX_TextureFormat source_format, uint32_t mip_level, const void* data);
+t_err_codes px_rs_gl_upload_texture(PX_Texture* texture, PX_TextureFormat source_format, u32 mip_level, const void* data);
 t_err_codes px_rs_gl_set_sampler(PX_Texture* texture, PX_Sampler* sampler);
 void px_rs_gl_destroy_texture(PX_Texture* texture);
 void px_rs_gl_destroy_sampler(PX_Sampler* sampler);

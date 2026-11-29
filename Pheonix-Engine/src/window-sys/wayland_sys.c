@@ -2,8 +2,8 @@
 
 #define _POSIX_C_SOURCE 200809L
 
-#include <core/stdlib_pstdlib_connector.h>
 #include <pstdlib.h>
+#include <pio.h>
 
 #include <errno.h>
 #include <time.h>
@@ -30,25 +30,25 @@
 // Wayland Functions
 typedef void (*PFN_wl_event_queue_destroy)(struct wl_event_queue *queue);
 typedef const char *(*PFN_wl_event_queue_get_name)(const struct wl_event_queue *queue);
-typedef struct wl_proxy *(*PFN_wl_proxy_marshal_flags)(struct wl_proxy *proxy, uint32_t opcode, const struct wl_interface *interface, uint32_t version, uint32_t flags, ...);
-typedef struct wl_proxy *(*PFN_wl_proxy_marshal_array_flags)(struct wl_proxy *proxy, uint32_t opcode, const struct wl_interface *interface, uint32_t version, uint32_t flags, union wl_argument *args);
-typedef void (*PFN_wl_proxy_marshal)(struct wl_proxy *p, uint32_t opcode, ...);
-typedef void (*PFN_wl_proxy_marshal_array)(struct wl_proxy *p, uint32_t opcode, union wl_argument *args);
+typedef struct wl_proxy *(*PFN_wl_proxy_marshal_flags)(struct wl_proxy *proxy, u32 opcode, const struct wl_interface *interface, u32 version, u32 flags, ...);
+typedef struct wl_proxy *(*PFN_wl_proxy_marshal_array_flags)(struct wl_proxy *proxy, u32 opcode, const struct wl_interface *interface, u32 version, u32 flags, union wl_argument *args);
+typedef void (*PFN_wl_proxy_marshal)(struct wl_proxy *p, u32 opcode, ...);
+typedef void (*PFN_wl_proxy_marshal_array)(struct wl_proxy *p, u32 opcode, union wl_argument *args);
 typedef struct wl_proxy *(*PFN_wl_proxy_create)(struct wl_proxy *factory, const struct wl_interface *interface);
 typedef void *(*PFN_wl_proxy_create_wrapper)(void *proxy);
 typedef void (*PFN_wl_proxy_wrapper_destroy)(void *proxy_wrapper);
-typedef struct wl_proxy *(*PFN_wl_proxy_marshal_constructor)(struct wl_proxy *proxy, uint32_t opcode, const struct wl_interface *interface, ...);
-typedef struct wl_proxy *(*PFN_wl_proxy_marshal_constructor_versioned)(struct wl_proxy *proxy, uint32_t opcode, const struct wl_interface *interface, uint32_t version, ...);
-typedef struct wl_proxy *(*PFN_wl_proxy_marshal_array_constructor)(struct wl_proxy *proxy, uint32_t opcode, union wl_argument *args, const struct wl_interface *interface);
-typedef struct wl_proxy *(*PFN_wl_proxy_marshal_array_constructor_versioned)(struct wl_proxy *proxy, uint32_t opcode, union wl_argument *args, const struct wl_interface *interface, uint32_t version);
+typedef struct wl_proxy *(*PFN_wl_proxy_marshal_constructor)(struct wl_proxy *proxy, u32 opcode, const struct wl_interface *interface, ...);
+typedef struct wl_proxy *(*PFN_wl_proxy_marshal_constructor_versioned)(struct wl_proxy *proxy, u32 opcode, const struct wl_interface *interface, u32 version, ...);
+typedef struct wl_proxy *(*PFN_wl_proxy_marshal_array_constructor)(struct wl_proxy *proxy, u32 opcode, union wl_argument *args, const struct wl_interface *interface);
+typedef struct wl_proxy *(*PFN_wl_proxy_marshal_array_constructor_versioned)(struct wl_proxy *proxy, u32 opcode, union wl_argument *args, const struct wl_interface *interface, u32 version);
 typedef void (*PFN_wl_proxy_destroy)(struct wl_proxy *proxy);
 typedef int (*PFN_wl_proxy_add_listener)(struct wl_proxy *proxy, void (**implementation)(void), void *data);
 typedef const void *(*PFN_wl_proxy_get_listener)(struct wl_proxy *proxy);
 typedef int (*PFN_wl_proxy_add_dispatcher)(struct wl_proxy *proxy, wl_dispatcher_func_t dispatcher_func, const void * dispatcher_data, void *data);
 typedef void (*PFN_wl_proxy_set_user_data)(struct wl_proxy *proxy, void *user_data);
 typedef void *(*PFN_wl_proxy_get_user_data)(struct wl_proxy *proxy);
-typedef uint32_t (*PFN_wl_proxy_get_version)(struct wl_proxy *proxy);
-typedef uint32_t (*PFN_wl_proxy_get_id)(struct wl_proxy *proxy);
+typedef u32 (*PFN_wl_proxy_get_version)(struct wl_proxy *proxy);
+typedef u32 (*PFN_wl_proxy_get_id)(struct wl_proxy *proxy);
 typedef void (*PFN_wl_proxy_set_tag)(struct wl_proxy *proxy, const char * const *tag);
 typedef const char * const *(*PFN_wl_proxy_get_tag)(struct wl_proxy *proxy);
 typedef const char *(*PFN_wl_proxy_get_class)(struct wl_proxy *proxy);
@@ -69,7 +69,7 @@ typedef int (*PFN_wl_display_dispatch_queue_pending_single)(struct wl_display *d
 typedef int (*PFN_wl_display_dispatch_pending)(struct wl_display *display);
 typedef int (*PFN_wl_display_dispatch_pending_single)(struct wl_display *display);
 typedef int (*PFN_wl_display_get_error)(struct wl_display *display);
-typedef uint32_t (*PFN_wl_display_get_protocol_error)(struct wl_display *display, const struct wl_interface **interface, uint32_t *id);
+typedef u32 (*PFN_wl_display_get_protocol_error)(struct wl_display *display, const struct wl_interface **interface, u32 *id);
 typedef int (*PFN_wl_display_flush)(struct wl_display *display);
 typedef int (*PFN_wl_display_roundtrip_queue)(struct wl_display *display, struct wl_event_queue *queue);
 typedef int (*PFN_wl_display_roundtrip)(struct wl_display *display);
@@ -79,7 +79,7 @@ typedef int (*PFN_wl_display_prepare_read_queue)(struct wl_display *display, str
 typedef int (*PFN_wl_display_prepare_read)(struct wl_display *display);
 typedef void (*PFN_wl_display_cancel_read)(struct wl_display *display);
 typedef int (*PFN_wl_display_read_events)(struct wl_display *display);
-typedef void (*PFN_wl_display_set_max_buffer_size)(struct wl_display *display, size_t max_buffer_size);
+typedef void (*PFN_wl_display_set_max_buffer_size)(struct wl_display *display, usize_t max_buffer_size);
 typedef void (*PFN_wl_log_set_handler_client)(wl_log_func_t handler);
 
 struct window {
@@ -91,7 +91,7 @@ struct winarray {
     struct winarray* next;
     struct winarray* prev;
     
-    int64_t handle;
+    i64 handle;
 };
 
 struct wayland_lib {
@@ -161,8 +161,8 @@ struct wayland_lib {
 	lt_dlhandle lib;
 };
 
-static void wl_reg_handle_global(void* data, struct wl_registry* wl_registry, uint32_t name, const char* interface, uint32_t version);
-static void wl_output_handle_mode(void* data, struct wl_output* wl_output, uint32_t flags, int32_t width, int32_t height, int32_t refresh);
+static void wl_reg_handle_global(void* data, struct wl_registry* wl_registry, u32 name, const char* interface, u32 version);
+static void wl_output_handle_mode(void* data, struct wl_output* wl_output, u32 flags, i32 width, i32 height, i32 refresh);
 
 static struct wayland_lib g_wl_lib = {0};
 
@@ -175,11 +175,11 @@ static struct wl_compositor* g_compositor = NULL;
 static struct wl_output* g_output = NULL;
 static struct wl_shm* g_shm = NULL;
 static struct wl_shm_pool* g_shm_pool = NULL;
-static uint8_t* g_shm_pool_data = NULL;
-static uint64_t g_shm_pool_size = 0;
-static int64_t g_shm_fd = -1;
+static u8* g_shm_pool_data = NULL;
+static u64 g_shm_pool_size = 0;
+static i64 g_shm_fd = -1;
 
-static int64_t g_handle = 0;
+static i64 g_handle = 0;
 
 static const struct wl_registry_listener g_registry_listener = {
 	.global = wl_reg_handle_global,
@@ -195,7 +195,7 @@ static const struct wl_output_listener g_output_listener = {
 };
 
 __attribute__((unused))
-static int64_t append_window(struct window* win) {
+static i64 append_window(struct window* win) {
     struct winarray* node = (struct winarray*)alloc(sizeof(struct winarray));
     if (!node) return -1;
     
@@ -204,7 +204,7 @@ static int64_t append_window(struct window* win) {
 
     if (g_windows) {
         struct winarray* nxt = g_windows;
-        for (size_t i = 0; i < PX_WS_MAX_WINDOWS; i++) {
+        for (usize_t i = 0; i < PX_WS_MAX_WINDOWS; i++) {
             if (nxt->next) nxt = nxt->next;
             else  break;
         }
@@ -222,11 +222,11 @@ static int64_t append_window(struct window* win) {
 }
 
 __attribute__((unused))
-static struct window* get_window(int64_t handle) {
+static struct window* get_window(i64 handle) {
     if (!g_windows) return NULL;
 
     struct winarray* nxt = g_windows;
-    for (size_t i = 0; i < PX_WS_MAX_WINDOWS; i++) {
+    for (usize_t i = 0; i < PX_WS_MAX_WINDOWS; i++) {
         if (nxt->handle == handle) return nxt->win;
         if (nxt->next) nxt = nxt->next;
         else break;
@@ -236,12 +236,12 @@ static struct window* get_window(int64_t handle) {
 }
 
 __attribute__((unused))
-static void remove_window(int64_t handle) {
+static void remove_window(i64 handle) {
     if (!g_windows) return;
 
     struct winarray* nxt = g_windows;
     bool found = false;
-    for (size_t i = 0; i < PX_WS_MAX_WINDOWS; i++) {
+    for (usize_t i = 0; i < PX_WS_MAX_WINDOWS; i++) {
         if (nxt->handle == handle) {
             found = true;
             break;
@@ -265,7 +265,7 @@ static void destroy_all_windows(void) {
     if (!g_windows) return;
 
     struct winarray* nxt = g_windows;
-    for (size_t i = 0; i < PX_WS_MAX_WINDOWS; i++) {
+    for (usize_t i = 0; i < PX_WS_MAX_WINDOWS; i++) {
         if (nxt->win) {
             // TODO: Destroy Context and Window
             dealloc(nxt->win);
@@ -275,14 +275,14 @@ static void destroy_all_windows(void) {
     }
 
     struct winarray* cur = nxt;
-    for (size_t i = 0; i < PX_WS_MAX_WINDOWS; i++) {
+    for (usize_t i = 0; i < PX_WS_MAX_WINDOWS; i++) {
         if (nxt->prev) nxt = nxt->prev;
         dealloc(cur);
         cur = nxt;
     }
 }
 
-static void wl_reg_handle_global(void* data, struct wl_registry* wl_registry, uint32_t name, const char* interface, uint32_t version) {
+static void wl_reg_handle_global(void* data, struct wl_registry* wl_registry, u32 name, const char* interface, u32 version) {
 	if (!wl_registry || !interface || !g_wl_lib.lib) return;
 	(void)data;
 
@@ -295,7 +295,7 @@ static void wl_reg_handle_global(void* data, struct wl_registry* wl_registry, ui
 		if (g_wl_lib.proxy_add_listener((struct wl_proxy*)g_output, (void (**)(void))&g_output_listener, NULL) < 0) g_output = NULL;
 	}
 }
-static void wl_output_handle_mode(void* data, struct wl_output* wl_output, uint32_t flags, int32_t width, int32_t height, int32_t refresh) {
+static void wl_output_handle_mode(void* data, struct wl_output* wl_output, u32 flags, i32 width, i32 height, i32 refresh) {
     if (!wl_output) return;
 	(void)refresh;
 	(void)data;
@@ -316,13 +316,13 @@ static void random_name(char* buf) {
 	}
 }
 
-static int64_t wl_create_shm(void) {
-	size_t retries = 256;
+static i64 wl_create_shm(void) {
+	usize_t retries = 256;
 	do {
 		char name[] = "/wl_shm-PheonixEngine_WS_Wayland-XXXXXX";
 		random_name(((char*)name + sizeof(name)) - 7); // Point to 'XXXXXX' area
 
-		int64_t fd = (int64_t)shm_open(name, O_RDWR | O_CREAT | O_EXCL, S_IRUSR | S_IWUSR);
+		i64 fd = (i64)shm_open(name, O_RDWR | O_CREAT | O_EXCL, S_IRUSR | S_IWUSR);
 		if (fd >= 0) {
 			shm_unlink(name);
 			return fd;
@@ -334,8 +334,8 @@ static int64_t wl_create_shm(void) {
 	return -1;
 }
 
-static int64_t wl_allocate_shm_file(size_t size) {
-	int64_t fd = wl_create_shm();
+static i64 wl_allocate_shm_file(usize_t size) {
+	i64 fd = wl_create_shm();
 	if (fd < 0) return -1;
 	
 	int ret;
@@ -455,11 +455,11 @@ static t_err_codes wayland_init(void) {
     if (g_wl_lib.display_roundtrip(display) < 0) goto cleanup;
 	if (g_display_scale.w < 1 || g_display_scale.h < 1 || !g_shm || !g_compositor || !g_output) goto cleanup;
 
-	uint32_t size = g_display_scale.w * g_display_scale.h * sizeof(uint32_t);
-	int64_t shm_fd = wl_allocate_shm_file(size);
+	u32 size = g_display_scale.w * g_display_scale.h * sizeof(u32);
+	i64 shm_fd = wl_allocate_shm_file(size);
 	if (shm_fd < 0) goto cleanup;
 
-	uint8_t* pool_data = (uint8_t*)mmap(NULL, (size_t)size, PROT_READ | PROT_WRITE, MAP_SHARED, (int)shm_fd, 0);
+	u8* pool_data = (u8*)mmap(NULL, (usize_t)size, PROT_READ | PROT_WRITE, MAP_SHARED, (int)shm_fd, 0);
 	if (pool_data == MAP_FAILED) {
 		close(shm_fd);
 		goto cleanup;

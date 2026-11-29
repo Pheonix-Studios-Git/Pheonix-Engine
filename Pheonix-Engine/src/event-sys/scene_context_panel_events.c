@@ -1,4 +1,5 @@
 #include <pstdlib.h>
+#include <pio.h>
 
 #include <pheonix-engine.h>
 #include <window-sys.h>
@@ -88,7 +89,7 @@ void scene_context_panel_evs_init(void) {
 void scene_context_panel_evs_handle_events(PX_DropdownNode* node, void* identifier) {
 	if (!node || !identifier) return;
 	
-    switch (*(size_t*)identifier) {
+    switch (*(usize_t*)identifier) {
 		// Create (Identifier 1, Options 1000-1005)
 		// Create -> 2D (Identifier 1000, Options 10001-10003)
 		case 10001: handle_create_2d_panel(); break;

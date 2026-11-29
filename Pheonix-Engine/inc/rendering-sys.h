@@ -1,6 +1,5 @@
 #pragma once
 
-#include <core/stdlib_pstdlib_connector.h>
 #include <pstdlib.h>
 
 #include <err-codes.h>
@@ -13,7 +12,7 @@
 
 #define PX_RS_MAX_OBJECTS_PER_SCENE 4096
 
-typedef uint64_t PX_GPU_Handle;
+typedef u64 PX_GPU_Handle;
 #define PX_RS_GPU_INVALID_HANDLE ((PX_GPU_Handle)0)
 
 typedef enum {
@@ -89,7 +88,7 @@ typedef struct PX_Property {
     PX_PropertyType type;
 
     void* data;
-	size_t size;
+	usize_t size;
 	bool data_not_owned; // When true, it specifies data if allocated is not owned by the object/property
 
     float min;
@@ -102,7 +101,7 @@ typedef struct PX_Property {
 
 typedef struct PX_DropdownNode {
 	const char* label;
-	size_t identifier;
+	usize_t identifier;
 
 	void (*on_select)(struct PX_DropdownNode* node, void* callback_data);
 	void* callback_data;
@@ -110,7 +109,7 @@ typedef struct PX_DropdownNode {
 	struct PX_DropdownNode* parent;
 	struct PX_DropdownNode* next;
 	struct PX_DropdownNode** children;
-	size_t children_count;
+	usize_t children_count;
 
 	bool open;
 	bool hovered;
@@ -140,7 +139,7 @@ typedef struct {
 
 	PX_DropdownNode* root;
 
-	int64_t hover_index;
+	i64 hover_index;
 	bool visible;
 	bool screen_pos_fixed;
 } PX_Dropdown;
@@ -239,7 +238,7 @@ typedef struct PX_3D_Editor_Object {
     char* name;
     bool active;
     PX_3D_Editor_Object_Type type;
-    uint16_t id;
+    u16 id;
 
     bool static_object;
 
@@ -263,7 +262,7 @@ typedef struct PX_2D_Editor_Object {
     char* name;
     bool active;
     PX_2D_Editor_Object_Type type;
-    uint16_t id;
+    u16 id;
 
     bool static_object;
 
@@ -284,32 +283,32 @@ typedef struct PX_BVHNode {
     struct PX_BVHNode* left;
     struct PX_BVHNode* right;
 
-    uint32_t first;
-    uint32_t count;
+    u32 first;
+    u32 count;
 } PX_BVHNode;
 
 typedef struct {
     PX_3D_Object objects[PX_RS_MAX_OBJECTS_PER_SCENE];
     PX_3D_Object* active_object;
-    size_t object_count;
+    usize_t object_count;
 
     PX_BVHNode bvh_nodes[PX_RS_MAX_OBJECTS_PER_SCENE];
-    size_t bvh_node_count;
+    usize_t bvh_node_count;
 
     PX_3D_Editor_Object editor_objects[PX_RS_MAX_OBJECTS_PER_SCENE];
-    size_t editor_object_count;
+    usize_t editor_object_count;
 } PX_Scene_3D;
 
 typedef struct {
     PX_2D_Object objects[PX_RS_MAX_OBJECTS_PER_SCENE];
     PX_2D_Object* active_object;
-    size_t object_count;
+    usize_t object_count;
 
     PX_BVHNode bvh_nodes[PX_RS_MAX_OBJECTS_PER_SCENE];
-    size_t bvh_node_count;
+    usize_t bvh_node_count;
 
     PX_2D_Editor_Object editor_objects[PX_RS_MAX_OBJECTS_PER_SCENE];
-    size_t editor_object_count;
+    usize_t editor_object_count;
 } PX_Scene_2D;
 
 typedef struct {
@@ -437,13 +436,13 @@ typedef struct {
 	PX_TextureFormat format;
 	PX_TextureType type;
 
-	uint32_t width;
-    uint32_t height;
-    uint32_t depth;
+	u32 width;
+    u32 height;
+    u32 depth;
 
-    uint32_t layers;
-    uint32_t mip_levels;
-    uint32_t samples;
+    u32 layers;
+    u32 mip_levels;
+    u32 samples;
 } PX_Texture;
 
 typedef struct {
@@ -464,7 +463,7 @@ typedef struct {
 
 typedef struct {
 	const char** required_extensions;
-	size_t required_extension_count;
+	usize_t required_extension_count;
 
 	PX_GPU_Handle surfaceKHR;
 } PX_WVulkanContext;
@@ -511,7 +510,7 @@ t_err_codes px_rs_change_backend(PX_GPU_Backend new_backend); // Change GPU API 
 
 // Extra
 t_err_codes px_rs_create_texture(PX_Texture* texture); // Create the desired texture
-t_err_codes px_rs_upload_texture(PX_Texture* texture, PX_TextureFormat source_format, uint32_t mip_level, const void* data); // Upload data to a created texture
+t_err_codes px_rs_upload_texture(PX_Texture* texture, PX_TextureFormat source_format, u32 mip_level, const void* data); // Upload data to a created texture
 t_err_codes px_rs_set_sampler(PX_Texture* texture, PX_Sampler* sampler); // Sets the desired sampler state for a texture
 void px_rs_destroy_texture(PX_Texture* texture); // Destroys a created texture
 void px_rs_destroy_sampler(PX_Sampler* sampler); // Destroys a created sampler

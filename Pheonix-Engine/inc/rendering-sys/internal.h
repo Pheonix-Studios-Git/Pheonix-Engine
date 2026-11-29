@@ -10,7 +10,7 @@
 struct sdf_font {
     PX_GPU_Handle texture;
     struct px_sdf_glyph* glyphs;
-    uint16_t glyph_count;
+    u16 glyph_count;
 
     float ascent;
     float descent;
@@ -91,12 +91,12 @@ struct batch_3d {
     float line_width;
 
     int vertex_offset;
-    size_t vertex_count;
+    usize_t vertex_count;
     struct vertex_3d* vertices;
 
     int index_offset;
-    size_t index_count;
-    uint32_t* indices;
+    usize_t index_count;
+    u32* indices;
 
     bool depth_override;
 
@@ -127,24 +127,24 @@ struct scene_cam_2d {
 
 struct batch_sys_3d {
 	struct vertex_3d* vertices;
-    size_t vertex_count;
-    size_t vertex_capacity;
+    usize_t vertex_count;
+    usize_t vertex_capacity;
 
-    uint32_t* indices;
-    size_t index_count;
-    size_t index_capacity;
+    u32* indices;
+    usize_t index_count;
+    usize_t index_capacity;
 
     struct batch_3d batches[MAX_BATCHES];
-    size_t batch_count;
+    usize_t batch_count;
 };
 
 struct batch_sys_2d {
 	struct vertex_2d* vertices;
-    size_t vertex_count;
-    size_t vertex_capacity;
+    usize_t vertex_count;
+    usize_t vertex_capacity;
 
     struct batch_2d batches[MAX_BATCHES];
-    size_t batch_count;
+    usize_t batch_count;
 };
 
 extern struct scene_cam_3d gscene_cam_3d;

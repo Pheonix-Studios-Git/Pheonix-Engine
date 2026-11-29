@@ -34,7 +34,6 @@
 #pragma warning (disable : 4001)
 #endif
 
-#include <limits.h>
 #include <math.h>
 #include <float.h>
 #include <math.h>
@@ -63,7 +62,7 @@
 
 static unsigned char* cJSONUtils_strdup(const unsigned char* const string)
 {
-    size_t length = 0;
+    usize_t length = 0;
     unsigned char *copy = NULL;
 
     length = strlen((const char*)string) + sizeof("");
@@ -152,9 +151,9 @@ static cJSON_bool compare_pointers(const unsigned char *name, const unsigned cha
 }
 
 /* calculate the length of a string if encoded as JSON pointer with ~0 and ~1 escape sequences */
-static size_t pointer_encoded_length(const unsigned char *string)
+static usize_t pointer_encoded_length(const unsigned char *string)
 {
-    size_t length;
+    usize_t length;
     for (length = 0; *string != '\0'; (void)string++, length++)
     {
         /* character needs to be escaped? */
@@ -195,7 +194,7 @@ static void encode_string_as_pointer(unsigned char *destination, const unsigned 
 
 CJSON_PUBLIC(char *) cJSONUtils_FindPointerFromObjectTo(const cJSON * const object, const cJSON * const target)
 {
-    size_t child_index = 0;
+    usize_t child_index = 0;
     cJSON *current_child = 0;
 
     if ((object == NULL) || (target == NULL))
@@ -222,8 +221,8 @@ CJSON_PUBLIC(char *) cJSONUtils_FindPointerFromObjectTo(const cJSON * const obje
                 unsigned char *full_pointer = (unsigned char*)cJSON_malloc(strlen((char*)target_pointer) + 20 + sizeof("/"));
                 /* check if conversion to unsigned long is valid
                  * This should be eliminated at compile time by dead code elimination
-                 * if size_t is an alias of unsigned long, or if it is bigger */
-                if (child_index > ULONG_MAX)
+                 * if usize_t is an alias of unsigned long, or if it is bigger */
+                if (child_index > USIZE_MAX)
                 {
                     cJSON_free(target_pointer);
                     cJSON_free(full_pointer);
@@ -257,7 +256,7 @@ CJSON_PUBLIC(char *) cJSONUtils_FindPointerFromObjectTo(const cJSON * const obje
 }
 
 /* non broken version of cJSON_GetArrayItem */
-static cJSON *get_array_item(const cJSON *array, size_t item)
+static cJSON *get_array_item(const cJSON *array, usize_t item)
 {
     cJSON *child = array ? array->child : NULL;
     while ((child != NULL) && (item > 0))
@@ -269,10 +268,10 @@ static cJSON *get_array_item(const cJSON *array, size_t item)
     return child;
 }
 
-static cJSON_bool decode_array_index_from_pointer(const unsigned char * const pointer, size_t * const index)
+static cJSON_bool decode_array_index_from_pointer(const unsigned char * const pointer, usize_t * const index)
 {
-    size_t parsed_index = 0;
-    size_t position = 0;
+    usize_t parsed_index = 0;
+    usize_t position = 0;
 
     if ((pointer[0] == '0') && ((pointer[1] != '\0') && (pointer[1] != '/')))
     {
@@ -282,7 +281,7 @@ static cJSON_bool decode_array_index_from_pointer(const unsigned char * const po
 
     for (position = 0; (pointer[position] >= '0') && (pointer[position] <= '9'); position++)
     {
-        parsed_index = (10 * parsed_index) + (size_t)(pointer[position] - '0');
+        parsed_index = (10 * parsed_index) + (usize_t)(pointer[position] - '0');
 
     }
 
@@ -311,7 +310,7 @@ static cJSON *get_item_from_pointer(cJSON * const object, const char * pointer, 
         pointer++;
         if (cJSON_IsArray(current_element))
         {
-            size_t index = 0;
+            usize_t index = 0;
             if (!decode_array_index_from_pointer((const unsigned char*)pointer, &index))
             {
                 return NULL;
@@ -388,7 +387,7 @@ static void decode_pointer_inplace(unsigned char *string)
 }
 
 /* non-broken cJSON_DetachItemFromArray */
-static cJSON *detach_item_from_array(cJSON *array, size_t which)
+static cJSON *detach_item_from_array(cJSON *array, usize_t which)
 {
     cJSON *c = array->child;
     while (c && (which > 0))
@@ -452,7 +451,7 @@ static cJSON *detach_path(cJSON *object, const unsigned char *path, const cJSON_
 
     if (cJSON_IsArray(parent))
     {
-        size_t index = 0;
+        usize_t index = 0;
         if (!decode_array_index_from_pointer(child_pointer, &index))
         {
             goto cleanup;
@@ -688,7 +687,7 @@ static cJSON_bool compare_json(cJSON *a, cJSON *b, const cJSON_bool case_sensiti
 }
 
 /* non broken version of cJSON_InsertItemInArray */
-static cJSON_bool insert_item_in_array(cJSON *array, size_t which, cJSON *newitem)
+static cJSON_bool insert_item_in_array(cJSON *array, usize_t which, cJSON *newitem)
 {
     cJSON *child = array->child;
     while (child && (which > 0))
@@ -985,7 +984,7 @@ static int apply_patch(cJSON *object, const cJSON *patch, const cJSON_bool case_
         }
         else
         {
-            size_t index = 0;
+            usize_t index = 0;
             if (!decode_array_index_from_pointer(child_pointer, &index))
             {
                 status = 11;
@@ -1113,8 +1112,8 @@ static void compose_patch(cJSON * const patches, const unsigned char * const ope
     }
     else
     {
-        size_t suffix_length = pointer_encoded_length(suffix);
-        size_t path_length = strlen((const char*)path);
+        usize_t suffix_length = pointer_encoded_length(suffix);
+        usize_t path_length = strlen((const char*)path);
         unsigned char *full_path = (unsigned char*)cJSON_malloc(path_length + suffix_length + sizeof("/"));
 
         fsprint((char*)full_path, "%s/", (const char*)path);
@@ -1167,7 +1166,7 @@ static void create_patches(cJSON * const patches, const unsigned char * const pa
 
         case cJSON_Array:
         {
-            size_t index = 0;
+            usize_t index = 0;
             cJSON *from_child = from->child;
             cJSON *to_child = to->child;
             unsigned char *new_path = (unsigned char*)cJSON_malloc(strlen((const char*)path) + 20 + sizeof("/")); /* Allow space for 64bit int. log10(2^64) = 20 */
@@ -1177,8 +1176,8 @@ static void create_patches(cJSON * const patches, const unsigned char * const pa
             {
                 /* check if conversion to unsigned long is valid
                  * This should be eliminated at compile time by dead code elimination
-                 * if size_t is an alias of unsigned long, or if it is bigger */
-                if (index > ULONG_MAX)
+                 * if usize_t is an alias of unsigned long, or if it is bigger */
+                if (index > USIZE_MAX)
                 {
                     cJSON_free(new_path);
                     return;
@@ -1192,8 +1191,8 @@ static void create_patches(cJSON * const patches, const unsigned char * const pa
             {
                 /* check if conversion to unsigned long is valid
                  * This should be eliminated at compile time by dead code elimination
-                 * if size_t is an alias of unsigned long, or if it is bigger */
-                if (index > ULONG_MAX)
+                 * if usize_t is an alias of unsigned long, or if it is bigger */
+                if (index > USIZE_MAX)
                 {
                     cJSON_free(new_path);
                     return;
@@ -1239,8 +1238,8 @@ static void create_patches(cJSON * const patches, const unsigned char * const pa
                 if (diff == 0)
                 {
                     /* both object keys are the same */
-                    size_t path_length = strlen((const char*)path);
-                    size_t from_child_name_length = pointer_encoded_length((unsigned char*)from_child->string);
+                    usize_t path_length = strlen((const char*)path);
+                    usize_t from_child_name_length = pointer_encoded_length((unsigned char*)from_child->string);
                     unsigned char *new_path = (unsigned char*)cJSON_malloc(path_length + from_child_name_length + sizeof("/"));
 
                     fsprint((char*)new_path, "%s/", path);

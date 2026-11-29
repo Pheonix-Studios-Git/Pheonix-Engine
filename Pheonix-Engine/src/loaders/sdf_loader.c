@@ -33,7 +33,7 @@ t_err_codes px_sdf_load(const char* path, struct px_sdf_font_data* out) {
     }
     sread(f, glyphs, sizeof(*glyphs) * h.glyph_count);
 
-    size_t atlas_size = h.atlas_width * h.atlas_height;
+    usize_t atlas_size = h.atlas_width * h.atlas_height;
     unsigned char* pixels = (unsigned char*)alloc(atlas_size);
     if (!pixels) {
         dealloc(glyphs);
@@ -127,8 +127,8 @@ float px_sdf_line_gap(const PX_Font* font) {
 }
 
 // TODO: replace with hash table for large fonts
-const struct px_sdf_glyph* px_sdf_find_glyph(const PX_Font* font, uint32_t cp) {
-    for (uint16_t i = 0; i < font->impl.sdf.glyph_count; i++) {
+const struct px_sdf_glyph* px_sdf_find_glyph(const PX_Font* font, u32 cp) {
+    for (u16 i = 0; i < font->impl.sdf.glyph_count; i++) {
         if (font->impl.sdf.glyphs[i].codepoint == cp)
             return &font->impl.sdf.glyphs[i];
     }

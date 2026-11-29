@@ -29,7 +29,7 @@ PX_GPU_Handle px_rs_vk_get_blank_tex(void);
 PX_Scale2 px_rs_vk_get_flat_fbo_scale(bool _2d);
 void px_rs_vk_handle_mouse_move(PX_Vector2 mpos, bool _2d);
 t_err_codes px_rs_vk_create_texture(PX_Texture* texture);
-t_err_codes px_rs_vk_upload_texture(PX_Texture* texture, PX_TextureFormat source_format, uint32_t mip_level, const void* data);
+t_err_codes px_rs_vk_upload_texture(PX_Texture* texture, PX_TextureFormat source_format, u32 mip_level, const void* data);
 t_err_codes px_rs_vk_set_sampler(PX_Texture* texture, PX_Sampler* sampler);
 void px_rs_vk_destroy_texture(PX_Texture* texture);
 void px_rs_vk_destroy_sampler(PX_Sampler* sampler);

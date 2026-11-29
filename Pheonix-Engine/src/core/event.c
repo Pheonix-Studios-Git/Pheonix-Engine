@@ -1,4 +1,5 @@
 #include <pstdlib.h>
+#include <pio.h>
 
 #include <pheonix-engine.h>
 
@@ -22,8 +23,8 @@ static PX_Event_GSignal gsignal_queue[MAX_GLOBAL_SIGNALS];
 static int gsignals_count = 0;
 
 static PX_Event_Widget* event_widgets = NULL;
-static size_t event_widget_count = 0;
-static size_t event_widget_cap = 0;
+static usize_t event_widget_count = 0;
+static usize_t event_widget_cap = 0;
 
 static PX_Event_TextField* active_text_field = NULL;
 
@@ -55,8 +56,8 @@ void event_sys_init(PX_Scale2 main_window_scale, PX_Vector2 mouse_position) {
 
 void event_sys_deinit(void) {
     if (event_widgets) {
-		size_t widgets_valid = 0;
-		for (size_t i = 0; i < event_widget_cap; i++) {
+		usize_t widgets_valid = 0;
+		for (usize_t i = 0; i < event_widget_cap; i++) {
 			if (widgets_valid >= event_widget_count) break;
 
 			if (event_widgets[i].valid) {
@@ -108,7 +109,7 @@ bool is_mouse_on_anchor(PX_AnchorRect anchor) {
 static void event_dropdown_close_children(PX_DropdownNode* node) {
 	if (!node || !node->children) return;
 
-	for (size_t i = 0; i < node->children_count; i++) {
+	for (usize_t i = 0; i < node->children_count; i++) {
 		PX_DropdownNode* child = node->children[i];
 		if (!child) continue;
 
@@ -124,7 +125,7 @@ static void event_dropdown_close_siblings(PX_DropdownNode* node) {
 	PX_DropdownNode* parent = node->parent;
 	if (!parent->children) return;
 
-	for (size_t i = 0; i < parent->children_count; i++) {
+	for (usize_t i = 0; i < parent->children_count; i++) {
 		PX_DropdownNode* sibling = parent->children[i];
 		if (!sibling || sibling == node) continue;
 
@@ -138,7 +139,7 @@ static void event_dropdown_close_siblings(PX_DropdownNode* node) {
 static PX_DropdownNode* event_dropdown_find_hovered(PX_DropdownNode* node) {
 	if (!node || !node->children) return NULL;
 
-	for (size_t i = 0; i < node->children_count; i++) {
+	for (usize_t i = 0; i < node->children_count; i++) {
 		PX_DropdownNode* child = node->children[i];
 		if (!child) continue;
 
@@ -164,7 +165,7 @@ static void event_dropdown_clear_hover_node(PX_DropdownNode* node) {
 	node->hovered = false;
 
 	if (!node->children) return;
-	for (size_t i = 0; i < node->children_count; i++) event_dropdown_clear_hover_node(node->children[i]);
+	for (usize_t i = 0; i < node->children_count; i++) event_dropdown_clear_hover_node(node->children[i]);
 }
 
 void event_hover_dropdown(PX_Dropdown* dd) {
@@ -275,18 +276,18 @@ void event_handle_gsignals(PX_Event_GSignal* core_signal, bool* core_signal_acti
     *core_signal_active = false;
 }
 
-static int64_t event_find_free_widget_slot(void) {
+static i64 event_find_free_widget_slot(void) {
 	if (!event_widgets) return -1;
 	if (event_widget_count < 1) return 0;
 
-	for (size_t i = 0; i < event_widget_cap; i++) {
+	for (usize_t i = 0; i < event_widget_cap; i++) {
 		if (!event_widgets[i].valid) return i;
 	}
 
 	return -1;
 }
 
-size_t event_register_widget(PX_Event_Widget* widget) { // Returns Identifier ID of Widget (The Widget's index + 1)
+usize_t event_register_widget(PX_Event_Widget* widget) { // Returns Identifier ID of Widget (The Widget's index + 1)
 	if (!widget) return 0;
 
 	if (!event_widgets) {
@@ -306,10 +307,10 @@ size_t event_register_widget(PX_Event_Widget* widget) { // Returns Identifier ID
 
 	widget->valid = true;
 
-	int64_t true_iden = event_find_free_widget_slot();
+	i64 true_iden = event_find_free_widget_slot();
 	if (true_iden < 0) return 0; // No free slot
 
-	size_t iden = (size_t)true_iden;
+	usize_t iden = (usize_t)true_iden;
 	event_widgets[iden] = *widget;
 	
 	event_widget_count++;
@@ -317,7 +318,7 @@ size_t event_register_widget(PX_Event_Widget* widget) { // Returns Identifier ID
 	return iden+1;
 }
 
-void event_unregister_widget(size_t widget_identifier) {
+void event_unregister_widget(usize_t widget_identifier) {
 	if (widget_identifier < 1 || widget_identifier > event_widget_count) return;
 
 	PX_Event_Widget* widget = &event_widgets[widget_identifier-1];
@@ -494,8 +495,8 @@ bool event_key_update(PX_EKeycodes key, bool pressed) { // Returns a bool, which
 
 	if (!event_widgets) return false;
 
-	size_t widgets_valid = 0;
-	for (size_t i = 0; i < event_widget_cap; i++) {
+	usize_t widgets_valid = 0;
+	for (usize_t i = 0; i < event_widget_cap; i++) {
 		if (widgets_valid >= event_widget_count) break;
 
 		PX_Event_Widget* widget = &event_widgets[i];

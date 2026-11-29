@@ -12,7 +12,7 @@
 char* px_util_strdup(const char* s) {
 	if (!s) return NULL;
 
-	size_t len = strlen(s);
+	usize_t len = strlen(s);
 
     char* out = (char*)alloc(len + 1);
     if (!out) return NULL;
@@ -52,7 +52,7 @@ PX_AnchorRect px_util_convert_transform_to_anchor(PX_Transform2 t, PX_Window* wi
 }
 
 // Auto sets callback data as identifier
-PX_DropdownNode* px_util_dropdown_node_create(const char* label, PX_DropdownNode* parent, size_t iden, PX_Font* font, float font_size, void (*on_select)(PX_DropdownNode* node, void* identifier)) {
+PX_DropdownNode* px_util_dropdown_node_create(const char* label, PX_DropdownNode* parent, usize_t iden, PX_Font* font, float font_size, void (*on_select)(PX_DropdownNode* node, void* identifier)) {
     PX_DropdownNode* node = zalloc(sizeof(*node));
     if (!node) return NULL;
 
@@ -101,7 +101,7 @@ PX_DropdownNode* px_util_dropdown_node_create(const char* label, PX_DropdownNode
 void px_util_dropdown_node_destroy(PX_DropdownNode* node) {
     if (!node) return;
 
-    for (size_t i = 0; i < node->children_count; i++) px_util_dropdown_node_destroy(node->children[i]);
+    for (usize_t i = 0; i < node->children_count; i++) px_util_dropdown_node_destroy(node->children[i]);
 	if (node->children) dealloc(node->children);
     if (node->label) dealloc((void*)node->label);
 
