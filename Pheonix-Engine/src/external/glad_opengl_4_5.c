@@ -2465,11 +2465,13 @@ static void find_coreGL(void) {
 	
 	minor_version++;
 	minor = str_to_int(minor_version, NULL, 0);
+	goto cont_version;
 
 	skip_version: {
 		major = 0;
 		minor = 0;
 	}
+	cont_version: {}
 #endif
 
     GLVersion.major = major; GLVersion.minor = minor;

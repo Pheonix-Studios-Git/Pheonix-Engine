@@ -263,9 +263,15 @@ char* px_util_get_exec_path(void) {
 			len = __plib_syscall(SYSCALL_READLINK_AT, -100LL, (llong_t)(uintptr_t)"/proc/self/exe", (llong_t)(uintptr_t)buf, 0x1000);
 			#undef SYSCALL_READLINK_AT
 		#endif
+
+		char* not_needed = (char*)strfindc(buf, '/', -1);
+		if (not_needed) not_needed[0] = '\0';
 	#elif _WIN32
 		#include <windows.h>
-		len = GetModuleFileNameW(NULL, (LPWSTR)buf, (DWORD)(0x1000 / sizeof(WCHAR)))
+		len = GetModuleFileNameW(NULL, (LPWSTR)buf, (DWORD)(0x1000 / sizeof(WCHAR)));
+
+		char* not_needed = (char*)strfindc(buf, '\\', -1);
+		if (not_needed) not_needed[0] = '\0';
 	#endif
 
 	if (len <= 0 || len >= 0x1000) {

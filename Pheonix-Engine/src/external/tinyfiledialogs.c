@@ -190,9 +190,9 @@ static char gMessageUnix[] = "\
 #endif
 
 #ifdef _MSC_VER
-#pragma warning(disable:4996) /* allows usage of strncpy, strcpy, strcat, fsprint, fopen */
-#pragma warning(disable:4100) /* allows usage of strncpy, strcpy, strcat, fsprint, fopen */
-#pragma warning(disable:4706) /* allows usage of strncpy, strcpy, strcat, fsprint, fopen */
+#pragma warning(disable:4996) /* allows usage of strncpy, strcpy, strconcat, fsprint, fopen */
+#pragma warning(disable:4100) /* allows usage of strncpy, strcpy, strconcat, fsprint, fopen */
+#pragma warning(disable:4706) /* allows usage of strncpy, strcpy, strconcat, fsprint, fopen */
 #endif
 
 static char * getPathWithoutFinalSlash(
@@ -262,7 +262,7 @@ static void ensureFinalSlash ( char * const aioString )
 		char * lastcar = aioString + strlen ( aioString ) - 1 ;
 		if ( strscmp ( lastcar , SLASH , 1 ) )
 		{
-			strcat ( lastcar , SLASH ) ;
+			strconcat ( lastcar , SLASH ) ;
 		}
 	}
 }
@@ -347,10 +347,10 @@ static void replaceSubStr ( char const * const aSource ,
 	while ( ( pOccurence = strfindstr ( p , aOldSubStr , 0 ) ) != NULL )
 	{
 		strncat ( aoDestination , p , pOccurence - p ) ;
-		strcat ( aoDestination , lNewSubStr ) ;
+		strconcat ( aoDestination , lNewSubStr ) ;
 		p = pOccurence + lOldSubLen ;
 	}
-	strcat ( aoDestination , p ) ;
+	strconcat ( aoDestination , p ) ;
 }
 
 
@@ -689,10 +689,10 @@ static void runSilentA(char const * const aString)
 	}
 
 	/* c to execute then terminate the command window */
-	strcat(lArgs, " /c ");
+	strconcat(lArgs, " /c ");
 
 	/* application and parameters to run from the command window */
-	strcat(lArgs, aString);
+	strconcat(lArgs, aString);
 
 	if (!CreateProcessA(NULL, lArgs, NULL, NULL, FALSE,
 		CREATE_NEW_CONSOLE, NULL, NULL,
@@ -907,20 +907,20 @@ static char const * inputBoxWinGui(
 		strcpy(lDialogString, "Dim result:result=InputBox(\"");
 		if (aMessage && strlen(aMessage))
 		{
-			strcat(lDialogString, aMessage);
+			strconcat(lDialogString, aMessage);
 		}
-		strcat(lDialogString, "\",\"");
+		strconcat(lDialogString, "\",\"");
 		if (aTitle && strlen(aTitle))
 		{
-			strcat(lDialogString, aTitle);
+			strconcat(lDialogString, aTitle);
 		}
-		strcat(lDialogString, "\",\"");
+		strconcat(lDialogString, "\",\"");
 		if (aDefaultInput && strlen(aDefaultInput))
 		{
-			strcat(lDialogString, aDefaultInput);
+			strconcat(lDialogString, aDefaultInput);
 		}
-		strcat(lDialogString, "\"):If IsEmpty(result) then:WScript.Echo 0");
-		strcat(lDialogString, ":Else: WScript.Echo \"1\" & result : End If");
+		strconcat(lDialogString, "\"):If IsEmpty(result) then:WScript.Echo 0");
+		strconcat(lDialogString, ":Else: WScript.Echo \"1\" & result : End If");
 	}
 	else
 	{
@@ -1017,14 +1017,14 @@ name = 'txt_input' value = '' style = 'float:left;width:100%%' ><BR>\n\
 
 	if (aDefaultInput)
 	{
-		strcat(lDialogString, "cscript.exe ");
-		strcat(lDialogString, "//Nologo ");
-		strcat(lDialogString,"%USERPROFILE%\\AppData\\Local\\Temp\\tinyfd.vbs");
-		strcat(lDialogString, " > %USERPROFILE%\\AppData\\Local\\Temp\\tinyfd.txt");
+		strconcat(lDialogString, "cscript.exe ");
+		strconcat(lDialogString, "//Nologo ");
+		strconcat(lDialogString,"%USERPROFILE%\\AppData\\Local\\Temp\\tinyfd.vbs");
+		strconcat(lDialogString, " > %USERPROFILE%\\AppData\\Local\\Temp\\tinyfd.txt");
 	}
 	else
 	{
-		strcat(lDialogString,
+		strconcat(lDialogString,
 			"mshta.exe %USERPROFILE%\\AppData\\Local\\Temp\\tinyfd.hta");
 	}
 
@@ -1749,21 +1749,21 @@ static char const * saveFileDialogWinGuiA (
 		if ( aSingleFilterDescription && strlen(aSingleFilterDescription) )
 		{
 			strcpy(lFilterPatterns, aSingleFilterDescription);
-			strcat(lFilterPatterns, "\n");
+			strconcat(lFilterPatterns, "\n");
 		}
-		strcat(lFilterPatterns, aFilterPatterns[0]);
+		strconcat(lFilterPatterns, aFilterPatterns[0]);
 		for (i = 1; i < aNumOfFilterPatterns; i++)
 		{
-			strcat(lFilterPatterns, ";");
-			strcat(lFilterPatterns, aFilterPatterns[i]);
+			strconcat(lFilterPatterns, ";");
+			strconcat(lFilterPatterns, aFilterPatterns[i]);
 		}
-		strcat(lFilterPatterns, "\n");
+		strconcat(lFilterPatterns, "\n");
 		if ( ! (aSingleFilterDescription && strlen(aSingleFilterDescription) ) )
 		{
 			strcpy(lDialogString, lFilterPatterns);
-			strcat(lFilterPatterns, lDialogString);
+			strconcat(lFilterPatterns, lDialogString);
 		}
-		strcat(lFilterPatterns, "All Files\n*.*\n");
+		strconcat(lFilterPatterns, "All Files\n*.*\n");
 		p = lFilterPatterns;
 		while ((p = strchr(p, '\n')) != NULL)
 		{
@@ -1842,21 +1842,21 @@ static char const * openFileDialogWinGuiA (
 		if ( aSingleFilterDescription && strlen(aSingleFilterDescription) )
 		{
 			strcpy(lFilterPatterns, aSingleFilterDescription);
-			strcat(lFilterPatterns, "\n");
+			strconcat(lFilterPatterns, "\n");
 		}
-		strcat(lFilterPatterns, aFilterPatterns[0]);
+		strconcat(lFilterPatterns, aFilterPatterns[0]);
 		for (i = 1; i < aNumOfFilterPatterns; i++)
 		{
-			strcat(lFilterPatterns, ";");
-			strcat(lFilterPatterns, aFilterPatterns[i]);
+			strconcat(lFilterPatterns, ";");
+			strconcat(lFilterPatterns, aFilterPatterns[i]);
 		}
-		strcat(lFilterPatterns, "\n");
+		strconcat(lFilterPatterns, "\n");
 		if ( ! (aSingleFilterDescription && strlen(aSingleFilterDescription) ) )
 		{
 			strcpy(lDialogString, lFilterPatterns);
-			strcat(lFilterPatterns, lDialogString);
+			strconcat(lFilterPatterns, lDialogString);
 		}
-		strcat(lFilterPatterns, "All Files\n*.*\n");
+		strconcat(lFilterPatterns, "All Files\n*.*\n");
 		p = lFilterPatterns;
 		while ((p = strchr(p, '\n')) != NULL)
 		{
@@ -2080,72 +2080,72 @@ static int messageBoxWinConsole (
 	strcpy ( lDialogString , "dialog " ) ;
 	if ( aTitle && strlen(aTitle) )
 	{
-		strcat(lDialogString, "--title \"") ;
-		strcat(lDialogString, aTitle) ;
-		strcat(lDialogString, "\" ") ;
+		strconcat(lDialogString, "--title \"") ;
+		strconcat(lDialogString, aTitle) ;
+		strconcat(lDialogString, "\" ") ;
 	}
 
 	if ( aDialogType && ( !strcmp( "okcancel" , aDialogType )
 		|| !strcmp("yesno", aDialogType) || !strcmp("yesnocancel", aDialogType) ) )
 	{
-		strcat(lDialogString, "--backtitle \"") ;
-		strcat(lDialogString, "tab: move focus") ;
-		strcat(lDialogString, "\" ") ;
+		strconcat(lDialogString, "--backtitle \"") ;
+		strconcat(lDialogString, "tab: move focus") ;
+		strconcat(lDialogString, "\" ") ;
 	}
 
 	if ( aDialogType && ! strcmp( "okcancel" , aDialogType ) )
 	{
 		if ( ! aDefaultButton )
 		{
-			strcat ( lDialogString , "--defaultno " ) ;
+			strconcat ( lDialogString , "--defaultno " ) ;
 		}
-		strcat ( lDialogString ,
+		strconcat ( lDialogString ,
 				"--yes-label \"Ok\" --no-label \"Cancel\" --yesno " ) ;
 	}
 	else if ( aDialogType && ! strcmp( "yesno" , aDialogType ) )
 	{
 		if ( ! aDefaultButton )
 		{
-			strcat ( lDialogString , "--defaultno " ) ;
+			strconcat ( lDialogString , "--defaultno " ) ;
 		}
-		strcat ( lDialogString , "--yesno " ) ;
+		strconcat ( lDialogString , "--yesno " ) ;
 	}
 	else if (aDialogType && !strcmp("yesnocancel", aDialogType))
 	{
 		if (!aDefaultButton)
 		{
-			strcat(lDialogString, "--defaultno ");
+			strconcat(lDialogString, "--defaultno ");
 		}
-		strcat(lDialogString, "--menu ");
+		strconcat(lDialogString, "--menu ");
 	}
 	else
 	{
-		strcat ( lDialogString , "--msgbox " ) ;
+		strconcat ( lDialogString , "--msgbox " ) ;
 	}
 
-	strcat ( lDialogString , "\"" ) ;
+	strconcat ( lDialogString , "\"" ) ;
 	if ( aMessage && strlen(aMessage) )
 	{
 		replaceSubStr ( aMessage , "\n" , "\\n" , lBuff ) ;
-		strcat(lDialogString, lBuff) ;
+		strconcat(lDialogString, lBuff) ;
 		lBuff[0]='\0';
 	}
-	strcat(lDialogString, "\" ");
+	strconcat(lDialogString, "\" ");
 
 	if (aDialogType && !strcmp("yesnocancel", aDialogType))
 	{
-		strcat(lDialogString, "0 60 0 Yes \"\" No \"\"");
-		strcat(lDialogString, "2>>");
+		strconcat(lDialogString, "0 60 0 Yes \"\" No \"\"");
+		strconcat(lDialogString, "2>>");
 	}
 	else
 	{
-		strcat(lDialogString, "10 60");
-		strcat(lDialogString, " && echo 1 > ");
+		strconcat(lDialogString, "10 60");
+		strconcat(lDialogString, " && echo 1 > ");
 	}
 
 	strcpy(lDialogFile, getenv("USERPROFILE"));
-	strcat(lDialogFile, "\\AppData\\Local\\Temp\\tinyfd.txt");
-	strcat(lDialogString, lDialogFile);
+	strconcat(lDialogFile, "\\AppData\\Local\\Temp\\tinyfd.txt");
+	strconcat(lDialogString, lDialogFile);
 
 	/*if (tinyfd_verbose) printf ( "lDialogString: %s\n" , lDialogString ) ;*/
 	system ( lDialogString ) ;
@@ -2192,55 +2192,55 @@ static char const * inputBoxWinConsole(
 	int lResult;
 
 	strcpy(lDialogFile, getenv("USERPROFILE"));
-	strcat(lDialogFile, "\\AppData\\Local\\Temp\\tinyfd.txt");
+	strconcat(lDialogFile, "\\AppData\\Local\\Temp\\tinyfd.txt");
 	strcpy(lDialogString , "echo|set /p=1 >" ) ;
-	strcat(lDialogString, lDialogFile);
-	strcat( lDialogString , " & " ) ;
+	strconcat(lDialogString, lDialogFile);
+	strconcat( lDialogString , " & " ) ;
 
-	strcat ( lDialogString , "dialog " ) ;
+	strconcat ( lDialogString , "dialog " ) ;
 	if ( aTitle && strlen(aTitle) )
 	{
-		strcat(lDialogString, "--title \"") ;
-		strcat(lDialogString, aTitle) ;
-		strcat(lDialogString, "\" ") ;
+		strconcat(lDialogString, "--title \"") ;
+		strconcat(lDialogString, aTitle) ;
+		strconcat(lDialogString, "\" ") ;
 	}
 
-	strcat(lDialogString, "--backtitle \"") ;
-	strcat(lDialogString, "tab: move focus") ;
+	strconcat(lDialogString, "--backtitle \"") ;
+	strconcat(lDialogString, "tab: move focus") ;
 	if ( ! aDefaultInput )
 	{
-		strcat(lDialogString, " (sometimes nothing, no blink nor star, is shown in text field)") ;
+		strconcat(lDialogString, " (sometimes nothing, no blink nor star, is shown in text field)") ;
 	}
 
-	strcat(lDialogString, "\" ") ;
+	strconcat(lDialogString, "\" ") ;
 
 	if ( ! aDefaultInput )
 	{
-		strcat ( lDialogString , "--insecure --passwordbox" ) ;
+		strconcat ( lDialogString , "--insecure --passwordbox" ) ;
 	}
 	else
 	{
-		strcat ( lDialogString , "--inputbox" ) ;
+		strconcat ( lDialogString , "--inputbox" ) ;
 	}
-	strcat ( lDialogString , " \"" ) ;
+	strconcat ( lDialogString , " \"" ) ;
 	if ( aMessage && strlen(aMessage) )
 	{
-		strcat(lDialogString, aMessage) ;
+		strconcat(lDialogString, aMessage) ;
 	}
-	strcat(lDialogString,"\" 10 60 ") ;
+	strconcat(lDialogString,"\" 10 60 ") ;
 	if ( aDefaultInput && strlen(aDefaultInput) )
 	{
-		strcat(lDialogString, "\"") ;
-		strcat(lDialogString, aDefaultInput) ;
-		strcat(lDialogString, "\" ") ;
+		strconcat(lDialogString, "\"") ;
+		strconcat(lDialogString, aDefaultInput) ;
+		strconcat(lDialogString, "\" ") ;
 	}
 
-	strcat(lDialogString, "2>>");
+	strconcat(lDialogString, "2>>");
 	strcpy(lDialogFile, getenv("USERPROFILE"));
-	strcat(lDialogFile, "\\AppData\\Local\\Temp\\tinyfd.txt");
-	strcat(lDialogString, lDialogFile);
-	strcat(lDialogString, " || echo 0 > ");
-	strcat(lDialogString, lDialogFile);
+	strconcat(lDialogFile, "\\AppData\\Local\\Temp\\tinyfd.txt");
+	strconcat(lDialogString, lDialogFile);
+	strconcat(lDialogString, " || echo 0 > ");
+	strconcat(lDialogString, lDialogFile);
 
 	/* printf ( "lDialogString: %s\n" , lDialogString ) ; */
 	system ( lDialogString ) ;
@@ -2286,17 +2286,17 @@ static char const * saveFileDialogWinConsole (
 	strcpy ( lDialogString , "dialog " ) ;
  	if ( aTitle && strlen(aTitle) )
 	{
-		strcat(lDialogString, "--title \"") ;
-		strcat(lDialogString, aTitle) ;
-		strcat(lDialogString, "\" ") ;
+		strconcat(lDialogString, "--title \"") ;
+		strconcat(lDialogString, aTitle) ;
+		strconcat(lDialogString, "\" ") ;
 	}
 
-	strcat(lDialogString, "--backtitle \"") ;
-	strcat(lDialogString,
+	strconcat(lDialogString, "--backtitle \"") ;
+	strconcat(lDialogString,
 		"tab: focus | /: populate | spacebar: fill text field | ok: TEXT FIELD ONLY") ;
-	strcat(lDialogString, "\" ") ;
+	strconcat(lDialogString, "\" ") ;
 
-	strcat ( lDialogString , "--fselect \"" ) ;
+	strconcat ( lDialogString , "--fselect \"" ) ;
 	if ( aDefaultPathAndFile && strlen(aDefaultPathAndFile) )
 	{
 		/* dialog.exe uses unix separators even on windows */
@@ -2307,13 +2307,13 @@ static char const * saveFileDialogWinConsole (
 	/* dialog.exe needs at least one separator */
 	if ( ! strchr(lPathAndFile, '/') )
 	{
-		strcat(lDialogString, "./") ;
+		strconcat(lDialogString, "./") ;
 	}
-	strcat(lDialogString, lPathAndFile) ;
-	strcat(lDialogString, "\" 0 60 2>");
+	strconcat(lDialogString, lPathAndFile) ;
+	strconcat(lDialogString, "\" 0 60 2>");
 	strcpy(lPathAndFile, getenv("USERPROFILE"));
-	strcat(lPathAndFile, "\\AppData\\Local\\Temp\\tinyfd.txt");
-	strcat(lDialogString, lPathAndFile);
+	strconcat(lPathAndFile, "\\AppData\\Local\\Temp\\tinyfd.txt");
+	strconcat(lDialogString, lPathAndFile);
 
 	/* printf ( "lDialogString: %s\n" , lDialogString ) ; */
 	system ( lDialogString ) ;
@@ -2351,17 +2351,17 @@ static char const * openFileDialogWinConsole (
 	strcpy ( lDialogString , "dialog " ) ;
  	if ( aTitle && strlen(aTitle) )
 	{
-		strcat(lDialogString, "--title \"") ;
-		strcat(lDialogString, aTitle) ;
-		strcat(lDialogString, "\" ") ;
+		strconcat(lDialogString, "--title \"") ;
+		strconcat(lDialogString, aTitle) ;
+		strconcat(lDialogString, "\" ") ;
 	}
 
-	strcat(lDialogString, "--backtitle \"") ;
-	strcat(lDialogString,
+	strconcat(lDialogString, "--backtitle \"") ;
+	strconcat(lDialogString,
 		"tab: focus | /: populate | spacebar: fill text field | ok: TEXT FIELD ONLY") ;
-	strcat(lDialogString, "\" ") ;
+	strconcat(lDialogString, "\" ") ;
 
-	strcat ( lDialogString , "--fselect \"" ) ;
+	strconcat ( lDialogString , "--fselect \"" ) ;
 	if ( aDefaultPathAndFile && strlen(aDefaultPathAndFile) )
 	{
 		/* dialog.exe uses unix separators even on windows */
@@ -2372,13 +2372,13 @@ static char const * openFileDialogWinConsole (
 	/* dialog.exe needs at least one separator */
 	if ( ! strchr(lFilterPatterns, '/') )
 	{
-		strcat(lDialogString, "./") ;
+		strconcat(lDialogString, "./") ;
 	}
-	strcat(lDialogString, lFilterPatterns) ;
-	strcat(lDialogString, "\" 0 60 2>");
+	strconcat(lDialogString, lFilterPatterns) ;
+	strconcat(lDialogString, "\" 0 60 2>");
 	strcpy(lFilterPatterns, getenv("USERPROFILE"));
-	strcat(lFilterPatterns, "\\AppData\\Local\\Temp\\tinyfd.txt");
-	strcat(lDialogString, lFilterPatterns);
+	strconcat(lFilterPatterns, "\\AppData\\Local\\Temp\\tinyfd.txt");
+	strconcat(lDialogString, lFilterPatterns);
 
 	/* printf ( "lDialogString: %s\n" , lDialogString ) ; */
 	system ( lDialogString ) ;
@@ -2410,34 +2410,34 @@ static char const * selectFolderDialogWinConsole (
 	strcpy ( lDialogString , "dialog " ) ;
  	if ( aTitle && strlen(aTitle) )
 	{
-		strcat(lDialogString, "--title \"") ;
-		strcat(lDialogString, aTitle) ;
-		strcat(lDialogString, "\" ") ;
+		strconcat(lDialogString, "--title \"") ;
+		strconcat(lDialogString, aTitle) ;
+		strconcat(lDialogString, "\" ") ;
 	}
 
-	strcat(lDialogString, "--backtitle \"") ;
-	strcat(lDialogString,
+	strconcat(lDialogString, "--backtitle \"") ;
+	strconcat(lDialogString,
 		"tab: focus | /: populate | spacebar: fill text field | ok: TEXT FIELD ONLY") ;
-	strcat(lDialogString, "\" ") ;
+	strconcat(lDialogString, "\" ") ;
 
-	strcat ( lDialogString , "--dselect \"" ) ;
+	strconcat ( lDialogString , "--dselect \"" ) ;
 	if ( aDefaultPath && strlen(aDefaultPath) )
 	{
 		/* dialog.exe uses unix separators even on windows */
 		strcpy(lString, aDefaultPath) ;
 		ensureFinalSlash(lString);
 		replaceChr ( lString , '\\' , '/' ) ;
-		strcat(lDialogString, lString) ;
+		strconcat(lDialogString, lString) ;
 	}
 	else
 	{
 		/* dialog.exe needs at least one separator */
-		strcat(lDialogString, "./") ;
+		strconcat(lDialogString, "./") ;
 	}
-	strcat(lDialogString, "\" 0 60 2>");
+	strconcat(lDialogString, "\" 0 60 2>");
 	strcpy(lString, getenv("USERPROFILE"));
-	strcat(lString, "\\AppData\\Local\\Temp\\tinyfd.txt");
-	strcat(lDialogString, lString);
+	strconcat(lString, "\\AppData\\Local\\Temp\\tinyfd.txt");
+	strconcat(lDialogString, lString);
 
 	/* printf ( "lDialogString: %s\n" , lDialogString ) ; */
 	system ( lDialogString ) ;
@@ -2903,8 +2903,8 @@ static int detectPresence ( char const * const aExecutable )
 	char lTestedString [MAX_PATH_OR_CMD] = "which " ;
 	FILE * lIn ;
 
-    strcat ( lTestedString , aExecutable ) ;
-	strcat( lTestedString, " 2>/dev/null ");
+    strconcat ( lTestedString , aExecutable ) ;
+	strconcat( lTestedString, " 2>/dev/null ");
     lIn = popen ( lTestedString , "r" ) ;
     if ( ( fgets ( lBuff , sizeof ( lBuff ) , lIn ) != NULL )
 		&& ( ! strchr ( lBuff , ':' ) )
@@ -2931,7 +2931,7 @@ static char const * getVersion ( char const * const aExecutable ) /*version # mu
 	char * lTmp ;
 
     strcpy ( lTestedString , aExecutable ) ;
-    strcat ( lTestedString , " --version" ) ;
+    strconcat ( lTestedString , " --version" ) ;
 
     lIn = popen ( lTestedString , "r" ) ;
 	lTmp = fgets ( lBuff , sizeof ( lBuff ) , lIn ) ;
@@ -3062,8 +3062,8 @@ static char const * terminalName ( void )
 			if ( strcpy(lTerminalName , "/opt/X11/bin/xterm" )
 		      && detectPresence ( lTerminalName ) )
 			{
-				strcat(lTerminalName , " -fa 'DejaVu Sans Mono' -fs 10 -title tinyfiledialogs -e " ) ;
-				strcat(lTerminalName , lShellName ) ;
+				strconcat(lTerminalName , " -fa 'DejaVu Sans Mono' -fs 10 -title tinyfiledialogs -e " ) ;
+				strconcat(lTerminalName , lShellName ) ;
 			}
 			else
 			{
@@ -3073,62 +3073,62 @@ static char const * terminalName ( void )
 		else if ( strcpy(lTerminalName,"xterm") /*good (small without parameters)*/
 			&& detectPresence(lTerminalName) )
 		{
-			strcat(lTerminalName , " -fa 'DejaVu Sans Mono' -fs 10 -title tinyfiledialogs -e " ) ;
-			strcat(lTerminalName , lShellName ) ;
+			strconcat(lTerminalName , " -fa 'DejaVu Sans Mono' -fs 10 -title tinyfiledialogs -e " ) ;
+			strconcat(lTerminalName , lShellName ) ;
 		}
 		else if ( strcpy(lTerminalName,"terminator") /*good*/
 			  && detectPresence(lTerminalName) )
 		{
-			strcat(lTerminalName , " -x " ) ;
-			strcat(lTerminalName , lShellName ) ;
+			strconcat(lTerminalName , " -x " ) ;
+			strconcat(lTerminalName , lShellName ) ;
 		}
 		else if ( strcpy(lTerminalName,"lxterminal") /*good*/
 			  && detectPresence(lTerminalName) )
 		{
-			strcat(lTerminalName , " -e " ) ;
-			strcat(lTerminalName , lShellName ) ;
+			strconcat(lTerminalName , " -e " ) ;
+			strconcat(lTerminalName , lShellName ) ;
 		}
 		else if ( strcpy(lTerminalName,"konsole") /*good*/
 			  && detectPresence(lTerminalName) )
 		{
-			strcat(lTerminalName , " -e " ) ;
-			strcat(lTerminalName , lShellName ) ;
+			strconcat(lTerminalName , " -e " ) ;
+			strconcat(lTerminalName , lShellName ) ;
 		}
 		else if ( strcpy(lTerminalName,"kterm") /*good*/
 			  && detectPresence(lTerminalName) )
 		{
-			strcat(lTerminalName , " -e " ) ;
-			strcat(lTerminalName , lShellName ) ;
+			strconcat(lTerminalName , " -e " ) ;
+			strconcat(lTerminalName , lShellName ) ;
 		}
 		else if ( strcpy(lTerminalName,"xfce4-terminal") /*good*/
 			  && detectPresence(lTerminalName) )
 		{
-			strcat(lTerminalName , " -x " ) ;
-			strcat(lTerminalName , lShellName ) ;
+			strconcat(lTerminalName , " -x " ) ;
+			strconcat(lTerminalName , lShellName ) ;
 		}
 		else if ( strcpy(lTerminalName,"mate-terminal") /*good*/
 			  && detectPresence(lTerminalName) )
 		{
-			strcat(lTerminalName , " -x " ) ;
-			strcat(lTerminalName , lShellName ) ;
+			strconcat(lTerminalName , " -x " ) ;
+			strconcat(lTerminalName , lShellName ) ;
 		}
 		else if ( strcpy(lTerminalName,"Eterm") /*good*/
 			  && detectPresence(lTerminalName) )
 		{
-			strcat(lTerminalName , " -e " ) ;
-			strcat(lTerminalName , lShellName ) ;
+			strconcat(lTerminalName , " -e " ) ;
+			strconcat(lTerminalName , lShellName ) ;
 		}
 		else if ( strcpy(lTerminalName,"evilvte") /*good*/
 			  && detectPresence(lTerminalName) )
 		{
-			strcat(lTerminalName , " -e " ) ;
-			strcat(lTerminalName , lShellName ) ;
+			strconcat(lTerminalName , " -e " ) ;
+			strconcat(lTerminalName , lShellName ) ;
 		}
 		else if ( strcpy(lTerminalName,"pterm") /*good (only letters)*/
 			  && detectPresence(lTerminalName) )
 		{
-			strcat(lTerminalName , " -e " ) ;
-			strcat(lTerminalName , lShellName ) ;
+			strconcat(lTerminalName , " -e " ) ;
+			strconcat(lTerminalName , lShellName ) ;
 		}
 		else
 		{
@@ -3137,8 +3137,8 @@ static char const * terminalName ( void )
 		/*else if ( strcpy(lTerminalName,"gnome-terminal") //bad (good if version < 3)
 			  && detectPresence(lTerminalName) )
 		{
-			strcat(lTerminalName , " --disable-factory -x " ) ;
-			strcat(lTerminalName , lShellName ) ;
+			strconcat(lTerminalName , " --disable-factory -x " ) ;
+			strconcat(lTerminalName , lShellName ) ;
 		}*/
 		/* bad: koi rxterm guake tilda vala-terminal qterminal
                 aterm Terminal terminology sakura lilyterm weston-terminal
@@ -3450,78 +3450,78 @@ int tinyfd_messageBox (
 		if (aTitle&&!strcmp(aTitle,"tinyfd_query")){strcpy(tinyfd_response,"applescript");return 1;}
 
 		strcpy ( lDialogString , "osascript ");
-		if ( ! osx9orBetter() ) strcat ( lDialogString , " -e 'tell application \"System Events\"' -e 'Activate'");
-		strcat ( lDialogString , " -e 'try' -e 'set {vButton} to {button returned} of ( display dialog \"") ;
+		if ( ! osx9orBetter() ) strconcat ( lDialogString , " -e 'tell application \"System Events\"' -e 'Activate'");
+		strconcat ( lDialogString , " -e 'try' -e 'set {vButton} to {button returned} of ( display dialog \"") ;
 		if ( aMessage && strlen(aMessage) )
 		{
-			strcat(lDialogString, aMessage) ;
+			strconcat(lDialogString, aMessage) ;
 		}
-		strcat(lDialogString, "\" ") ;
+		strconcat(lDialogString, "\" ") ;
 		if ( aTitle && strlen(aTitle) )
 		{
-			strcat(lDialogString, "with title \"") ;
-			strcat(lDialogString, aTitle) ;
-			strcat(lDialogString, "\" ") ;
+			strconcat(lDialogString, "with title \"") ;
+			strconcat(lDialogString, aTitle) ;
+			strconcat(lDialogString, "\" ") ;
 		}
-		strcat(lDialogString, "with icon ") ;
+		strconcat(lDialogString, "with icon ") ;
 		if ( aIconType && ! strcmp( "error" , aIconType ) )
 		{
-			strcat(lDialogString, "stop " ) ;
+			strconcat(lDialogString, "stop " ) ;
 		}
 		else if ( aIconType && ! strcmp( "warning" , aIconType ) )
 		{
-			strcat(lDialogString, "caution " ) ;
+			strconcat(lDialogString, "caution " ) ;
 		}
 		else /* question or info */
 		{
-			strcat(lDialogString, "note " ) ;
+			strconcat(lDialogString, "note " ) ;
 		}
 		if ( aDialogType && ! strcmp( "okcancel" , aDialogType ) )
 		{
 			if ( ! aDefaultButton )
 			{
-				strcat ( lDialogString ,"default button \"Cancel\" " ) ;
+				strconcat ( lDialogString ,"default button \"Cancel\" " ) ;
 			}
 		}
 		else if ( aDialogType && ! strcmp( "yesno" , aDialogType ) )
 		{
-			strcat ( lDialogString ,"buttons {\"No\", \"Yes\"} " ) ;
+			strconcat ( lDialogString ,"buttons {\"No\", \"Yes\"} " ) ;
 			if (aDefaultButton)
 			{
-				strcat ( lDialogString ,"default button \"Yes\" " ) ;
+				strconcat ( lDialogString ,"default button \"Yes\" " ) ;
 			}
 			else
 			{
-				strcat ( lDialogString ,"default button \"No\" " ) ;
+				strconcat ( lDialogString ,"default button \"No\" " ) ;
 			}
-			strcat ( lDialogString ,"cancel button \"No\"" ) ;
+			strconcat ( lDialogString ,"cancel button \"No\"" ) ;
 		}
 		else if ( aDialogType && ! strcmp( "yesnocancel" , aDialogType ) )
 		{
-			strcat ( lDialogString ,"buttons {\"No\", \"Yes\", \"Cancel\"} " ) ;
+			strconcat ( lDialogString ,"buttons {\"No\", \"Yes\", \"Cancel\"} " ) ;
 			switch (aDefaultButton)
 			{
-				case 1: strcat ( lDialogString ,"default button \"Yes\" " ) ; break;
-				case 2: strcat ( lDialogString ,"default button \"No\" " ) ; break;
-				case 0: strcat ( lDialogString ,"default button \"Cancel\" " ) ; break;
+				case 1: strconcat ( lDialogString ,"default button \"Yes\" " ) ; break;
+				case 2: strconcat ( lDialogString ,"default button \"No\" " ) ; break;
+				case 0: strconcat ( lDialogString ,"default button \"Cancel\" " ) ; break;
 			}
-			strcat ( lDialogString ,"cancel button \"Cancel\"" ) ;
+			strconcat ( lDialogString ,"cancel button \"Cancel\"" ) ;
 		}
 		else
 		{
-			strcat ( lDialogString ,"buttons {\"OK\"} " ) ;
-			strcat ( lDialogString ,"default button \"OK\" " ) ;
+			strconcat ( lDialogString ,"buttons {\"OK\"} " ) ;
+			strconcat ( lDialogString ,"default button \"OK\" " ) ;
 		}
-		strcat ( lDialogString, ")' ") ;
+		strconcat ( lDialogString, ")' ") ;
 
-		strcat ( lDialogString,
+		strconcat ( lDialogString,
 "-e 'if vButton is \"Yes\" then' -e 'return 1' -e 'else if vButton is \"No\" then' -e 'return 2' -e 'else' -e 'return 0' -e 'end if' " );
 
-		strcat ( lDialogString, "-e 'on error number -128' " ) ;
-		strcat ( lDialogString, "-e '0' " );
+		strconcat ( lDialogString, "-e 'on error number -128' " ) ;
+		strconcat ( lDialogString, "-e '0' " );
 
-		strcat ( lDialogString, "-e 'end try'") ;
-		if ( ! osx9orBetter() ) strcat ( lDialogString, " -e 'end tell'") ;
+		strconcat ( lDialogString, "-e 'end try'") ;
+		if ( ! osx9orBetter() ) strconcat ( lDialogString, " -e 'end tell'") ;
 	}
 	else if ( zenityPresent() || matedialogPresent() || qarmaPresent() )
 	{
@@ -3543,64 +3543,64 @@ int tinyfd_messageBox (
 
 		if ( aDialogType && ! strcmp( "okcancel" , aDialogType ) )
 		{
-				strcat ( lDialogString ,
+				strconcat ( lDialogString ,
 						"question --ok-label=Ok --cancel-label=Cancel" ) ;
 		}
 		else if ( aDialogType && ! strcmp( "yesno" , aDialogType ) )
 		{
-				strcat ( lDialogString , "question" ) ;
+				strconcat ( lDialogString , "question" ) ;
 		}
 		else if ( aDialogType && ! strcmp( "yesnocancel" , aDialogType ) )
 		{
-			strcat ( lDialogString , "list --column \"\" --hide-header \"Yes\" \"No\"" ) ;
+			strconcat ( lDialogString , "list --column \"\" --hide-header \"Yes\" \"No\"" ) ;
 		}
 		else if ( aIconType && ! strcmp( "error" , aIconType ) )
 		{
-		    strcat ( lDialogString , "error" ) ;
+		    strconcat ( lDialogString , "error" ) ;
 		}
 		else if ( aIconType && ! strcmp( "warning" , aIconType ) )
 		{
-		    strcat ( lDialogString , "warning" ) ;
+		    strconcat ( lDialogString , "warning" ) ;
 		}
 		else
 		{
-		    strcat ( lDialogString , "info" ) ;
+		    strconcat ( lDialogString , "info" ) ;
 		}
 		if ( aTitle && strlen(aTitle) )
 		{
-			strcat(lDialogString, " --title=\"") ;
-			strcat(lDialogString, aTitle) ;
-			strcat(lDialogString, "\"") ;
+			strconcat(lDialogString, " --title=\"") ;
+			strconcat(lDialogString, aTitle) ;
+			strconcat(lDialogString, "\"") ;
 		}
 		if ( aMessage && strlen(aMessage) )
 		{
-			strcat(lDialogString, " --text=\"") ;
-			strcat(lDialogString, aMessage) ;
-			strcat(lDialogString, "\"") ;
+			strconcat(lDialogString, " --text=\"") ;
+			strconcat(lDialogString, aMessage) ;
+			strconcat(lDialogString, "\"") ;
 		}
 		if ( zenity3Present ( ) >= 3 )
 		{
-			strcat ( lDialogString , " --icon-name=dialog-" ) ;
+			strconcat ( lDialogString , " --icon-name=dialog-" ) ;
 			if ( aIconType && (! strcmp( "question" , aIconType )
 			  || ! strcmp( "error" , aIconType )
 			  || ! strcmp( "warning" , aIconType ) ) )
 			{
-				strcat ( lDialogString , aIconType ) ;
+				strconcat ( lDialogString , aIconType ) ;
 			}
 			else
 			{
-				strcat ( lDialogString , "information" ) ;
+				strconcat ( lDialogString , "information" ) ;
 			}
 		}
 
 		if ( ! strcmp( "yesnocancel" , aDialogType ) )
 		{
-			strcat ( lDialogString ,
+			strconcat ( lDialogString ,
 ");if [ $? = 1 ];then echo 0;elif [ $szAnswer = \"No\" ];then echo 2;else echo 1;fi");
 		}
 		else
 		{
-			strcat ( lDialogString , ");if [ $? = 0 ];then echo 1;else echo 0;fi");
+			strconcat ( lDialogString , ");if [ $? = 0 ];then echo 1;else echo 0;fi");
 		}
 	}
 	else if ( kdialogPresent() )
@@ -3614,54 +3614,54 @@ int tinyfd_messageBox (
 			if ( aIconType && ( ! strcmp( "warning" , aIconType )
 			  || ! strcmp( "error" , aIconType ) ) )
 			{
-				strcat ( lDialogString , "warning" ) ;
+				strconcat ( lDialogString , "warning" ) ;
 			}
 			if ( ! strcmp( "yesnocancel" , aDialogType ) )
 			{
-				strcat ( lDialogString , "yesnocancel" ) ;
+				strconcat ( lDialogString , "yesnocancel" ) ;
 			}
 			else
 			{
-				strcat ( lDialogString , "yesno" ) ;
+				strconcat ( lDialogString , "yesno" ) ;
 			}
 		}
 		else if ( aIconType && ! strcmp( "error" , aIconType ) )
 		{
-			strcat ( lDialogString , "error" ) ;
+			strconcat ( lDialogString , "error" ) ;
 		}
 		else if ( aIconType && ! strcmp( "warning" , aIconType ) )
 		{
-			strcat ( lDialogString , "sorry" ) ;
+			strconcat ( lDialogString , "sorry" ) ;
 		}
 		else
 		{
-			strcat ( lDialogString , "msgbox" ) ;
+			strconcat ( lDialogString , "msgbox" ) ;
 		}
-		strcat ( lDialogString , " \"" ) ;
+		strconcat ( lDialogString , " \"" ) ;
 		if ( aMessage )
 		{
-			strcat ( lDialogString , aMessage ) ;
+			strconcat ( lDialogString , aMessage ) ;
 		}
-		strcat ( lDialogString , "\"" ) ;
+		strconcat ( lDialogString , "\"" ) ;
 		if ( aDialogType && ! strcmp( "okcancel" , aDialogType ) )
 		{
-			strcat ( lDialogString ,
+			strconcat ( lDialogString ,
 				" --yes-label Ok --no-label Cancel" ) ;
 		}
 		if ( aTitle && strlen(aTitle) )
 		{
-			strcat(lDialogString, " --title \"") ;
-			strcat(lDialogString, aTitle) ;
-			strcat(lDialogString, "\"") ;
+			strconcat(lDialogString, " --title \"") ;
+			strconcat(lDialogString, aTitle) ;
+			strconcat(lDialogString, "\"") ;
 		}
 
 		if ( ! strcmp( "yesnocancel" , aDialogType ) )
 		{
-			strcat ( lDialogString , "; x=$? ;if [ $x = 0 ] ;then echo 1;elif [ $x = 1 ] ;then echo 2;else echo 0;fi");
+			strconcat ( lDialogString , "; x=$? ;if [ $x = 0 ] ;then echo 1;elif [ $x = 1 ] ;then echo 2;else echo 0;fi");
 		}
 		else
 		{
-			strcat ( lDialogString , ";if [ $? = 0 ];then echo 1;else echo 0;fi");
+			strconcat ( lDialogString , ";if [ $? = 0 ];then echo 1;else echo 0;fi");
 		}
 	}
 	else if ( !gxmessagePresent() && !gmessagePresent() && !gdialogPresent() && !xdialogPresent() && tkinter2Present ( ) )
@@ -3671,96 +3671,96 @@ int tinyfd_messageBox (
 		strcpy ( lDialogString , gPython2Name ) ;
 		if ( ! isTerminalRunning ( ) && isDarwin ( ) )
 		{
-		 	strcat ( lDialogString , " -i" ) ;  /* for osx without console */
+		 	strconcat ( lDialogString , " -i" ) ;  /* for osx without console */
 		}
 
-		strcat ( lDialogString ,
+		strconcat ( lDialogString ,
 " -c \"import Tkinter,tkMessageBox;root=Tkinter.Tk();root.withdraw();");
 
 		if ( isDarwin ( ) )
 		{
-			strcat ( lDialogString ,
+			strconcat ( lDialogString ,
 "import os;os.system('''/usr/bin/osascript -e 'tell app \\\"Finder\\\" to set \
 frontmost of process \\\"Python\\\" to true' ''');");
 		}
 
-		strcat ( lDialogString ,"res=tkMessageBox." ) ;
+		strconcat ( lDialogString ,"res=tkMessageBox." ) ;
 		if ( aDialogType && ! strcmp( "okcancel" , aDialogType ) )
 		{
-		  strcat ( lDialogString , "askokcancel(" ) ;
+		  strconcat ( lDialogString , "askokcancel(" ) ;
 		  if ( aDefaultButton )
 			{
-				strcat ( lDialogString , "default=tkMessageBox.OK," ) ;
+				strconcat ( lDialogString , "default=tkMessageBox.OK," ) ;
 			}
 			else
 			{
-				strcat ( lDialogString , "default=tkMessageBox.CANCEL," ) ;
+				strconcat ( lDialogString , "default=tkMessageBox.CANCEL," ) ;
 			}
 		}
 		else if ( aDialogType && ! strcmp( "yesno" , aDialogType ) )
 		{
-			strcat ( lDialogString , "askyesno(" ) ;
+			strconcat ( lDialogString , "askyesno(" ) ;
 			if ( aDefaultButton )
 			{
-				strcat ( lDialogString , "default=tkMessageBox.YES," ) ;
+				strconcat ( lDialogString , "default=tkMessageBox.YES," ) ;
 			}
 			else
 			{
-				strcat ( lDialogString , "default=tkMessageBox.NO," ) ;
+				strconcat ( lDialogString , "default=tkMessageBox.NO," ) ;
 			}
 		}
 		else if ( aDialogType && ! strcmp( "yesnocancel" , aDialogType ) )
 		{
-			strcat ( lDialogString , "askyesnocancel(" ) ;
+			strconcat ( lDialogString , "askyesnocancel(" ) ;
 			switch ( aDefaultButton )
 			{
-				case 1: strcat ( lDialogString , "default=tkMessageBox.YES," ); break;
-				case 2: strcat ( lDialogString , "default=tkMessageBox.NO," ); break;
-				case 0: strcat ( lDialogString , "default=tkMessageBox.CANCEL," ); break;
+				case 1: strconcat ( lDialogString , "default=tkMessageBox.YES," ); break;
+				case 2: strconcat ( lDialogString , "default=tkMessageBox.NO," ); break;
+				case 0: strconcat ( lDialogString , "default=tkMessageBox.CANCEL," ); break;
 			}
 		}
 		else
 		{
-				strcat ( lDialogString , "showinfo(" ) ;
+				strconcat ( lDialogString , "showinfo(" ) ;
 		}
 
-		strcat ( lDialogString , "icon='" ) ;
+		strconcat ( lDialogString , "icon='" ) ;
 		if ( aIconType && (! strcmp( "question" , aIconType )
 		  || ! strcmp( "error" , aIconType )
 		  || ! strcmp( "warning" , aIconType ) ) )
 		{
-				strcat ( lDialogString , aIconType ) ;
+				strconcat ( lDialogString , aIconType ) ;
 		}
 		else
 		{
-				strcat ( lDialogString , "info" ) ;
+				strconcat ( lDialogString , "info" ) ;
 		}
 
-		strcat(lDialogString, "',") ;
+		strconcat(lDialogString, "',") ;
 		if ( aTitle && strlen(aTitle) )
 		{
-				strcat(lDialogString, "title='") ;
-				strcat(lDialogString, aTitle) ;
-				strcat(lDialogString, "',") ;
+				strconcat(lDialogString, "title='") ;
+				strconcat(lDialogString, aTitle) ;
+				strconcat(lDialogString, "',") ;
 		}
 		if ( aMessage && strlen(aMessage) )
 		{
-			strcat(lDialogString, "message='") ;
+			strconcat(lDialogString, "message='") ;
 			lpDialogString = lDialogString + strlen(lDialogString);
 			replaceSubStr ( aMessage , "\n" , "\\n" , lpDialogString ) ;
-			strcat(lDialogString, "'") ;
+			strconcat(lDialogString, "'") ;
 		}
 
 		if ( aDialogType && ! strcmp( "yesnocancel" , aDialogType ) )
 		{
-			strcat(lDialogString, ");\n\
+			strconcat(lDialogString, ");\n\
 if res is None :\n\tprint 0\n\
 elif res is False :\n\tprint 2\n\
 else :\n\tprint 1\n\"" ) ;
 		}
 		else
 		{
-			strcat(lDialogString, ");\n\
+			strconcat(lDialogString, ");\n\
 if res is False :\n\tprint 0\n\
 else :\n\tprint 1\n\"" ) ;
 		}
@@ -3785,51 +3785,51 @@ else :\n\tprint 1\n\"" ) ;
 
 		if ( aDialogType && ! strcmp("okcancel" , aDialogType) )
 		{
-			strcat ( lDialogString , " -buttons Ok:1,Cancel:0");
+			strconcat ( lDialogString , " -buttons Ok:1,Cancel:0");
 			switch ( aDefaultButton )
 			{
-				case 1: strcat ( lDialogString , " -default Ok"); break;
-				case 0: strcat ( lDialogString , " -default Cancel"); break;
+				case 1: strconcat ( lDialogString , " -default Ok"); break;
+				case 0: strconcat ( lDialogString , " -default Cancel"); break;
 			}
 		}
 		else if ( aDialogType && ! strcmp("yesno" , aDialogType) )
 		{
-			strcat ( lDialogString , " -buttons Yes:1,No:0");
+			strconcat ( lDialogString , " -buttons Yes:1,No:0");
 			switch ( aDefaultButton )
 			{
-				case 1: strcat ( lDialogString , " -default Yes"); break;
-				case 0: strcat ( lDialogString , " -default No"); break;
+				case 1: strconcat ( lDialogString , " -default Yes"); break;
+				case 0: strconcat ( lDialogString , " -default No"); break;
 			}
 		}
 		else if ( aDialogType && ! strcmp("yesnocancel" , aDialogType) )
 		{
-			strcat ( lDialogString , " -buttons Yes:1,No:2,Cancel:0");
+			strconcat ( lDialogString , " -buttons Yes:1,No:2,Cancel:0");
 			switch ( aDefaultButton )
 			{
-				case 1: strcat ( lDialogString , " -default Yes"); break;
-				case 2: strcat ( lDialogString , " -default No"); break;
-				case 0: strcat ( lDialogString , " -default Cancel"); break;
+				case 1: strconcat ( lDialogString , " -default Yes"); break;
+				case 2: strconcat ( lDialogString , " -default No"); break;
+				case 0: strconcat ( lDialogString , " -default Cancel"); break;
 			}
 		}
 		else
 		{
-			strcat ( lDialogString , " -buttons Ok:1");
-			strcat ( lDialogString , " -default Ok");
+			strconcat ( lDialogString , " -buttons Ok:1");
+			strconcat ( lDialogString , " -default Ok");
 		}
 
-		strcat ( lDialogString , " -center \"");
+		strconcat ( lDialogString , " -center \"");
 		if ( aMessage && strlen(aMessage) )
 		{
-			strcat ( lDialogString , aMessage ) ;
+			strconcat ( lDialogString , aMessage ) ;
 		}
-		strcat(lDialogString, "\"" ) ;
+		strconcat(lDialogString, "\"" ) ;
 		if ( aTitle && strlen(aTitle) )
 		{
-			strcat ( lDialogString , " -title  \"");
-			strcat ( lDialogString , aTitle ) ;
-			strcat ( lDialogString, "\"" ) ;
+			strconcat ( lDialogString , " -title  \"");
+			strconcat ( lDialogString , aTitle ) ;
+			strconcat ( lDialogString, "\"" ) ;
 		}
-		strcat ( lDialogString , " ; echo $? ");
+		strconcat ( lDialogString , " ; echo $? ");
 	}
 	else if ( xdialogPresent() || gdialogPresent() || dialogName() || whiptailPresent() )
 	{
@@ -3856,9 +3856,9 @@ else :\n\tprint 1\n\"" ) ;
 			{
 				lWasXterm = 1 ;
 				strcpy ( lDialogString , terminalName() ) ;
-				strcat ( lDialogString , "'(" ) ;
-				strcat ( lDialogString , dialogName() ) ;
-				strcat ( lDialogString , " " ) ;
+				strconcat ( lDialogString , "'(" ) ;
+				strconcat ( lDialogString , dialogName() ) ;
+				strconcat ( lDialogString , " " ) ;
 			}
 		}
 		else if ( isTerminalRunning ( ) )
@@ -3871,14 +3871,14 @@ else :\n\tprint 1\n\"" ) ;
 			if (aTitle&&!strcmp(aTitle,"tinyfd_query")){strcpy(tinyfd_response,"whiptail");return 0;}
 			lWasXterm = 1 ;
 			strcpy ( lDialogString , terminalName() ) ;
-			strcat ( lDialogString , "'(whiptail " ) ;
+			strconcat ( lDialogString , "'(whiptail " ) ;
 		}
 
  		if ( aTitle && strlen(aTitle) )
 		{
-			strcat(lDialogString, "--title \"") ;
-			strcat(lDialogString, aTitle) ;
-			strcat(lDialogString, "\" ") ;
+			strconcat(lDialogString, "--title \"") ;
+			strconcat(lDialogString, aTitle) ;
+			strconcat(lDialogString, "\" ") ;
 		}
 
 		if ( !xdialogPresent() && !gdialogPresent() )
@@ -3886,9 +3886,9 @@ else :\n\tprint 1\n\"" ) ;
 			if ( aDialogType && ( !strcmp( "okcancel" , aDialogType ) || !strcmp( "yesno" , aDialogType )
 				|| !strcmp( "yesnocancel" , aDialogType ) ) )
 			{
-				strcat(lDialogString, "--backtitle \"") ;
-				strcat(lDialogString, "tab: move focus") ;
-				strcat(lDialogString, "\" ") ;
+				strconcat(lDialogString, "--backtitle \"") ;
+				strconcat(lDialogString, "tab: move focus") ;
+				strconcat(lDialogString, "\" ") ;
 			}
 		}
 
@@ -3896,50 +3896,50 @@ else :\n\tprint 1\n\"" ) ;
 		{
 			if ( ! aDefaultButton )
 			{
-				strcat ( lDialogString , "--defaultno " ) ;
+				strconcat ( lDialogString , "--defaultno " ) ;
 			}
-			strcat ( lDialogString ,
+			strconcat ( lDialogString ,
 					"--yes-label \"Ok\" --no-label \"Cancel\" --yesno " ) ;
 		}
 		else if ( aDialogType && ! strcmp( "yesno" , aDialogType ) )
 		{
 			if ( ! aDefaultButton )
 			{
-				strcat ( lDialogString , "--defaultno " ) ;
+				strconcat ( lDialogString , "--defaultno " ) ;
 			}
-			strcat ( lDialogString , "--yesno " ) ;
+			strconcat ( lDialogString , "--yesno " ) ;
 		}
 		else if (aDialogType && !strcmp("yesnocancel", aDialogType))
 		{
 			if (!aDefaultButton)
 			{
-				strcat(lDialogString, "--defaultno ");
+				strconcat(lDialogString, "--defaultno ");
 			}
-			strcat(lDialogString, "--menu ");
+			strconcat(lDialogString, "--menu ");
 		}
 		else
 		{
-			strcat ( lDialogString , "--msgbox " ) ;
+			strconcat ( lDialogString , "--msgbox " ) ;
 
 		}
-		strcat ( lDialogString , "\"" ) ;
+		strconcat ( lDialogString , "\"" ) ;
 		if ( aMessage && strlen(aMessage) )
 		{
-			strcat(lDialogString, aMessage) ;
+			strconcat(lDialogString, aMessage) ;
 		}
-		strcat(lDialogString, "\" ");
+		strconcat(lDialogString, "\" ");
 
 		if ( lWasGraphicDialog )
 		{
 			if (aDialogType && !strcmp("yesnocancel", aDialogType))
 			{
-				strcat(lDialogString,"0 60 0 Yes \"\" No \"\") 2>/tmp/tinyfd.txt;\
+				strconcat(lDialogString,"0 60 0 Yes \"\" No \"\") 2>/tmp/tinyfd.txt;\
 if [ $? = 0 ];then tinyfdBool=1;else tinyfdBool=0;fi;\
 tinyfdRes=$(cat /tmp/tinyfd.txt);echo $tinyfdBool$tinyfdRes") ;
 			}
 			else
 			{
-				strcat(lDialogString,
+				strconcat(lDialogString,
 				   "10 60 ) 2>&1;if [ $? = 0 ];then echo 1;else echo 0;fi");
 			}
 		}
@@ -3947,30 +3947,30 @@ tinyfdRes=$(cat /tmp/tinyfd.txt);echo $tinyfdBool$tinyfdRes") ;
 		{
 			if (aDialogType && !strcmp("yesnocancel", aDialogType))
 			{
-				strcat(lDialogString,"0 60 0 Yes \"\" No \"\" >/dev/tty ) 2>/tmp/tinyfd.txt;\
+				strconcat(lDialogString,"0 60 0 Yes \"\" No \"\" >/dev/tty ) 2>/tmp/tinyfd.txt;\
 		if [ $? = 0 ];then tinyfdBool=1;else tinyfdBool=0;fi;\
 		tinyfdRes=$(cat /tmp/tinyfd.txt);echo $tinyfdBool$tinyfdRes") ;
 
 				if ( lWasXterm )
 				{
-					strcat(lDialogString," >/tmp/tinyfd0.txt';cat /tmp/tinyfd0.txt");
+					strconcat(lDialogString," >/tmp/tinyfd0.txt';cat /tmp/tinyfd0.txt");
 				}
 				else
 				{
-					strcat(lDialogString, "; clear >/dev/tty") ;
+					strconcat(lDialogString, "; clear >/dev/tty") ;
 				}
 			}
 			else
 			{
-				strcat(lDialogString, "10 60 >/dev/tty) 2>&1;if [ $? = 0 ];");
+				strconcat(lDialogString, "10 60 >/dev/tty) 2>&1;if [ $? = 0 ];");
 				if ( lWasXterm )
 				{
-					strcat ( lDialogString ,
+					strconcat ( lDialogString ,
 "then\n\techo 1\nelse\n\techo 0\nfi >/tmp/tinyfd.txt';cat /tmp/tinyfd.txt;rm /tmp/tinyfd.txt");
 				}
 				else
 				{
-				   strcat(lDialogString,
+				   strconcat(lDialogString,
 						  "then echo 1;else echo 0;fi;clear >/dev/tty");
 				}
 			}
@@ -3980,68 +3980,68 @@ tinyfdRes=$(cat /tmp/tinyfd.txt);echo $tinyfdBool$tinyfdRes") ;
 	{
 		if (aTitle&&!strcmp(aTitle,"tinyfd_query")){strcpy(tinyfd_response,"basicinput");return 0;}
 		strcpy ( lDialogString , terminalName() ) ;
-		strcat ( lDialogString , "'" ) ;
+		strconcat ( lDialogString , "'" ) ;
 		if ( !gWarningDisplayed && !tinyfd_forceConsole)
 		{
 			gWarningDisplayed = 1 ;
-			strcat ( lDialogString , "echo \"" ) ;
-			strcat ( lDialogString, gTitle) ;
-			strcat ( lDialogString , "\";" ) ;
-			strcat ( lDialogString , "echo \"" ) ;
-			strcat ( lDialogString, gMessageUnix) ;
-			strcat ( lDialogString , "\";echo;echo;" ) ;
+			strconcat ( lDialogString , "echo \"" ) ;
+			strconcat ( lDialogString, gTitle) ;
+			strconcat ( lDialogString , "\";" ) ;
+			strconcat ( lDialogString , "echo \"" ) ;
+			strconcat ( lDialogString, gMessageUnix) ;
+			strconcat ( lDialogString , "\";echo;echo;" ) ;
 		}
 		if ( aTitle && strlen(aTitle) )
 		{
-			strcat ( lDialogString , "echo \"" ) ;
-			strcat ( lDialogString, aTitle) ;
-			strcat ( lDialogString , "\";echo;" ) ;
+			strconcat ( lDialogString , "echo \"" ) ;
+			strconcat ( lDialogString, aTitle) ;
+			strconcat ( lDialogString , "\";echo;" ) ;
 		}
 		if ( aMessage && strlen(aMessage) )
 		{
-			strcat ( lDialogString , "echo \"" ) ;
-			strcat ( lDialogString, aMessage) ;
-			strcat ( lDialogString , "\"; " ) ;
+			strconcat ( lDialogString , "echo \"" ) ;
+			strconcat ( lDialogString, aMessage) ;
+			strconcat ( lDialogString , "\"; " ) ;
 		}
 		if ( aDialogType && !strcmp("yesno",aDialogType) )
 		{
-			strcat ( lDialogString , "echo -n \"y/n: \"; " ) ;
-			strcat ( lDialogString , "stty sane -echo;" ) ;
-			strcat ( lDialogString ,
+			strconcat ( lDialogString , "echo -n \"y/n: \"; " ) ;
+			strconcat ( lDialogString , "stty sane -echo;" ) ;
+			strconcat ( lDialogString ,
 				"answer=$( while ! head -c 1 | grep -i [ny];do true ;done);");
-			strcat ( lDialogString ,
+			strconcat ( lDialogString ,
 				"if echo \"$answer\" | grep -iq \"^y\";then\n");
-			strcat ( lDialogString , "\techo 1\nelse\n\techo 0\nfi" ) ;
+			strconcat ( lDialogString , "\techo 1\nelse\n\techo 0\nfi" ) ;
 		}
 		else if ( aDialogType && !strcmp("okcancel",aDialogType) )
 		{
-			strcat ( lDialogString , "echo -n \"[O]kay/[C]ancel: \"; " ) ;
-			strcat ( lDialogString , "stty sane -echo;" ) ;
-			strcat ( lDialogString ,
+			strconcat ( lDialogString , "echo -n \"[O]kay/[C]ancel: \"; " ) ;
+			strconcat ( lDialogString , "stty sane -echo;" ) ;
+			strconcat ( lDialogString ,
 				"answer=$( while ! head -c 1 | grep -i [oc];do true ;done);");
-			strcat ( lDialogString ,
+			strconcat ( lDialogString ,
 				"if echo \"$answer\" | grep -iq \"^o\";then\n");
-			strcat ( lDialogString , "\techo 1\nelse\n\techo 0\nfi" ) ;
+			strconcat ( lDialogString , "\techo 1\nelse\n\techo 0\nfi" ) ;
 		}
 		else if ( aDialogType && !strcmp("yesnocancel",aDialogType) )
 		{
-			strcat ( lDialogString , "echo -n \"[Y]es/[N]o/[C]ancel: \"; " ) ;
-			strcat ( lDialogString , "stty sane -echo;" ) ;
-			strcat ( lDialogString ,
+			strconcat ( lDialogString , "echo -n \"[Y]es/[N]o/[C]ancel: \"; " ) ;
+			strconcat ( lDialogString , "stty sane -echo;" ) ;
+			strconcat ( lDialogString ,
 				"answer=$( while ! head -c 1 | grep -i [nyc];do true ;done);");
-			strcat ( lDialogString ,
+			strconcat ( lDialogString ,
 				"if echo \"$answer\" | grep -iq \"^y\";then\n\techo 1\n");
-			strcat ( lDialogString , "elif echo \"$answer\" | grep -iq \"^n\";then\n\techo 2\n" ) ;
-			strcat ( lDialogString , "else\n\techo 0\nfi" ) ;
+			strconcat ( lDialogString , "elif echo \"$answer\" | grep -iq \"^n\";then\n\techo 2\n" ) ;
+			strconcat ( lDialogString , "else\n\techo 0\nfi" ) ;
 		}
 		else
 		{
-			strcat(lDialogString , "echo -n \"press enter to continue \"; ");
-			strcat ( lDialogString , "stty sane -echo;" ) ;
-			strcat ( lDialogString ,
+			strconcat(lDialogString , "echo -n \"press enter to continue \"; ");
+			strconcat ( lDialogString , "stty sane -echo;" ) ;
+			strconcat ( lDialogString ,
 				"answer=$( while ! head -c 1;do true ;done);echo 1");
 		}
-		strcat ( lDialogString ,
+		strconcat ( lDialogString ,
 			" >/tmp/tinyfd.txt';cat /tmp/tinyfd.txt;rm /tmp/tinyfd.txt");
 	}
 	else if ( !isTerminalRunning() && notifysendPresent() && !strcmp("ok" , aDialogType) )
@@ -4051,14 +4051,14 @@ tinyfdRes=$(cat /tmp/tinyfd.txt);echo $tinyfdBool$tinyfdRes") ;
 		strcpy ( lDialogString , "notify-send \"" ) ;
 		if ( aTitle && strlen(aTitle) )
 		{
-			strcat(lDialogString, aTitle) ;
-			strcat ( lDialogString , " | " ) ;
+			strconcat(lDialogString, aTitle) ;
+			strconcat ( lDialogString , " | " ) ;
 		}
 		if ( aMessage && strlen(aMessage) )
 		{
-			strcat(lDialogString, aMessage) ;
+			strconcat(lDialogString, aMessage) ;
 		}
-		strcat ( lDialogString , "\"" ) ;
+		strconcat ( lDialogString , "\"" ) ;
 	}
 	else
 	{
@@ -4212,35 +4212,35 @@ char const * tinyfd_inputBox(
 	{
 		if (aTitle&&!strcmp(aTitle,"tinyfd_query")){strcpy(tinyfd_response,"applescript");return (char const *)1;}
 		strcpy ( lDialogString , "osascript ");
-		if ( ! osx9orBetter() ) strcat ( lDialogString , " -e 'tell application \"System Events\"' -e 'Activate'");
-		strcat ( lDialogString , " -e 'try' -e 'display dialog \"") ;
+		if ( ! osx9orBetter() ) strconcat ( lDialogString , " -e 'tell application \"System Events\"' -e 'Activate'");
+		strconcat ( lDialogString , " -e 'try' -e 'display dialog \"") ;
 		if ( aMessage && strlen(aMessage) )
 		{
-			strcat(lDialogString, aMessage) ;
+			strconcat(lDialogString, aMessage) ;
 		}
-		strcat(lDialogString, "\" ") ;
-		strcat(lDialogString, "default answer \"") ;
+		strconcat(lDialogString, "\" ") ;
+		strconcat(lDialogString, "default answer \"") ;
 		if ( aDefaultInput && strlen(aDefaultInput) )
 		{
-			strcat(lDialogString, aDefaultInput) ;
+			strconcat(lDialogString, aDefaultInput) ;
 		}
-		strcat(lDialogString, "\" ") ;
+		strconcat(lDialogString, "\" ") ;
 		if ( ! aDefaultInput )
 		{
-			strcat(lDialogString, "hidden answer true ") ;
+			strconcat(lDialogString, "hidden answer true ") ;
 		}
 		if ( aTitle && strlen(aTitle) )
 		{
-			strcat(lDialogString, "with title \"") ;
-			strcat(lDialogString, aTitle) ;
-			strcat(lDialogString, "\" ") ;
+			strconcat(lDialogString, "with title \"") ;
+			strconcat(lDialogString, aTitle) ;
+			strconcat(lDialogString, "\" ") ;
 		}
-		strcat(lDialogString, "with icon note' ") ;
-		strcat(lDialogString, "-e '\"1\" & text returned of result' " );
-		strcat(lDialogString, "-e 'on error number -128' " ) ;
-		strcat(lDialogString, "-e '0' " );
-		strcat(lDialogString, "-e 'end try'") ;
-		if ( ! osx9orBetter() ) strcat(lDialogString, " -e 'end tell'") ;
+		strconcat(lDialogString, "with icon note' ") ;
+		strconcat(lDialogString, "-e '\"1\" & text returned of result' " );
+		strconcat(lDialogString, "-e 'on error number -128' " ) ;
+		strconcat(lDialogString, "-e '0' " );
+		strconcat(lDialogString, "-e 'end try'") ;
+		if ( ! osx9orBetter() ) strconcat(lDialogString, " -e 'end tell'") ;
 	}
 	else if ( zenityPresent() || matedialogPresent() || qarmaPresent() )
 	{
@@ -4262,27 +4262,27 @@ char const * tinyfd_inputBox(
 
 		if ( aTitle && strlen(aTitle) )
 		{
-			strcat(lDialogString, " --title=\"") ;
-			strcat(lDialogString, aTitle) ;
-			strcat(lDialogString, "\"") ;
+			strconcat(lDialogString, " --title=\"") ;
+			strconcat(lDialogString, aTitle) ;
+			strconcat(lDialogString, "\"") ;
 		}
 		if ( aMessage && strlen(aMessage) )
 		{
-			strcat(lDialogString, " --text=\"") ;
-			strcat(lDialogString, aMessage) ;
-			strcat(lDialogString, "\"") ;
+			strconcat(lDialogString, " --text=\"") ;
+			strconcat(lDialogString, aMessage) ;
+			strconcat(lDialogString, "\"") ;
 		}
 		if ( aDefaultInput && strlen(aDefaultInput) )
 		{
-			strcat(lDialogString, " --entry-text=\"") ;
-			strcat(lDialogString, aDefaultInput) ;
-			strcat(lDialogString, "\"") ;
+			strconcat(lDialogString, " --entry-text=\"") ;
+			strconcat(lDialogString, aDefaultInput) ;
+			strconcat(lDialogString, "\"") ;
 		}
 		else
 		{
-			strcat(lDialogString, " --hide-text") ;
+			strconcat(lDialogString, " --hide-text") ;
 		}
-		strcat ( lDialogString ,
+		strconcat ( lDialogString ,
 				");if [ $? = 0 ];then echo 1$szAnswer;else echo 0$szAnswer;fi");
 	}
 	else if ( kdialogPresent() )
@@ -4291,31 +4291,31 @@ char const * tinyfd_inputBox(
 		strcpy ( lDialogString , "szAnswer=$(kdialog" ) ;
 		if ( ! aDefaultInput )
 		{
-			strcat(lDialogString, " --password ") ;
+			strconcat(lDialogString, " --password ") ;
 		}
 		else
 		{
-			strcat(lDialogString, " --inputbox ") ;
+			strconcat(lDialogString, " --inputbox ") ;
 
 		}
-		strcat(lDialogString, "\"") ;
+		strconcat(lDialogString, "\"") ;
 		if ( aMessage && strlen(aMessage) )
 		{
-			strcat(lDialogString, aMessage ) ;
+			strconcat(lDialogString, aMessage ) ;
 		}
-		strcat(lDialogString , "\" \"" ) ;
+		strconcat(lDialogString , "\" \"" ) ;
 		if ( aDefaultInput && strlen(aDefaultInput) )
 		{
-			strcat(lDialogString, aDefaultInput ) ;
+			strconcat(lDialogString, aDefaultInput ) ;
 		}
-		strcat(lDialogString , "\"" ) ;
+		strconcat(lDialogString , "\"" ) ;
 		if ( aTitle && strlen(aTitle) )
 		{
-			strcat(lDialogString, " --title \"") ;
-			strcat(lDialogString, aTitle) ;
-			strcat(lDialogString, "\"") ;
+			strconcat(lDialogString, " --title \"") ;
+			strconcat(lDialogString, aTitle) ;
+			strconcat(lDialogString, "\"") ;
 		}
-		strcat ( lDialogString ,
+		strconcat ( lDialogString ,
 				");if [ $? = 0 ];then echo 1$szAnswer;else echo 0$szAnswer;fi");
 	}
 	else if ( gxmessagePresent() || gmessagePresent() )
@@ -4332,22 +4332,22 @@ char const * tinyfd_inputBox(
 
 		if ( aMessage && strlen(aMessage) )
 		{
-			strcat ( lDialogString , aMessage ) ;
+			strconcat ( lDialogString , aMessage ) ;
 		}
-		strcat(lDialogString, "\"" ) ;
+		strconcat(lDialogString, "\"" ) ;
 		if ( aTitle && strlen(aTitle) )
 		{
-			strcat ( lDialogString , " -title  \"");
-			strcat ( lDialogString , aTitle ) ;
-			strcat(lDialogString, "\" " ) ;
+			strconcat ( lDialogString , " -title  \"");
+			strconcat ( lDialogString , aTitle ) ;
+			strconcat(lDialogString, "\" " ) ;
 		}
-		strcat(lDialogString, " -entrytext \"" ) ;
+		strconcat(lDialogString, " -entrytext \"" ) ;
 		if ( aDefaultInput && strlen(aDefaultInput) )
 		{
-			strcat ( lDialogString , aDefaultInput ) ;
+			strconcat ( lDialogString , aDefaultInput ) ;
 		}
-		strcat(lDialogString, "\"" ) ;
-		strcat ( lDialogString , ");echo $?$szAnswer");
+		strconcat(lDialogString, "\"" ) ;
+		strconcat ( lDialogString , ");echo $?$szAnswer");
 	}
 	else if ( !gdialogPresent() && tkinter2Present ( ) )
 	{
@@ -4355,49 +4355,49 @@ char const * tinyfd_inputBox(
 		strcpy ( lDialogString , gPython2Name ) ;
 		if ( ! isTerminalRunning ( ) && isDarwin ( ) )
 		{
-        	strcat ( lDialogString , " -i" ) ;  /* for osx without console */
+        	strconcat ( lDialogString , " -i" ) ;  /* for osx without console */
 		}
 
-		strcat ( lDialogString ,
+		strconcat ( lDialogString ,
 " -c \"import Tkinter,tkSimpleDialog;root=Tkinter.Tk();root.withdraw();");
 
 		if ( isDarwin ( ) )
 		{
-			strcat ( lDialogString ,
+			strconcat ( lDialogString ,
 "import os;os.system('''/usr/bin/osascript -e 'tell app \\\"Finder\\\" to set \
 frontmost of process \\\"Python\\\" to true' ''');");
 		}
 
-		strcat ( lDialogString ,"res=tkSimpleDialog.askstring(" ) ;
+		strconcat ( lDialogString ,"res=tkSimpleDialog.askstring(" ) ;
 		if ( aTitle && strlen(aTitle) )
 		{
-			strcat(lDialogString, "title='") ;
-			strcat(lDialogString, aTitle) ;
-			strcat(lDialogString, "',") ;
+			strconcat(lDialogString, "title='") ;
+			strconcat(lDialogString, aTitle) ;
+			strconcat(lDialogString, "',") ;
 		}
 		if ( aMessage && strlen(aMessage) )
 		{
 
-			strcat(lDialogString, "prompt='") ;
+			strconcat(lDialogString, "prompt='") ;
 			lpDialogString = lDialogString + strlen(lDialogString);
 			replaceSubStr ( aMessage , "\n" , "\\n" , lpDialogString ) ;
-			strcat(lDialogString, "',") ;
+			strconcat(lDialogString, "',") ;
 		}
 		if ( aDefaultInput )
 		{
 			if ( strlen(aDefaultInput) )
 			{
-				strcat(lDialogString, "initialvalue='") ;
-				strcat(lDialogString, aDefaultInput) ;
-				strcat(lDialogString, "',") ;
+				strconcat(lDialogString, "initialvalue='") ;
+				strconcat(lDialogString, aDefaultInput) ;
+				strconcat(lDialogString, "',") ;
 			}
 		}
 		else
 		{
-			strcat(lDialogString, "show='*'") ;
+			strconcat(lDialogString, "show='*'") ;
 		}
-		strcat(lDialogString, ");\nif res is None :\n\tprint 0");
-		strcat(lDialogString, "\nelse :\n\tprint '1'+res\n\"" ) ;
+		strconcat(lDialogString, ");\nif res is None :\n\tprint 0");
+		strconcat(lDialogString, "\nelse :\n\tprint '1'+res\n\"" ) ;
 	}
 	else if ( gdialogPresent() || xdialogPresent()
 		   || dialogName() || whiptailPresent() )
@@ -4426,9 +4426,9 @@ frontmost of process \\\"Python\\\" to true' ''');");
 			{
 				lWasXterm = 1 ;
 				strcpy ( lDialogString , terminalName() ) ;
-				strcat ( lDialogString , "'(" ) ;
-				strcat ( lDialogString , dialogName() ) ;
-				strcat ( lDialogString , " " ) ;
+				strconcat ( lDialogString , "'(" ) ;
+				strconcat ( lDialogString , dialogName() ) ;
+				strconcat ( lDialogString , " " ) ;
 			}
 		}
 		else if ( isTerminalRunning ( ) )
@@ -4441,70 +4441,70 @@ frontmost of process \\\"Python\\\" to true' ''');");
 			if (aTitle&&!strcmp(aTitle,"tinyfd_query")){strcpy(tinyfd_response,"whiptail");return (char const *)0;}
 			lWasXterm = 1 ;
 			strcpy ( lDialogString , terminalName() ) ;
-			strcat ( lDialogString , "'(whiptail " ) ;
+			strconcat ( lDialogString , "'(whiptail " ) ;
 		}
 
 		if ( aTitle && strlen(aTitle) )
 		{
-			strcat(lDialogString, "--title \"") ;
-			strcat(lDialogString, aTitle) ;
-			strcat(lDialogString, "\" ") ;
+			strconcat(lDialogString, "--title \"") ;
+			strconcat(lDialogString, aTitle) ;
+			strconcat(lDialogString, "\" ") ;
 		}
 
 		if ( !xdialogPresent() && !gdialogPresent() )
 		{
-			strcat(lDialogString, "--backtitle \"") ;
-			strcat(lDialogString, "tab: move focus") ;
+			strconcat(lDialogString, "--backtitle \"") ;
+			strconcat(lDialogString, "tab: move focus") ;
 			if ( ! aDefaultInput && !lWasGdialog )
 			{
-				strcat(lDialogString, " (sometimes nothing, no blink nor star, is shown in text field)") ;
+				strconcat(lDialogString, " (sometimes nothing, no blink nor star, is shown in text field)") ;
 			}
-			strcat(lDialogString, "\" ") ;
+			strconcat(lDialogString, "\" ") ;
 		}
 
 		if ( aDefaultInput || lWasGdialog )
 		{
-			strcat ( lDialogString , "--inputbox" ) ;
+			strconcat ( lDialogString , "--inputbox" ) ;
 		}
 		else
 		{
 			if ( !lWasGraphicDialog && dialogName() && isDialogVersionBetter09b() )
 			{
-				strcat ( lDialogString , "--insecure " ) ;
+				strconcat ( lDialogString , "--insecure " ) ;
 			}
-			strcat ( lDialogString , "--passwordbox" ) ;
+			strconcat ( lDialogString , "--passwordbox" ) ;
 		}
-		strcat ( lDialogString , " \"" ) ;
+		strconcat ( lDialogString , " \"" ) ;
 		if ( aMessage && strlen(aMessage) )
 		{
-			strcat(lDialogString, aMessage) ;
+			strconcat(lDialogString, aMessage) ;
 		}
-		strcat(lDialogString,"\" 10 60 ") ;
+		strconcat(lDialogString,"\" 10 60 ") ;
 		if ( aDefaultInput && strlen(aDefaultInput) )
 		{
-			strcat(lDialogString, "\"") ;
-			strcat(lDialogString, aDefaultInput) ;
-			strcat(lDialogString, "\" ") ;
+			strconcat(lDialogString, "\"") ;
+			strconcat(lDialogString, aDefaultInput) ;
+			strconcat(lDialogString, "\" ") ;
 		}
 		if ( lWasGraphicDialog )
 		{
-			strcat(lDialogString,") 2>/tmp/tinyfd.txt;\
+			strconcat(lDialogString,") 2>/tmp/tinyfd.txt;\
 	if [ $? = 0 ];then tinyfdBool=1;else tinyfdBool=0;fi;\
 	tinyfdRes=$(cat /tmp/tinyfd.txt);echo $tinyfdBool$tinyfdRes") ;
 		}
 		else
 		{
-			strcat(lDialogString,">/dev/tty ) 2>/tmp/tinyfd.txt;\
+			strconcat(lDialogString,">/dev/tty ) 2>/tmp/tinyfd.txt;\
 	if [ $? = 0 ];then tinyfdBool=1;else tinyfdBool=0;fi;\
 	tinyfdRes=$(cat /tmp/tinyfd.txt);echo $tinyfdBool$tinyfdRes") ;
 
 			if ( lWasXterm )
 			{
-		strcat(lDialogString," >/tmp/tinyfd0.txt';cat /tmp/tinyfd0.txt");
+		strconcat(lDialogString," >/tmp/tinyfd0.txt';cat /tmp/tinyfd0.txt");
 			}
 			else
 			{
-				strcat(lDialogString, "; clear >/dev/tty") ;
+				strconcat(lDialogString, "; clear >/dev/tty") ;
 			}
 		}
 	}
@@ -4513,7 +4513,7 @@ frontmost of process \\\"Python\\\" to true' ''');");
 		if (aTitle&&!strcmp(aTitle,"tinyfd_query")){strcpy(tinyfd_response,"basicinput");return (char const *)0;}
 		lWasBasicXterm = 1 ;
 		strcpy ( lDialogString , terminalName() ) ;
-		strcat ( lDialogString , "'" ) ;
+		strconcat ( lDialogString , "'" ) ;
 		if ( !gWarningDisplayed && !tinyfd_forceConsole)
 		{
 			tinyfd_messageBox(gTitle,gMessageUnix,"ok","warning",0);
@@ -4521,25 +4521,25 @@ frontmost of process \\\"Python\\\" to true' ''');");
 		}
 		if ( aTitle && strlen(aTitle) && !tinyfd_forceConsole)
 		{
-			strcat ( lDialogString , "echo \"" ) ;
-			strcat ( lDialogString, aTitle) ;
-			strcat ( lDialogString , "\";echo;" ) ;
+			strconcat ( lDialogString , "echo \"" ) ;
+			strconcat ( lDialogString, aTitle) ;
+			strconcat ( lDialogString , "\";echo;" ) ;
 		}
 
-		strcat ( lDialogString , "echo \"" ) ;
+		strconcat ( lDialogString , "echo \"" ) ;
 		if ( aMessage && strlen(aMessage) )
 		{
-			strcat ( lDialogString, aMessage) ;
+			strconcat ( lDialogString, aMessage) ;
 		}
-		strcat ( lDialogString , "\";read " ) ;
+		strconcat ( lDialogString , "\";read " ) ;
 		if ( ! aDefaultInput )
 		{
-			strcat ( lDialogString , "-s " ) ;
+			strconcat ( lDialogString , "-s " ) ;
 		}
-		strcat ( lDialogString , "-p \"" ) ;
-		strcat ( lDialogString , "(esc+enter to cancel): \" ANSWER " ) ;
-		strcat ( lDialogString , ";echo 1$ANSWER >/tmp/tinyfd.txt';" ) ;
-		strcat ( lDialogString , "cat -v /tmp/tinyfd.txt");
+		strconcat ( lDialogString , "-p \"" ) ;
+		strconcat ( lDialogString , "(esc+enter to cancel): \" ANSWER " ) ;
+		strconcat ( lDialogString , ";echo 1$ANSWER >/tmp/tinyfd.txt';" ) ;
+		strconcat ( lDialogString , "cat -v /tmp/tinyfd.txt");
 	}
 	else
 	{
@@ -4689,32 +4689,32 @@ char const * tinyfd_saveFileDialog (
 	{
 		if (aTitle&&!strcmp(aTitle,"tinyfd_query")){strcpy(tinyfd_response,"applescript");return (char const *)1;}
 		strcpy ( lDialogString , "osascript ");
-		if ( ! osx9orBetter() ) strcat ( lDialogString , " -e 'tell application \"Finder\"' -e 'Activate'");
-		strcat ( lDialogString , " -e 'try' -e 'POSIX path of ( choose file name " );
+		if ( ! osx9orBetter() ) strconcat ( lDialogString , " -e 'tell application \"Finder\"' -e 'Activate'");
+		strconcat ( lDialogString , " -e 'try' -e 'POSIX path of ( choose file name " );
 		if ( aTitle && strlen(aTitle) )
 		{
-			strcat(lDialogString, "with prompt \"") ;
-			strcat(lDialogString, aTitle) ;
-			strcat(lDialogString, "\" ") ;
+			strconcat(lDialogString, "with prompt \"") ;
+			strconcat(lDialogString, aTitle) ;
+			strconcat(lDialogString, "\" ") ;
 		}
 		getPathWithoutFinalSlash ( lString , aDefaultPathAndFile ) ;
 		if ( strlen(lString) )
 		{
-			strcat(lDialogString, "default location \"") ;
-			strcat(lDialogString, lString ) ;
-			strcat(lDialogString , "\" " ) ;
+			strconcat(lDialogString, "default location \"") ;
+			strconcat(lDialogString, lString ) ;
+			strconcat(lDialogString , "\" " ) ;
 		}
 		getLastName ( lString , aDefaultPathAndFile ) ;
 		if ( strlen(lString) )
 		{
-			strcat(lDialogString, "default name \"") ;
-			strcat(lDialogString, lString ) ;
-			strcat(lDialogString , "\" " ) ;
+			strconcat(lDialogString, "default name \"") ;
+			strconcat(lDialogString, lString ) ;
+			strconcat(lDialogString , "\" " ) ;
 		}
-		strcat ( lDialogString , ")' " ) ;
-		strcat(lDialogString, "-e 'on error number -128' " ) ;
-		strcat(lDialogString, "-e 'end try'") ;
-		if ( ! osx9orBetter() ) strcat ( lDialogString, " -e 'end tell'") ;
+		strconcat ( lDialogString , ")' " ) ;
+		strconcat(lDialogString, "-e 'on error number -128' " ) ;
+		strconcat(lDialogString, "-e 'end try'") ;
+		if ( ! osx9orBetter() ) strconcat ( lDialogString, " -e 'end tell'") ;
 	}
   else if ( zenityPresent() || matedialogPresent() || qarmaPresent() )
   {
@@ -4735,34 +4735,34 @@ char const * tinyfd_saveFileDialog (
 			strcpy ( lDialogString , "qarma" ) ;
 
 		}
-		strcat(lDialogString, " --file-selection --save --confirm-overwrite" ) ;
+		strconcat(lDialogString, " --file-selection --save --confirm-overwrite" ) ;
 
 		if ( aTitle && strlen(aTitle) )
 		{
-			strcat(lDialogString, " --title=\"") ;
-			strcat(lDialogString, aTitle) ;
-			strcat(lDialogString, "\"") ;
+			strconcat(lDialogString, " --title=\"") ;
+			strconcat(lDialogString, aTitle) ;
+			strconcat(lDialogString, "\"") ;
 		}
 		if ( aDefaultPathAndFile && strlen(aDefaultPathAndFile) )
 		{
-			strcat(lDialogString, " --filename=\"") ;
-			strcat(lDialogString, aDefaultPathAndFile) ;
-			strcat(lDialogString, "\"") ;
+			strconcat(lDialogString, " --filename=\"") ;
+			strconcat(lDialogString, aDefaultPathAndFile) ;
+			strconcat(lDialogString, "\"") ;
 		}
 		if ( aNumOfFilterPatterns > 0 )
 		{
-			strcat ( lDialogString , " --file-filter='" ) ;
+			strconcat ( lDialogString , " --file-filter='" ) ;
 			if ( aSingleFilterDescription && strlen(aSingleFilterDescription) )
 			{
-				strcat ( lDialogString , aSingleFilterDescription ) ;
-				strcat ( lDialogString , " | " ) ;
+				strconcat ( lDialogString , aSingleFilterDescription ) ;
+				strconcat ( lDialogString , " | " ) ;
 			}
 			for ( i = 0 ; i < aNumOfFilterPatterns ; i ++ )
 			{
-				strcat ( lDialogString , aFilterPatterns [i] ) ;
-				strcat ( lDialogString , " " ) ;
+				strconcat ( lDialogString , aFilterPatterns [i] ) ;
+				strconcat ( lDialogString , " " ) ;
 			}
-			strcat ( lDialogString , "' --file-filter='All files | *'" ) ;
+			strconcat ( lDialogString , "' --file-filter='All files | *'" ) ;
 		}
   }
   else if ( kdialogPresent() )
@@ -4771,34 +4771,34 @@ char const * tinyfd_saveFileDialog (
 		strcpy ( lDialogString , "kdialog --getsavefilename" ) ;
     if ( aDefaultPathAndFile && strlen(aDefaultPathAndFile) )
     {
-			strcat(lDialogString, " \"") ;
-			strcat(lDialogString, aDefaultPathAndFile ) ;
-			strcat(lDialogString , "\"" ) ;
+			strconcat(lDialogString, " \"") ;
+			strconcat(lDialogString, aDefaultPathAndFile ) ;
+			strconcat(lDialogString , "\"" ) ;
 		}
 		else
 		{
-			strcat(lDialogString, " :" ) ;
+			strconcat(lDialogString, " :" ) ;
 		}
     if ( aNumOfFilterPatterns > 0 )
     {
-		strcat(lDialogString , " \"" ) ;
+		strconcat(lDialogString , " \"" ) ;
 		for ( i = 0 ; i < aNumOfFilterPatterns ; i ++ )
 		{
-			strcat ( lDialogString , aFilterPatterns [i] ) ;
-			strcat ( lDialogString , " " ) ;
+			strconcat ( lDialogString , aFilterPatterns [i] ) ;
+			strconcat ( lDialogString , " " ) ;
 		}
 		if ( aSingleFilterDescription && strlen(aSingleFilterDescription) )
 		{
-			strcat ( lDialogString , " | " ) ;
-			strcat ( lDialogString , aSingleFilterDescription ) ;
+			strconcat ( lDialogString , " | " ) ;
+			strconcat ( lDialogString , aSingleFilterDescription ) ;
 		}
-		strcat ( lDialogString , "\"" ) ;
+		strconcat ( lDialogString , "\"" ) ;
     }
     if ( aTitle && strlen(aTitle) )
     {
-			strcat(lDialogString, " --title \"") ;
-			strcat(lDialogString, aTitle) ;
-			strcat(lDialogString, "\"") ;
+			strconcat(lDialogString, " --title \"") ;
+			strconcat(lDialogString, aTitle) ;
+			strconcat(lDialogString, "\"") ;
     }
   }
   else if ( ! xdialogPresent() && tkinter2Present ( ) )
@@ -4807,63 +4807,63 @@ char const * tinyfd_saveFileDialog (
 		strcpy ( lDialogString , gPython2Name ) ;
 		if ( ! isTerminalRunning ( ) && isDarwin ( ))
 		{
-        	strcat ( lDialogString , " -i" ) ;  /* for osx without console */
+        	strconcat ( lDialogString , " -i" ) ;  /* for osx without console */
 		}
-	    strcat ( lDialogString ,
+	    strconcat ( lDialogString ,
 " -c \"import Tkinter,tkFileDialog;root=Tkinter.Tk();root.withdraw();");
 
     	if ( isDarwin ( ) )
     	{
-			strcat ( lDialogString ,
+			strconcat ( lDialogString ,
 "import os;os.system('''/usr/bin/osascript -e 'tell app \\\"Finder\\\" to set\
  frontmost of process \\\"Python\\\" to true' ''');");
 		}
 
-		strcat ( lDialogString , "print tkFileDialog.asksaveasfilename(");
+		strconcat ( lDialogString , "print tkFileDialog.asksaveasfilename(");
 		if ( aTitle && strlen(aTitle) )
 		{
-			strcat(lDialogString, "title='") ;
-			strcat(lDialogString, aTitle) ;
-			strcat(lDialogString, "',") ;
+			strconcat(lDialogString, "title='") ;
+			strconcat(lDialogString, aTitle) ;
+			strconcat(lDialogString, "',") ;
 		}
 	    if ( aDefaultPathAndFile && strlen(aDefaultPathAndFile) )
 	    {
 			getPathWithoutFinalSlash ( lString , aDefaultPathAndFile ) ;
 			if ( strlen(lString) )
 			{
-				strcat(lDialogString, "initialdir='") ;
-				strcat(lDialogString, lString ) ;
-				strcat(lDialogString , "'," ) ;
+				strconcat(lDialogString, "initialdir='") ;
+				strconcat(lDialogString, lString ) ;
+				strconcat(lDialogString , "'," ) ;
 			}
 			getLastName ( lString , aDefaultPathAndFile ) ;
 			if ( strlen(lString) )
 			{
-				strcat(lDialogString, "initialfile='") ;
-				strcat(lDialogString, lString ) ;
-				strcat(lDialogString , "'," ) ;
+				strconcat(lDialogString, "initialfile='") ;
+				strconcat(lDialogString, lString ) ;
+				strconcat(lDialogString , "'," ) ;
 			}
 		}
 	    if ( ( aNumOfFilterPatterns > 1 )
 		  || ( (aNumOfFilterPatterns == 1) /* test because poor osx behaviour */
 			&& ( aFilterPatterns[0][strlen(aFilterPatterns[0])-1] != '*' ) ) )
 	    {
-			strcat(lDialogString , "filetypes=(" ) ;
-			strcat ( lDialogString , "('" ) ;
+			strconcat(lDialogString , "filetypes=(" ) ;
+			strconcat ( lDialogString , "('" ) ;
 			if ( aSingleFilterDescription && strlen(aSingleFilterDescription) )
 			{
-				strcat ( lDialogString , aSingleFilterDescription ) ;
+				strconcat ( lDialogString , aSingleFilterDescription ) ;
 			}
-			strcat ( lDialogString , "',(" ) ;
+			strconcat ( lDialogString , "',(" ) ;
 			for ( i = 0 ; i < aNumOfFilterPatterns ; i ++ )
 			{
-				strcat ( lDialogString , "'" ) ;
-				strcat ( lDialogString , aFilterPatterns [i] ) ;
-				strcat ( lDialogString , "'," ) ;
+				strconcat ( lDialogString , "'" ) ;
+				strconcat ( lDialogString , aFilterPatterns [i] ) ;
+				strconcat ( lDialogString , "'," ) ;
 			}
-			strcat ( lDialogString , "))," ) ;
-			strcat ( lDialogString , "('All files','*'))" ) ;
+			strconcat ( lDialogString , "))," ) ;
+			strconcat ( lDialogString , "('All files','*'))" ) ;
 	    }
-		strcat ( lDialogString , ")\"" ) ;
+		strconcat ( lDialogString , ")\"" ) ;
 	}
 	else if ( xdialogPresent() || dialogName() )
 	{
@@ -4883,60 +4883,60 @@ char const * tinyfd_saveFileDialog (
 			if (aTitle&&!strcmp(aTitle,"tinyfd_query")){strcpy(tinyfd_response,"dialog");return (char const *)0;}
 			lWasXterm = 1 ;
 			strcpy ( lDialogString , terminalName() ) ;
-			strcat ( lDialogString , "'(" ) ;
-			strcat ( lDialogString , dialogName() ) ;
-			strcat ( lDialogString , " " ) ;
+			strconcat ( lDialogString , "'(" ) ;
+			strconcat ( lDialogString , dialogName() ) ;
+			strconcat ( lDialogString , " " ) ;
 		}
 
  		if ( aTitle && strlen(aTitle) )
 		{
-			strcat(lDialogString, "--title \"") ;
-			strcat(lDialogString, aTitle) ;
-			strcat(lDialogString, "\" ") ;
+			strconcat(lDialogString, "--title \"") ;
+			strconcat(lDialogString, aTitle) ;
+			strconcat(lDialogString, "\" ") ;
 		}
 
 		if ( !xdialogPresent() && !gdialogPresent() )
 		{
-			strcat(lDialogString, "--backtitle \"") ;
-			strcat(lDialogString,
+			strconcat(lDialogString, "--backtitle \"") ;
+			strconcat(lDialogString,
 				"tab: focus | /: populate | spacebar: fill text field | ok: TEXT FIELD ONLY") ;
-			strcat(lDialogString, "\" ") ;
+			strconcat(lDialogString, "\" ") ;
 		}
 
-		strcat ( lDialogString , "--fselect \"" ) ;
+		strconcat ( lDialogString , "--fselect \"" ) ;
 		if ( aDefaultPathAndFile && strlen(aDefaultPathAndFile) )
 		{
 			if ( ! strchr(aDefaultPathAndFile, '/') )
 			{
-				strcat(lDialogString, "./") ;
+				strconcat(lDialogString, "./") ;
 			}
-			strcat(lDialogString, aDefaultPathAndFile) ;
+			strconcat(lDialogString, aDefaultPathAndFile) ;
 		}
 		else if ( ! isTerminalRunning ( ) && !lWasGraphicDialog )
 		{
-			strcat(lDialogString, getenv("HOME")) ;
-			strcat(lDialogString, "/") ;
+			strconcat(lDialogString, getenv("HOME")) ;
+			strconcat(lDialogString, "/") ;
 		}
 		else
 		{
-			strcat(lDialogString, "./") ;
+			strconcat(lDialogString, "./") ;
 		}
 
 		if ( lWasGraphicDialog )
 		{
-			strcat(lDialogString, "\" 0 60 ) 2>&1 ") ;
+			strconcat(lDialogString, "\" 0 60 ) 2>&1 ") ;
 		}
 		else
 		{
-			strcat(lDialogString, "\" 0 60  >/dev/tty) ") ;
+			strconcat(lDialogString, "\" 0 60  >/dev/tty) ") ;
 			if ( lWasXterm )
 			{
-			  strcat ( lDialogString ,
+			  strconcat ( lDialogString ,
 				"2>/tmp/tinyfd.txt';cat /tmp/tinyfd.txt;rm /tmp/tinyfd.txt");
 			}
 			else
 			{
-				strcat(lDialogString, "2>&1 ; clear >/dev/tty") ;
+				strconcat(lDialogString, "2>&1 ; clear >/dev/tty") ;
 			}
 		}
 	}
@@ -5013,65 +5013,65 @@ char const * tinyfd_openFileDialog (
 	{
 		if (aTitle&&!strcmp(aTitle,"tinyfd_query")){strcpy(tinyfd_response,"applescript");return (char const *)1;}
 		strcpy ( lDialogString , "osascript ");
-		if ( ! osx9orBetter() ) strcat ( lDialogString , " -e 'tell application \"System Events\"' -e 'Activate'");
-		strcat ( lDialogString , " -e 'try' -e '" );
+		if ( ! osx9orBetter() ) strconcat ( lDialogString , " -e 'tell application \"System Events\"' -e 'Activate'");
+		strconcat ( lDialogString , " -e 'try' -e '" );
     if ( ! aAllowMultipleSelects )
     {
 
 
-			strcat ( lDialogString , "POSIX path of ( " );
+			strconcat ( lDialogString , "POSIX path of ( " );
 		}
 		else
 		{
-			strcat ( lDialogString , "set mylist to " );
+			strconcat ( lDialogString , "set mylist to " );
 		}
-		strcat ( lDialogString , "choose file " );
+		strconcat ( lDialogString , "choose file " );
 	    if ( aTitle && strlen(aTitle) )
 	    {
-			strcat(lDialogString, "with prompt \"") ;
-			strcat(lDialogString, aTitle) ;
-			strcat(lDialogString, "\" ") ;
+			strconcat(lDialogString, "with prompt \"") ;
+			strconcat(lDialogString, aTitle) ;
+			strconcat(lDialogString, "\" ") ;
 	    }
 		getPathWithoutFinalSlash ( lString , aDefaultPathAndFile ) ;
 		if ( strlen(lString) )
 		{
-			strcat(lDialogString, "default location \"") ;
-			strcat(lDialogString, lString ) ;
-			strcat(lDialogString , "\" " ) ;
+			strconcat(lDialogString, "default location \"") ;
+			strconcat(lDialogString, lString ) ;
+			strconcat(lDialogString , "\" " ) ;
 		}
 		if ( aNumOfFilterPatterns > 0 )
 		{
-			strcat(lDialogString , "of type {\"" );
-			strcat ( lDialogString , aFilterPatterns [0] + 2 ) ;
-			strcat ( lDialogString , "\"" ) ;
+			strconcat(lDialogString , "of type {\"" );
+			strconcat ( lDialogString , aFilterPatterns [0] + 2 ) ;
+			strconcat ( lDialogString , "\"" ) ;
 			for ( i = 1 ; i < aNumOfFilterPatterns ; i ++ )
 			{
-				strcat ( lDialogString , ",\"" ) ;
-				strcat ( lDialogString , aFilterPatterns [i] + 2) ;
-				strcat ( lDialogString , "\"" ) ;
+				strconcat ( lDialogString , ",\"" ) ;
+				strconcat ( lDialogString , aFilterPatterns [i] + 2) ;
+				strconcat ( lDialogString , "\"" ) ;
 			}
-			strcat ( lDialogString , "} " ) ;
+			strconcat ( lDialogString , "} " ) ;
 		}
 		if ( aAllowMultipleSelects )
 		{
-			strcat ( lDialogString , "multiple selections allowed true ' " ) ;
-			strcat ( lDialogString ,
+			strconcat ( lDialogString , "multiple selections allowed true ' " ) ;
+			strconcat ( lDialogString ,
 					"-e 'set mystring to POSIX path of item 1 of mylist' " );
-			strcat ( lDialogString ,
+			strconcat ( lDialogString ,
 					"-e 'repeat with  i from 2 to the count of mylist' " );
-			strcat ( lDialogString , "-e 'set mystring to mystring & \"|\"' " );
-			strcat ( lDialogString ,
+			strconcat ( lDialogString , "-e 'set mystring to mystring & \"|\"' " );
+			strconcat ( lDialogString ,
 			"-e 'set mystring to mystring & POSIX path of item i of mylist' " );
-			strcat ( lDialogString , "-e 'end repeat' " );
-			strcat ( lDialogString , "-e 'mystring' " );
+			strconcat ( lDialogString , "-e 'end repeat' " );
+			strconcat ( lDialogString , "-e 'mystring' " );
 		}
 		else
 		{
-			strcat ( lDialogString , ")' " ) ;
+			strconcat ( lDialogString , ")' " ) ;
 		}
-		strcat(lDialogString, "-e 'on error number -128' " ) ;
-		strcat(lDialogString, "-e 'end try'") ;
-		if ( ! osx9orBetter() ) strcat ( lDialogString, " -e 'end tell'") ;
+		strconcat(lDialogString, "-e 'on error number -128' " ) ;
+		strconcat(lDialogString, "-e 'end try'") ;
+		if ( ! osx9orBetter() ) strconcat ( lDialogString, " -e 'end tell'") ;
 	}
   else if ( zenityPresent() || matedialogPresent() || qarmaPresent() )
   {
@@ -5093,34 +5093,34 @@ char const * tinyfd_openFileDialog (
 
 		if ( aAllowMultipleSelects )
 		{
-			strcat ( lDialogString , " --multiple" ) ;
+			strconcat ( lDialogString , " --multiple" ) ;
 		}
 		if ( aTitle && strlen(aTitle) )
 		{
-			strcat(lDialogString, " --title=\"") ;
-			strcat(lDialogString, aTitle) ;
-			strcat(lDialogString, "\"") ;
+			strconcat(lDialogString, " --title=\"") ;
+			strconcat(lDialogString, aTitle) ;
+			strconcat(lDialogString, "\"") ;
 		}
 		if ( aDefaultPathAndFile && strlen(aDefaultPathAndFile) )
 		{
-			strcat(lDialogString, " --filename=\"") ;
-			strcat(lDialogString, aDefaultPathAndFile) ;
-			strcat(lDialogString, "\"") ;
+			strconcat(lDialogString, " --filename=\"") ;
+			strconcat(lDialogString, aDefaultPathAndFile) ;
+			strconcat(lDialogString, "\"") ;
 		}
     if ( aNumOfFilterPatterns > 0 )
     {
-      strcat ( lDialogString , " --file-filter='" ) ;
+      strconcat ( lDialogString , " --file-filter='" ) ;
 			if ( aSingleFilterDescription && strlen(aSingleFilterDescription) )
 			{
-				strcat ( lDialogString , aSingleFilterDescription ) ;
-				strcat ( lDialogString , " | " ) ;
+				strconcat ( lDialogString , aSingleFilterDescription ) ;
+				strconcat ( lDialogString , " | " ) ;
 			}
       for ( i = 0 ; i < aNumOfFilterPatterns ; i ++ )
       {
-          strcat ( lDialogString , aFilterPatterns [i] ) ;
-          strcat ( lDialogString , " " ) ;
+          strconcat ( lDialogString , aFilterPatterns [i] ) ;
+          strconcat ( lDialogString , " " ) ;
       }
-		  strcat ( lDialogString , "' --file-filter='All files | *'" ) ;
+		  strconcat ( lDialogString , "' --file-filter='All files | *'" ) ;
 		}
 	}
 	else if ( kdialogPresent() )
@@ -5130,39 +5130,39 @@ char const * tinyfd_openFileDialog (
 		strcpy ( lDialogString , "kdialog --getopenfilename" ) ;
 		if ( aDefaultPathAndFile && strlen(aDefaultPathAndFile) )
 		{
-			strcat(lDialogString, " \"") ;
-			strcat(lDialogString, aDefaultPathAndFile ) ;
+			strconcat(lDialogString, " \"") ;
+			strconcat(lDialogString, aDefaultPathAndFile ) ;
 
-			strcat(lDialogString , "\"" ) ;
+			strconcat(lDialogString , "\"" ) ;
 		}
 		else
 		{
-			strcat(lDialogString, " :" ) ;
+			strconcat(lDialogString, " :" ) ;
 		}
 		if ( aNumOfFilterPatterns > 0 )
 		{
-			strcat(lDialogString , " \"" ) ;
+			strconcat(lDialogString , " \"" ) ;
 			for ( i = 0 ; i < aNumOfFilterPatterns ; i ++ )
 			{
-				strcat ( lDialogString , aFilterPatterns [i] ) ;
-				strcat ( lDialogString , " " ) ;
+				strconcat ( lDialogString , aFilterPatterns [i] ) ;
+				strconcat ( lDialogString , " " ) ;
 			}
 			if ( aSingleFilterDescription && strlen(aSingleFilterDescription) )
 			{
-				strcat ( lDialogString , " | " ) ;
-				strcat ( lDialogString , aSingleFilterDescription ) ;
+				strconcat ( lDialogString , " | " ) ;
+				strconcat ( lDialogString , aSingleFilterDescription ) ;
 			}
-			strcat ( lDialogString , "\"" ) ;
+			strconcat ( lDialogString , "\"" ) ;
 		}
 		if ( aAllowMultipleSelects )
 		{
-			strcat ( lDialogString , " --multiple --separate-output" ) ;
+			strconcat ( lDialogString , " --multiple --separate-output" ) ;
 		}
 		if ( aTitle && strlen(aTitle) )
 		{
-			strcat(lDialogString, " --title \"") ;
-			strcat(lDialogString, aTitle) ;
-			strcat(lDialogString, "\"") ;
+			strconcat(lDialogString, " --title \"") ;
+			strconcat(lDialogString, aTitle) ;
+			strconcat(lDialogString, "\"") ;
 		}
 	}
   else if ( ! xdialogPresent() && tkinter2Present ( ) )
@@ -5171,66 +5171,66 @@ char const * tinyfd_openFileDialog (
 		strcpy ( lDialogString , gPython2Name ) ;
 		if ( ! isTerminalRunning ( ) && isDarwin ( ) )
 		{
-        	strcat ( lDialogString , " -i" ) ;  /* for osx without console */
+        	strconcat ( lDialogString , " -i" ) ;  /* for osx without console */
 		}
-		strcat ( lDialogString ,
+		strconcat ( lDialogString ,
 " -c \"import Tkinter,tkFileDialog;root=Tkinter.Tk();root.withdraw();");
 
    	if ( isDarwin ( ) )
    	{
-			strcat ( lDialogString ,
+			strconcat ( lDialogString ,
 "import os;os.system('''/usr/bin/osascript -e 'tell app \\\"Finder\\\" to set \
 frontmost of process \\\"Python\\\" to true' ''');");
 		}
-		strcat ( lDialogString , "lFiles=tkFileDialog.askopenfilename(");
+		strconcat ( lDialogString , "lFiles=tkFileDialog.askopenfilename(");
     if ( aAllowMultipleSelects )
     {
-			strcat ( lDialogString , "multiple=1," ) ;
+			strconcat ( lDialogString , "multiple=1," ) ;
     }
     if ( aTitle && strlen(aTitle) )
     {
-			strcat(lDialogString, "title='") ;
-			strcat(lDialogString, aTitle) ;
-			strcat(lDialogString, "',") ;
+			strconcat(lDialogString, "title='") ;
+			strconcat(lDialogString, aTitle) ;
+			strconcat(lDialogString, "',") ;
     }
     if ( aDefaultPathAndFile && strlen(aDefaultPathAndFile) )
     {
 			getPathWithoutFinalSlash ( lString , aDefaultPathAndFile ) ;
 			if ( strlen(lString) )
 			{
-				strcat(lDialogString, "initialdir='") ;
-				strcat(lDialogString, lString ) ;
-				strcat(lDialogString , "'," ) ;
+				strconcat(lDialogString, "initialdir='") ;
+				strconcat(lDialogString, lString ) ;
+				strconcat(lDialogString , "'," ) ;
 			}
 			getLastName ( lString , aDefaultPathAndFile ) ;
 			if ( strlen(lString) )
 			{
-				strcat(lDialogString, "initialfile='") ;
-				strcat(lDialogString, lString ) ;
-				strcat(lDialogString , "'," ) ;
+				strconcat(lDialogString, "initialfile='") ;
+				strconcat(lDialogString, lString ) ;
+				strconcat(lDialogString , "'," ) ;
 			}
 		}
     if ( ( aNumOfFilterPatterns > 1 )
       || ( ( aNumOfFilterPatterns == 1 ) /*test because poor osx behaviour*/
 			&& ( aFilterPatterns[0][strlen(aFilterPatterns[0])-1] != '*' ) ) )
     {
-			strcat(lDialogString , "filetypes=(" ) ;
-			strcat ( lDialogString , "('" ) ;
+			strconcat(lDialogString , "filetypes=(" ) ;
+			strconcat ( lDialogString , "('" ) ;
 			if ( aSingleFilterDescription && strlen(aSingleFilterDescription) )
 			{
-				strcat ( lDialogString , aSingleFilterDescription ) ;
+				strconcat ( lDialogString , aSingleFilterDescription ) ;
 			}
-			strcat ( lDialogString , "',(" ) ;
+			strconcat ( lDialogString , "',(" ) ;
 			for ( i = 0 ; i < aNumOfFilterPatterns ; i ++ )
 			{
-				strcat ( lDialogString , "'" ) ;
-				strcat ( lDialogString , aFilterPatterns [i] ) ;
-				strcat ( lDialogString , "'," ) ;
+				strconcat ( lDialogString , "'" ) ;
+				strconcat ( lDialogString , aFilterPatterns [i] ) ;
+				strconcat ( lDialogString , "'," ) ;
 			}
-			strcat ( lDialogString , "))," ) ;
-			strcat ( lDialogString , "('All files','*'))" ) ;
+			strconcat ( lDialogString , "))," ) ;
+			strconcat ( lDialogString , "('All files','*'))" ) ;
     }
-		strcat ( lDialogString , ");\
+		strconcat ( lDialogString , ");\
 \nif not isinstance(lFiles, tuple):\n\tprint lFiles\nelse:\
 \n\tlFilesString=''\n\tfor lFile in lFiles:\n\t\tlFilesString+=str(lFile)+'|'\
 \n\tprint lFilesString[:-1]\n\"" ) ;
@@ -5253,60 +5253,60 @@ frontmost of process \\\"Python\\\" to true' ''');");
 			if (aTitle&&!strcmp(aTitle,"tinyfd_query")){strcpy(tinyfd_response,"dialog");return (char const *)0;}
 			lWasXterm = 1 ;
 			strcpy ( lDialogString , terminalName() ) ;
-			strcat ( lDialogString , "'(" ) ;
-			strcat ( lDialogString , dialogName() ) ;
-			strcat ( lDialogString , " " ) ;
+			strconcat ( lDialogString , "'(" ) ;
+			strconcat ( lDialogString , dialogName() ) ;
+			strconcat ( lDialogString , " " ) ;
 		}
 
 		if ( aTitle && strlen(aTitle) )
 		{
-			strcat(lDialogString, "--title \"") ;
-			strcat(lDialogString, aTitle) ;
-			strcat(lDialogString, "\" ") ;
+			strconcat(lDialogString, "--title \"") ;
+			strconcat(lDialogString, aTitle) ;
+			strconcat(lDialogString, "\" ") ;
 		}
 
 		if ( !xdialogPresent() && !gdialogPresent() )
 		{
-			strcat(lDialogString, "--backtitle \"") ;
-			strcat(lDialogString,
+			strconcat(lDialogString, "--backtitle \"") ;
+			strconcat(lDialogString,
 				"tab: focus | /: populate | spacebar: fill text field | ok: TEXT FIELD ONLY") ;
-			strcat(lDialogString, "\" ") ;
+			strconcat(lDialogString, "\" ") ;
 		}
 
-		strcat ( lDialogString , "--fselect \"" ) ;
+		strconcat ( lDialogString , "--fselect \"" ) ;
 		if ( aDefaultPathAndFile && strlen(aDefaultPathAndFile) )
 		{
 			if ( ! strchr(aDefaultPathAndFile, '/') )
 			{
-				strcat(lDialogString, "./") ;
+				strconcat(lDialogString, "./") ;
 			}
-			strcat(lDialogString, aDefaultPathAndFile) ;
+			strconcat(lDialogString, aDefaultPathAndFile) ;
 		}
 		else if ( ! isTerminalRunning ( ) && !lWasGraphicDialog )
 		{
-			strcat(lDialogString, getenv("HOME")) ;
-			strcat(lDialogString, "/");
+			strconcat(lDialogString, getenv("HOME")) ;
+			strconcat(lDialogString, "/");
 		}
 		else
 		{
-			strcat(lDialogString, "./") ;
+			strconcat(lDialogString, "./") ;
 		}
 
 		if ( lWasGraphicDialog )
 		{
-			strcat(lDialogString, "\" 0 60 ) 2>&1 ") ;
+			strconcat(lDialogString, "\" 0 60 ) 2>&1 ") ;
 		}
 		else
 		{
-			strcat(lDialogString, "\" 0 60  >/dev/tty) ") ;
+			strconcat(lDialogString, "\" 0 60  >/dev/tty) ") ;
 			if ( lWasXterm )
 			{
-				strcat ( lDialogString ,
+				strconcat ( lDialogString ,
 				"2>/tmp/tinyfd.txt';cat /tmp/tinyfd.txt;rm /tmp/tinyfd.txt");
 			}
 			else
 			{
-				strcat(lDialogString, "2>&1 ; clear >/dev/tty") ;
+				strconcat(lDialogString, "2>&1 ; clear >/dev/tty") ;
 			}
 		}
 	}
@@ -5383,24 +5383,24 @@ char const * tinyfd_selectFolderDialog (
 	{
 		if (aTitle&&!strcmp(aTitle,"tinyfd_query")){strcpy(tinyfd_response,"applescript");return (char const *)1;}
 		strcpy ( lDialogString , "osascript ");
-		if ( ! osx9orBetter() ) strcat ( lDialogString , " -e 'tell application \"System Events\"' -e 'Activate'");
-		strcat ( lDialogString , " -e 'try' -e 'POSIX path of ( choose folder ");
+		if ( ! osx9orBetter() ) strconcat ( lDialogString , " -e 'tell application \"System Events\"' -e 'Activate'");
+		strconcat ( lDialogString , " -e 'try' -e 'POSIX path of ( choose folder ");
 		if ( aTitle && strlen(aTitle) )
 		{
-		strcat(lDialogString, "with prompt \"") ;
-		strcat(lDialogString, aTitle) ;
-		strcat(lDialogString, "\" ") ;
+		strconcat(lDialogString, "with prompt \"") ;
+		strconcat(lDialogString, aTitle) ;
+		strconcat(lDialogString, "\" ") ;
 		}
 		if ( aDefaultPath && strlen(aDefaultPath) )
 		{
-			strcat(lDialogString, "default location \"") ;
-			strcat(lDialogString, aDefaultPath ) ;
-			strcat(lDialogString , "\" " ) ;
+			strconcat(lDialogString, "default location \"") ;
+			strconcat(lDialogString, aDefaultPath ) ;
+			strconcat(lDialogString , "\" " ) ;
 		}
-		strcat ( lDialogString , ")' " ) ;
-		strcat(lDialogString, "-e 'on error number -128' " ) ;
-		strcat(lDialogString, "-e 'end try'") ;
-		if ( ! osx9orBetter() ) strcat ( lDialogString, " -e 'end tell'") ;
+		strconcat ( lDialogString , ")' " ) ;
+		strconcat(lDialogString, "-e 'on error number -128' " ) ;
+		strconcat(lDialogString, "-e 'end try'") ;
+		if ( ! osx9orBetter() ) strconcat ( lDialogString, " -e 'end tell'") ;
 	}
   else if ( zenityPresent() || matedialogPresent() || qarmaPresent() )
   {
@@ -5422,15 +5422,15 @@ char const * tinyfd_selectFolderDialog (
 
 		if ( aTitle && strlen(aTitle) )
 		{
-			strcat(lDialogString, " --title=\"") ;
-			strcat(lDialogString, aTitle) ;
-			strcat(lDialogString, "\"") ;
+			strconcat(lDialogString, " --title=\"") ;
+			strconcat(lDialogString, aTitle) ;
+			strconcat(lDialogString, "\"") ;
 		}
 		if ( aDefaultPath && strlen(aDefaultPath) )
 		{
-			strcat(lDialogString, " --filename=\"") ;
-			strcat(lDialogString, aDefaultPath) ;
-			strcat(lDialogString, "\"") ;
+			strconcat(lDialogString, " --filename=\"") ;
+			strconcat(lDialogString, aDefaultPath) ;
+			strconcat(lDialogString, "\"") ;
 		}
 	}
 	else if ( kdialogPresent() )
@@ -5439,19 +5439,19 @@ char const * tinyfd_selectFolderDialog (
 		strcpy ( lDialogString , "kdialog --getexistingdirectory" ) ;
 		if ( aDefaultPath && strlen(aDefaultPath) )
 		{
-			strcat(lDialogString, " \"") ;
-			strcat(lDialogString, aDefaultPath ) ;
-			strcat(lDialogString , "\"" ) ;
+			strconcat(lDialogString, " \"") ;
+			strconcat(lDialogString, aDefaultPath ) ;
+			strconcat(lDialogString , "\"" ) ;
 		}
 		else
 		{
-			strcat(lDialogString, " :" ) ;
+			strconcat(lDialogString, " :" ) ;
 		}
 		if ( aTitle && strlen(aTitle) )
 		{
-			strcat(lDialogString, " --title \"") ;
-			strcat(lDialogString, aTitle) ;
-			strcat(lDialogString, "\"") ;
+			strconcat(lDialogString, " --title \"") ;
+			strconcat(lDialogString, aTitle) ;
+			strconcat(lDialogString, "\"") ;
 		}
 	}
 	else if ( ! xdialogPresent() && tkinter2Present ( ) )
@@ -5460,32 +5460,32 @@ char const * tinyfd_selectFolderDialog (
 		strcpy ( lDialogString , gPython2Name ) ;
 		if ( ! isTerminalRunning ( ) && isDarwin ( ) )
 		{
-        	strcat ( lDialogString , " -i" ) ;  /* for osx without console */
+        	strconcat ( lDialogString , " -i" ) ;  /* for osx without console */
 		}
-        strcat ( lDialogString ,
+        strconcat ( lDialogString ,
 " -c \"import Tkinter,tkFileDialog;root=Tkinter.Tk();root.withdraw();");
 
     	if ( isDarwin ( ) )
     	{
-			strcat ( lDialogString ,
+			strconcat ( lDialogString ,
 "import os;os.system('''/usr/bin/osascript -e 'tell app \\\"Finder\\\" to set \
 frontmost of process \\\"Python\\\" to true' ''');");
 		}
 
-		strcat ( lDialogString , "print tkFileDialog.askdirectory(");
+		strconcat ( lDialogString , "print tkFileDialog.askdirectory(");
 	    if ( aTitle && strlen(aTitle) )
 	    {
-			strcat(lDialogString, "title='") ;
-			strcat(lDialogString, aTitle) ;
-			strcat(lDialogString, "',") ;
+			strconcat(lDialogString, "title='") ;
+			strconcat(lDialogString, aTitle) ;
+			strconcat(lDialogString, "',") ;
 	    }
         if ( aDefaultPath && strlen(aDefaultPath) )
         {
-				strcat(lDialogString, "initialdir='") ;
-				strcat(lDialogString, aDefaultPath ) ;
-				strcat(lDialogString , "'" ) ;
+				strconcat(lDialogString, "initialdir='") ;
+				strconcat(lDialogString, aDefaultPath ) ;
+				strconcat(lDialogString , "'" ) ;
 		}
-		strcat ( lDialogString , ")\"" ) ;
+		strconcat ( lDialogString , ")\"" ) ;
 	}
 	else if ( xdialogPresent() || dialogName() )
 	{
@@ -5505,57 +5505,57 @@ frontmost of process \\\"Python\\\" to true' ''');");
 			if (aTitle&&!strcmp(aTitle,"tinyfd_query")){strcpy(tinyfd_response,"dialog");return (char const *)0;}
 			lWasXterm = 1 ;
 			strcpy ( lDialogString , terminalName() ) ;
-			strcat ( lDialogString , "'(" ) ;
-			strcat ( lDialogString , dialogName() ) ;
-			strcat ( lDialogString , " " ) ;
+			strconcat ( lDialogString , "'(" ) ;
+			strconcat ( lDialogString , dialogName() ) ;
+			strconcat ( lDialogString , " " ) ;
 		}
 
 		if ( aTitle && strlen(aTitle) )
 		{
-			strcat(lDialogString, "--title \"") ;
-			strcat(lDialogString, aTitle) ;
-			strcat(lDialogString, "\" ") ;
+			strconcat(lDialogString, "--title \"") ;
+			strconcat(lDialogString, aTitle) ;
+			strconcat(lDialogString, "\" ") ;
 		}
 
 		if ( !xdialogPresent() && !gdialogPresent() )
 		{
-			strcat(lDialogString, "--backtitle \"") ;
-			strcat(lDialogString,
+			strconcat(lDialogString, "--backtitle \"") ;
+			strconcat(lDialogString,
 				"tab: focus | /: populate | spacebar: fill text field | ok: TEXT FIELD ONLY") ;
-			strcat(lDialogString, "\" ") ;
+			strconcat(lDialogString, "\" ") ;
 		}
 
-		strcat ( lDialogString , "--dselect \"" ) ;
+		strconcat ( lDialogString , "--dselect \"" ) ;
 		if ( aDefaultPath && strlen(aDefaultPath) )
 		{
-			strcat(lDialogString, aDefaultPath) ;
+			strconcat(lDialogString, aDefaultPath) ;
 			ensureFinalSlash(lDialogString);
 		}
 		else if ( ! isTerminalRunning ( ) && !lWasGraphicDialog )
 		{
-			strcat(lDialogString, getenv("HOME")) ;
-			strcat(lDialogString, "/");
+			strconcat(lDialogString, getenv("HOME")) ;
+			strconcat(lDialogString, "/");
 		}
 		else
 		{
-			strcat(lDialogString, "./") ;
+			strconcat(lDialogString, "./") ;
 		}
 
 		if ( lWasGraphicDialog )
 		{
-			strcat(lDialogString, "\" 0 60 ) 2>&1 ") ;
+			strconcat(lDialogString, "\" 0 60 ) 2>&1 ") ;
 		}
 		else
 		{
-			strcat(lDialogString, "\" 0 60  >/dev/tty) ") ;
+			strconcat(lDialogString, "\" 0 60  >/dev/tty) ") ;
 			if ( lWasXterm )
 			{
-			  strcat ( lDialogString ,
+			  strconcat ( lDialogString ,
 				"2>/tmp/tinyfd.txt';cat /tmp/tinyfd.txt;rm /tmp/tinyfd.txt");
 			}
 			else
 			{
-				strcat(lDialogString, "2>&1 ; clear >/dev/tty") ;
+				strconcat(lDialogString, "2>&1 ; clear >/dev/tty") ;
 			}
 		}
 	}
@@ -5636,36 +5636,36 @@ char const * tinyfd_colorChooser(
 
 		if ( ! osx9orBetter() )
 		{
-			strcat ( lDialogString , " -e 'tell application \"System Events\"' -e 'Activate'");
-			strcat ( lDialogString , " -e 'try' -e 'set mycolor to choose color default color {");
+			strconcat ( lDialogString , " -e 'tell application \"System Events\"' -e 'Activate'");
+			strconcat ( lDialogString , " -e 'try' -e 'set mycolor to choose color default color {");
 		}
 		else
 		{
-			strcat ( lDialogString ,
+			strconcat ( lDialogString ,
 " -e 'try' -e 'tell app (path to frontmost application as Unicode text) \
 to set mycolor to choose color default color {");
 		}
 
 		fsprint(lTmp, "%d", 256 * lDefaultRGB[0] ) ;
-		strcat(lDialogString, lTmp ) ;
-		strcat(lDialogString, "," ) ;
+		strconcat(lDialogString, lTmp ) ;
+		strconcat(lDialogString, "," ) ;
 		fsprint(lTmp, "%d", 256 * lDefaultRGB[1] ) ;
-		strcat(lDialogString, lTmp ) ;
-		strcat(lDialogString, "," ) ;
+		strconcat(lDialogString, lTmp ) ;
+		strconcat(lDialogString, "," ) ;
 		fsprint(lTmp, "%d", 256 * lDefaultRGB[2] ) ;
-		strcat(lDialogString, lTmp ) ;
-		strcat(lDialogString, "}' " ) ;
-		strcat ( lDialogString ,
+		strconcat(lDialogString, lTmp ) ;
+		strconcat(lDialogString, "}' " ) ;
+		strconcat ( lDialogString ,
 "-e 'set mystring to ((item 1 of mycolor) div 256 as integer) as string' " );
-		strcat ( lDialogString ,
+		strconcat ( lDialogString ,
 "-e 'repeat with i from 2 to the count of mycolor' " );
-		strcat ( lDialogString ,
+		strconcat ( lDialogString ,
 "-e 'set mystring to mystring & \" \" & ((item i of mycolor) div 256 as integer) as string' " );
-		strcat ( lDialogString , "-e 'end repeat' " );
-		strcat ( lDialogString , "-e 'mystring' ");
-		strcat(lDialogString, "-e 'on error number -128' " ) ;
-		strcat(lDialogString, "-e 'end try'") ;
-		if ( ! osx9orBetter() ) strcat ( lDialogString, " -e 'end tell'") ;
+		strconcat ( lDialogString , "-e 'end repeat' " );
+		strconcat ( lDialogString , "-e 'mystring' ");
+		strconcat(lDialogString, "-e 'on error number -128' " ) ;
+		strconcat(lDialogString, "-e 'end try'") ;
+		if ( ! osx9orBetter() ) strconcat ( lDialogString, " -e 'end tell'") ;
 	}
 	else if ( zenity3Present() || matedialogPresent() || qarmaPresent() )
 	{
@@ -5691,9 +5691,9 @@ to set mycolor to choose color default color {");
 
 		if ( aTitle && strlen(aTitle) )
 		{
-			strcat(lDialogString, " --title=\"") ;
-			strcat(lDialogString, aTitle) ;
-			strcat(lDialogString, "\"") ;
+			strconcat(lDialogString, " --title=\"") ;
+			strconcat(lDialogString, aTitle) ;
+			strconcat(lDialogString, "\"") ;
 		}
 	}
 	else if ( kdialogPresent() )
@@ -5703,9 +5703,9 @@ to set mycolor to choose color default color {");
 "kdialog --getcolor --default '%s'" , lpDefaultHexRGB ) ;
 		if ( aTitle && strlen(aTitle) )
 		{
-			strcat(lDialogString, " --title \"") ;
-			strcat(lDialogString, aTitle) ;
-			strcat(lDialogString, "\"") ;
+			strconcat(lDialogString, " --title \"") ;
+			strconcat(lDialogString, aTitle) ;
+			strconcat(lDialogString, "\"") ;
 		}
 	}
 	else if ( xdialogPresent() )
@@ -5715,13 +5715,13 @@ to set mycolor to choose color default color {");
 		strcpy ( lDialogString , "Xdialog --colorsel \"" ) ;
 		if ( aTitle && strlen(aTitle) )
 		{
-			strcat(lDialogString, aTitle) ;
+			strconcat(lDialogString, aTitle) ;
 		}
-		strcat(lDialogString, "\" 0 60 ") ;
+		strconcat(lDialogString, "\" 0 60 ") ;
 		fsprint(lTmp,"%hhu %hhu %hhu",lDefaultRGB[0],
 				lDefaultRGB[1],lDefaultRGB[2]);
-		strcat(lDialogString, lTmp) ;
-		strcat(lDialogString, " 2>&1");
+		strconcat(lDialogString, lTmp) ;
+		strconcat(lDialogString, " 2>&1");
 	}
 	else if ( tkinter2Present ( ) )
 	{
@@ -5729,31 +5729,31 @@ to set mycolor to choose color default color {");
 		strcpy ( lDialogString , gPython2Name ) ;
 		if ( ! isTerminalRunning ( ) && isDarwin ( ) )
 		{
-        	strcat ( lDialogString , " -i" ) ;  /* for osx without console */
+        	strconcat ( lDialogString , " -i" ) ;  /* for osx without console */
 		}
 
-		strcat ( lDialogString ,
+		strconcat ( lDialogString ,
 " -c \"import Tkinter,tkColorChooser;root=Tkinter.Tk();root.withdraw();");
 
 		if ( isDarwin ( ) )
 		{
-			strcat ( lDialogString ,
+			strconcat ( lDialogString ,
 "import os;os.system('''osascript -e 'tell app \\\"Finder\\\" to set \
 frontmost of process \\\"Python\\\" to true' ''');");
 		}
 
-		strcat ( lDialogString , "res=tkColorChooser.askcolor(color='" ) ;
-		strcat(lDialogString, lpDefaultHexRGB ) ;
-		strcat(lDialogString, "'") ;
+		strconcat ( lDialogString , "res=tkColorChooser.askcolor(color='" ) ;
+		strconcat(lDialogString, lpDefaultHexRGB ) ;
+		strconcat(lDialogString, "'") ;
 
 
 	    if ( aTitle && strlen(aTitle) )
 	    {
-			strcat(lDialogString, ",title='") ;
-			strcat(lDialogString, aTitle) ;
-			strcat(lDialogString, "'") ;
+			strconcat(lDialogString, ",title='") ;
+			strconcat(lDialogString, aTitle) ;
+			strconcat(lDialogString, "'") ;
 	    }
-		strcat ( lDialogString , ");\
+		strconcat ( lDialogString , ");\
 \nif res[1] is not None:\n\tprint res[1]\"" ) ;
 	}
 	else
@@ -5855,29 +5855,29 @@ char const * tinyfd_arrayDialog (
 		strcpy ( lDialogString , "zenity --list --print-column=ALL" ) ;
 		if ( aTitle && strlen(aTitle) )
 		{
-			strcat(lDialogString, " --title=\"") ;
-			strcat(lDialogString, aTitle) ;
-			strcat(lDialogString, "\"") ;
+			strconcat(lDialogString, " --title=\"") ;
+			strconcat(lDialogString, aTitle) ;
+			strconcat(lDialogString, "\"") ;
 		}
 
 		if ( aColumns && (aNumOfColumns > 0) )
 		{
 			for ( i = 0 ; i < aNumOfColumns ; i ++ )
 			{
-				strcat ( lDialogString , " --column=\"" ) ;
-				strcat ( lDialogString , aColumns [i] ) ;
-				strcat ( lDialogString , "\"" ) ;
+				strconcat ( lDialogString , " --column=\"" ) ;
+				strconcat ( lDialogString , aColumns [i] ) ;
+				strconcat ( lDialogString , "\"" ) ;
 			}
 		}
 
 		if ( aCells && (aNumOfRows > 0) )
 		{
-			strcat ( lDialogString , " " ) ;
+			strconcat ( lDialogString , " " ) ;
 			for ( i = 0 ; i < aNumOfRows*aNumOfColumns ; i ++ )
 			{
-				strcat ( lDialogString , "\"" ) ;
-				strcat ( lDialogString , aCells [i] ) ;
-				strcat ( lDialogString , "\" " ) ;
+				strconcat ( lDialogString , "\"" ) ;
+				strconcat ( lDialogString , aCells [i] ) ;
+				strconcat ( lDialogString , "\" " ) ;
 			}
 		}
 	}
@@ -5935,9 +5935,9 @@ else
 	strcpy(lBuffer, "console mode: ");
 }
 
-strcat(lBuffer, tinyfd_response);
+strconcat(lBuffer, tinyfd_response);
 strcpy(lThePassword, "tinyfiledialogs v");
-strcat(lThePassword, tinyfd_version);
+strconcat(lThePassword, tinyfd_version);
 tinyfd_messageBox(lThePassword, lBuffer, "ok", "info", 0);
 
 if (lWillBeGraphicMode && !tinyfd_forceConsole)

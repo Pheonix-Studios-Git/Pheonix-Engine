@@ -30,6 +30,25 @@ __attribute__((noreturn)) void __assert_fail(const char* __assertion, const char
 	abort();
 }
 
+void* memset(void* ptr, int value, usize_t num) {
+	if (!fillbuf(ptr, value, num)) return NULL;
+	return ptr;
+}
+
+void* memcpy(void* dest, const void* src, usize_t n) {
+	if (!copybuf(dest, src, n)) return NULL;
+	return dest;
+}
+
+void* memmove(void* dest, const void* src, usize_t n) {
+	if (!movebuf(dest, src, n)) return NULL;
+	return dest;
+}
+
+int memcmp(const void* s1, const void* s2, usize_t n) {
+	return cmpbuf(s1, s2, n);
+}
+
 #define CK_EXPORT __attribute__((visibility("default"), used))
 #define CK_ALIGN 16
 #define CK_PAGE 4096
