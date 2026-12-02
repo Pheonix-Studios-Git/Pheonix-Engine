@@ -46,6 +46,9 @@ void* memmove(void* dest, const void* src, usize_t n) {
 }
 
 int memcmp(const void* s1, const void* s2, usize_t n) {
+	if (n < 1) return 0;
+	if (!s1 || !s2) return INT_MIN;
+	
 	return cmpbuf(s1, s2, n);
 }
 
