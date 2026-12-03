@@ -9,6 +9,10 @@
 
 #include <utils.h>
 
+#ifdef _WIN32
+	#include <windows.h>
+#endif
+
 char* px_util_strdup(const char* s) {
 	if (!s) return NULL;
 
@@ -267,7 +271,6 @@ char* px_util_get_exec_path(void) {
 		char* not_needed = (char*)strfindc(buf, '/', -1);
 		if (not_needed) not_needed[0] = '\0';
 	#elif _WIN32
-		#include <windows.h>
 		len = GetModuleFileNameW(NULL, (LPWSTR)buf, (DWORD)(0x1000 / sizeof(WCHAR)));
 
 		char* not_needed = (char*)strfindc(buf, '\\', -1);

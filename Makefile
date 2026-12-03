@@ -46,8 +46,9 @@ build-windows:
 			CC=x86_64-w64-mingw32-gcc \
 			AR=x86_64-w64-mingw32-ar \
 			PROJECT_EXTENSION=.exe \
+			PSTDLIB_FILENAME=pstdlib.dll \
 			OS=windows \
-			EXTRA_LDFLAGS="-lopengl32 -luser32 -lgdi32 -lshell32 -lcomdlg32 -lole32"
+			EXTRA_LDFLAGS="-lopengl32 -luser32 -lgdi32 -lshell32 -lkernel32 -lcomdlg32 -lole32"
 	@printf "$(GREEN)==> Done building %s \n$(RESET)" $(NFX_WINDOWS_OUT)
 
 prepare-json:

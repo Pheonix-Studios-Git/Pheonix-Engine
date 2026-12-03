@@ -30,7 +30,8 @@ ifeq ($(ARCH),i686)
     ARCH := x86
 endif
 
-PSTDLIB_LINK_TARGET := $(PSTDLIB_BIN_DIR)/$(OS)/$(ARCH)/libpstdlib.so
+PSTDLIB_FILENAME ?= libpstdlib.so
+PSTDLIB_LINK_TARGET := $(PSTDLIB_BIN_DIR)/$(OS)/$(ARCH)/$(PSTDLIB_FILENAME)
 PSTDLIB_PSRT := $(PSTDLIB_BIN_DIR)/$(OS)/$(ARCH)/psrt.o
 
 GLOBAL_MACROS := 
@@ -91,10 +92,10 @@ dirs:
 $(PSTDLIB_LINK_TARGET) $(PSTDLIB_PSRT):
 	@make --no-print-directory -C $(PSTDLIB_DIR) OS=$(OS) ARCH=$(ARCH) BUILD=$(BUILD) CC=$(CC)
 
-$(OUT_DIR)/libpstdlib.so: $(PSTDLIB_BIN_DIR)/$(OS)/$(ARCH)/libpstdlib.so
-	cp $(PSTDLIB_BIN_DIR)/$(OS)/$(ARCH)/libpstdlib.so $@
+$(OUT_DIR)/$(PSTDLIB_FILENAME): $(PSTDLIB_BIN_DIR)/$(OS)/$(ARCH)/$(PSTDLIB_FILENAME)
+	cp $(PSTDLIB_BIN_DIR)/$(OS)/$(ARCH)/$(PSTDLIB_FILENAME) $@
 
-$(TARGET): $(OBJ) $(EXTRA_OBJ) $(PSTDLIB_LINK_TARGET) $(PSTDLIB_PSRT) $(OUT_DIR)/libpstdlib.so
+$(TARGET): $(OBJ) $(EXTRA_OBJ) $(PSTDLIB_LINK_TARGET) $(PSTDLIB_PSRT) $(OUT_DIR)/$(PSTDLIB_FILENAME)
 	@echo "Linking $@"
 	$(CC) $(OBJ) $(EXTRA_OBJ) -o $@ $(LDFLAGS)
 

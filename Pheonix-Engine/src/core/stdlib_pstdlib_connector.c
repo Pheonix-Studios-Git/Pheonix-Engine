@@ -30,6 +30,10 @@ __attribute__((noreturn)) void __assert_fail(const char* __assertion, const char
 	abort();
 }
 
+__attribute__((noreturn)) void _assert(const char* expr, const char* file, unsigned line) {
+	__assert_fail(expr, file, line, "<unknown>");
+}
+
 void* memset(void* ptr, int value, usize_t num) {
 	if (!fillbuf(ptr, value, num)) return NULL;
 	return ptr;
