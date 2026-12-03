@@ -820,21 +820,21 @@ int main(int argc, char** argv) {
     event_sys_init((PX_Scale2){engine_window_main_w, engine_window_main_h}, (PX_Vector2){0});
 
     // Load Fonts
-	// usize_t tmp_path_len = strlen(engine_exec_path) + PX_OS_BASE_DIR_LEN + 32; // +32 because : PX_OS_PATH_SLASH + PX_OS_PATH_SLASH + main path + NULL
-	// char* tmp_path = (char*)zalloc(tmp_path_len);
-	// if (!tmp_path) {
-	// 	fperror("Error: Failed to allocate memory!\n");
-    //     px_ws_destroy(&engine_window_main);
-    //     px_ws_shutdown();
-    //     return ERR_ALLOC_FAILED;
-	// }
+	usize_t tmp_path_len = strlen(engine_exec_path) + PX_OS_BASE_DIR_LEN + 32; // +32 because : PX_OS_PATH_SLASH + PX_OS_PATH_SLASH + main path + NULL
+	char* tmp_path = (char*)zalloc(tmp_path_len);
+	if (!tmp_path) {
+		fperror("Error: Failed to allocate memory!\n");
+        px_ws_destroy(&engine_window_main);
+        px_ws_shutdown();
+        return ERR_ALLOC_FAILED;
+	}
 
-	// fmsprint(tmp_path, tmp_path_len, "%s" PX_OS_PATH_SLASH PX_OS_BASE_DIR PX_OS_PATH_SLASH "assets/fonts/psdf/roboto.psdf", engine_exec_path);
+	fmsprint(tmp_path, tmp_path_len, "%s" PX_OS_PATH_SLASH PX_OS_BASE_DIR PX_OS_PATH_SLASH "assets" PX_OS_PATH_SLASH "fonts" PX_OS_PATH_SLASH "psdf" PX_OS_PATH_SLASH "roboto.psdf", engine_exec_path);
 
-    engine_font_ui = px_font_load("assets/fonts/psdf/roboto.psdf");
-	// dealloc(tmp_path);
-	// tmp_path = NULL;
-	// tmp_path_len = 0;
+    engine_font_ui = px_font_load(tmp_path);
+	dealloc(tmp_path);
+	tmp_path = NULL;
+	tmp_path_len = 0;
 	
     if (!engine_font_ui) {
         fprints(s_stderr, "Error: Failed to load UI font\n");

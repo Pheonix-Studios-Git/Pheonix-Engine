@@ -765,8 +765,8 @@ void px_rs_gl_shutdown_2d(void) {
         return;
 
     if (gr_gl_2d->blank_tex) glDeleteTextures(1, &gr_gl_2d->blank_tex);
-	if (gr_gl_3d->flatFBO) glDeleteFramebuffers(1, &gr_gl_3d->flatFBO);
-    if (gr_gl_3d->flatColorTex) glDeleteTextures(1, &gr_gl_3d->flatColorTex);
+	if (gr_gl_2d->flatFBO) glDeleteFramebuffers(1, &gr_gl_2d->flatFBO);
+    if (gr_gl_2d->flatColorTex) glDeleteTextures(1, &gr_gl_2d->flatColorTex);
 
     if (gr_gl_2d->vbo) glDeleteBuffers(1, &gr_gl_2d->vbo);
     if (gr_gl_2d->vao) glDeleteVertexArrays(1, &gr_gl_2d->vao);
@@ -1193,7 +1193,11 @@ void px_rs_gl_2d_frame_update(void) {
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
-    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+	glBindFramebuffer(GL_FRAMEBUFFER, gr_gl_2d->flatFBO);
+	glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
+	glClear(GL_COLOR_BUFFER_BIT);
+
+	glBindFramebuffer(GL_FRAMEBUFFER, 0);
 }
 
 void px_rs_gl_3d_frame_update(void) {
@@ -1230,7 +1234,12 @@ void px_rs_gl_2d_resize(PX_AnchorRect viewport) {
     gr_gl_2d->screen_h = (u32)t.scale.h;
     gr_gl_2d->screen_x = (u32)t.pos.x;
     gr_gl_2d->screen_y = (u32)t.pos.y;
-    glViewport((GLint)t.pos.x, (GLint)t.pos.y, (GLsizei)t.scale.w, (GLsizei)t.scale.h);
+
+	glBindTexture(GL_TEXTURE_2D, gr_gl_2d->flatColorTex);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, (GLsizei)t.scale.w, (GLsizei)t.scale.h, 0, GL_RGBA, GL_UNSIGNED_BYTE, NULL);
+    glBindTexture(GL_TEXTURE_2D, 0);
+
+    glViewport((GLint)0, (GLint)0, (GLsizei)t.scale.w, (GLsizei)t.scale.h);
 }
 
 void px_rs_gl_3d_resize(PX_AnchorRect viewport) {
@@ -1240,12 +1249,26 @@ void px_rs_gl_3d_resize(PX_AnchorRect viewport) {
     gr_gl_3d->screen_h = (u32)t.scale.h;
     gr_gl_3d->screen_x = (u32)t.pos.x;
     gr_gl_3d->screen_y = (u32)t.pos.y;
-    glViewport((GLint)t.pos.x, (GLint)t.pos.y, (GLsizei)t.scale.w, (GLsizei)t.scale.h);
+
+	glBindTexture(GL_TEXTURE_2D, gr_gl_3d->flatColorTex);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, (GLsizei)t.scale.w, (GLsizei)t.scale.h, 0, GL_RGBA, GL_UNSIGNED_BYTE, NULL);
+    glBindTexture(GL_TEXTURE_2D, 0);
+
+    glBindRenderbuffer(GL_RENDERBUFFER, gr_gl_3d->flatDepthRBO);
+    glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, (GLsizei)t.scale.w, (GLsizei)t.scale.h);
+    glBindRenderbuffer(GL_RENDERBUFFER, 0);
+
+    glViewport((GLint)0, (GLint)0, (GLsizei)t.scale.w, (GLsizei)t.scale.h);
 }
 
 void px_rs_gl_handle_mouse_move(PX_Vector2 mpos, bool _2d) {
-    double local_x = (double)mpos.x - (double)(_2d ? gr_gl_2d->screen_x : gr_gl_3d->screen_x);
-	double local_y = (double)mpos.y - (double)(_2d ? gr_gl_2d->screen_y : gr_gl_3d->screen_y);
+	double vx = _2d ? gr_gl_2d->screen_x : gr_gl_3d->screen_x;
+    double vy = _2d ? gr_gl_2d->screen_y : gr_gl_3d->screen_y;
+    double vw = _2d ? gr_gl_2d->screen_w : gr_gl_3d->screen_w;
+    double vh = _2d ? gr_gl_2d->screen_h : gr_gl_3d->screen_h;
+
+    double local_x = (double)mpos.x - vx;
+    double local_y = (double)mpos.y - vy;
 
 	if (
 		local_x < 0.0f ||
@@ -1256,16 +1279,16 @@ void px_rs_gl_handle_mouse_move(PX_Vector2 mpos, bool _2d) {
 		return;
 	}
 
-	i64 tlocal_x = (i64)local_x;
-    i64 tlocal_y = (i64)(_2d ? gr_gl_2d->screen_h : gr_gl_3d->screen_h) - (i64)local_y - 1;
-
+	GLint px = (GLint)local_x;
+    GLint py = (GLint)vh - 1 - (GLint)local_y;
     u8 pixel[4];
 
+	glPixelStorei(GL_PACK_ALIGNMENT, 1);
     glBindFramebuffer(GL_READ_FRAMEBUFFER, (_2d ? gr_gl_2d->flatFBO : gr_gl_3d->flatFBO));
     glReadBuffer(GL_COLOR_ATTACHMENT0);
     glReadPixels(
-        (GLint)tlocal_x,
-        (GLint)tlocal_y,
+        (GLint)px,
+        (GLint)py,
         1,
         1,
         GL_RGBA,
