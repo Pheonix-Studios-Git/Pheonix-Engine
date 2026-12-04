@@ -1,6 +1,8 @@
 #include <pstdlib.h>
 #include <pio.h>
 
+#include <func-export.h>
+
 #include <pheonix-engine.h>
 #include <rendering-sys.h>
 #include <font.h>
@@ -9,7 +11,7 @@
 #include <loaders/sdf-loader.h>
 #include <err-codes.h>
 
-t_err_codes px_sdf_load(const char* path, struct px_sdf_font_data* out) {
+__PFUNC t_err_codes px_sdf_load(const char* path, struct px_sdf_font_data* out) {
     PIO_Stream* f = sopen_file(path, PSTREAM_FLAG_READ | PSTREAM_FLAG_BINARY);
     if (!f) return ERR_COULD_NOT_OPEN_FILE;
 
@@ -100,7 +102,7 @@ t_err_codes px_sdf_load(const char* path, struct px_sdf_font_data* out) {
     return ERR_SUCCESS;
 }
 
-void px_sdf_dealloc(struct px_sdf_font_data* data) {
+__PFUNC void px_sdf_dealloc(struct px_sdf_font_data* data) {
     if (!data) return;
 
 	px_rs_destroy_texture(&data->texture);
@@ -110,24 +112,24 @@ void px_sdf_dealloc(struct px_sdf_font_data* data) {
     fillbuf(data, 0, sizeof(*data));
 }
 
-float px_sdf_range(const PX_Font* font) {
+__PFUNC float px_sdf_range(const PX_Font* font) {
     return font->impl.sdf.sdf_range;
 }
 
-float px_sdf_ascent(const PX_Font* font) {
+__PFUNC float px_sdf_ascent(const PX_Font* font) {
     return font->impl.sdf.ascent;
 }
 
-float px_sdf_descent(const PX_Font* font) {
+__PFUNC float px_sdf_descent(const PX_Font* font) {
     return font->impl.sdf.descent;
 }
 
-float px_sdf_line_gap(const PX_Font* font) {
+__PFUNC float px_sdf_line_gap(const PX_Font* font) {
     return font->impl.sdf.line_gap;
 }
 
 // TODO: replace with hash table for large fonts
-const struct px_sdf_glyph* px_sdf_find_glyph(const PX_Font* font, u32 cp) {
+__PFUNC const struct px_sdf_glyph* px_sdf_find_glyph(const PX_Font* font, u32 cp) {
     for (u16 i = 0; i < font->impl.sdf.glyph_count; i++) {
         if (font->impl.sdf.glyphs[i].codepoint == cp)
             return &font->impl.sdf.glyphs[i];
@@ -136,7 +138,7 @@ const struct px_sdf_glyph* px_sdf_find_glyph(const PX_Font* font, u32 cp) {
     return NULL;
 }
 
-PX_GPU_Handle px_sdf_get_texture(const PX_Font* font, PX_GPU_Handle* sampler_out) {
+__PFUNC PX_GPU_Handle px_sdf_get_texture(const PX_Font* font, PX_GPU_Handle* sampler_out) {
     if (!font || !sampler_out) return 0;
 	if (font->backend != PX_FONT_BACKEND_SDF) return 0;
 

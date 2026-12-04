@@ -1,5 +1,7 @@
 #pragma once
 
+#include <func-export.h>
+
 #include <event-sys/keycodes.h>
 #include <rendering-sys.h>
 #include <font.h>
@@ -82,18 +84,18 @@ typedef struct {
 #include <event-sys/menu-events.h>
 #include <event-sys/scene_context_panel_events.h>
 
-void event_sys_init(PX_Scale2 main_window_scale, PX_Vector2 mouse_position);
-void event_sys_deinit(void);
-void event_resize(PX_Scale2 main_window_scale);
-void event_mouse_move(PX_Vector2 mouse_position);
-void event_hover_dropdown(PX_Dropdown* dd);
-void event_click_dropdown(PX_Dropdown* dd, bool close_main_panel_too);
-void event_text_input(PX_AnchorRect local_viewport, PX_Event_TextField* field, PX_Transform2 transform);
-void event_send_gsignal(PX_Event_GSignal* signal);
-void event_pop_gsignal(PX_Event_GSignal* out);
-void event_handle_gsignals(PX_Event_GSignal* core_signal, bool* core_signal_active);
-usize_t event_register_widget(PX_Event_Widget* widget); // Returns widget identifier
-void event_unregister_widget(usize_t widget_identifier);
-bool event_key_update(PX_EKeycodes key, bool pressed);
-bool is_mouse_on(PX_Transform2 tran);
-bool is_mouse_on_anchor(PX_AnchorRect anchor);
+__PFUNC void event_sys_init(PX_Scale2 main_window_scale, PX_Vector2 mouse_position);
+__PFUNC void event_sys_deinit(void);
+__PFUNC void event_resize(PX_Scale2 main_window_scale);
+__PFUNC void event_mouse_move(PX_Vector2 mouse_position);
+__PFUNC void event_hover_dropdown(PX_Dropdown* dd);
+__PFUNC void event_click_dropdown(PX_Dropdown* dd, bool close_main_panel_too);
+__PFUNC void event_text_input(PX_AnchorRect local_viewport, PX_Event_TextField* field, PX_Transform2 transform);
+__PFUNC void event_send_gsignal(PX_Event_GSignal* signal);
+__PFUNC void event_pop_gsignal(PX_Event_GSignal* out);
+__PFUNC void event_handle_gsignals(PX_Event_GSignal* core_signal, bool* core_signal_active);
+__PFUNC usize_t event_register_widget(PX_Event_Widget* widget); // Returns widget identifier
+__PFUNC void event_unregister_widget(usize_t widget_identifier);
+__PFUNC bool event_key_update(PX_EKeycodes key, bool pressed);
+__PFUNC bool is_mouse_on(PX_Transform2 tran);
+__PFUNC bool is_mouse_on_anchor(PX_AnchorRect anchor);

@@ -1,6 +1,8 @@
 #include <pstdlib.h>
 #include <pio.h>
 
+#include <func-export.h>
+
 #include <rendering-sys.h>
 #include <font.h>
 #include <rendering-sys/loader.h>
@@ -12,7 +14,7 @@
 
 #include <external/stb_image.h>
 
-usize_t px_rs_loader_load_file(PX_Scene_3D* s, const char* path) {
+__PFUNC usize_t px_rs_loader_load_file(PX_Scene_3D* s, const char* path) {
     const struct aiScene* scene =  aiImportFile(path,
         aiProcess_Triangulate |
         aiProcess_GenSmoothNormals |
@@ -130,7 +132,7 @@ usize_t px_rs_loader_load_file(PX_Scene_3D* s, const char* path) {
     return base_idx;
 }
 
-void px_rs_loader_destroy_load(PX_Scene_3D* s, PX_3D_Object* object) {
+__PFUNC void px_rs_loader_destroy_load(PX_Scene_3D* s, PX_3D_Object* object) {
     if (!s || !object) return;
 
     if (object->type == PX_RS_OBJECT_3D_TYPE_LOADED_MESH && object->ex_data && object->ex_data_type == PX_RS_OBJECT_3D_TYPE_LOADED_MESH) {

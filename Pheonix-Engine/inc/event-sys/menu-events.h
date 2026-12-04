@@ -1,8 +1,7 @@
 #pragma once
 
+#include <func-export.h>
 #include <rendering-sys.h>
-#include <font.h>
-#include <event-sys.h>
 
-void menu_evs_init(char* path_to_save);
-void menu_evs_handle_events(PX_DropdownNode* node, void* identifier);
+__PFUNC void menu_evs_init(char* path_to_save);
+__PFUNC void menu_evs_handle_events(PX_DropdownNode* node, void* identifier);

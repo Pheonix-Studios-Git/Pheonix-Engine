@@ -2,6 +2,8 @@
 
 #include <pstdlib.h>
 
+#include <func-export.h>
+
 #include <err-codes.h>
 #include <event-sys/keycodes.h>
 
@@ -479,38 +481,38 @@ typedef struct {
 } PX_WContext;
 
 // Core
-t_err_codes px_rs_init(PX_WContext* ctx); // Initialize Base Rendering Engine
-t_err_codes px_rs_init_3d(PX_AnchorRect viewport); // Initialize 3D Rendering Engine
-t_err_codes px_rs_init_2d(PX_AnchorRect viewport); // Initialize UI Rendering Engine
-void px_rs_shutdown_2d(void); // Shutdown UI Rendering Engine
-void px_rs_shutdown_3d(void); // Shutdown 3D Rendering Engine
-void px_rs_shutdown(void); // Shutdown All Rendering Engines
-void px_rs_frame_start(void);// Start Frame
-void px_rs_frame_end(void); // End Frame
-void px_rs_2d_frame_update(void); // Update Frame for UI Rendering Engine
-void px_rs_3d_frame_update(void); // Update Frame for 3D Rendering Engine
-void px_rs_frame_update(void); // Update Frame for All Rendering Engines
-void px_rs_2d_resize(PX_AnchorRect viewport); // Resize Viewport for UI Rendering Engine
-void px_rs_3d_resize(PX_AnchorRect viewport); // Resize Viewport for 3D Rendering Engine
-void px_rs_update_scene_cam_3d(PX_Vector2 mdelta, PX_EKeycodes key); // Updates the 3D Scene Camera
-void px_rs_update_scene_cam_2d(PX_Vector2 mdelta, PX_EKeycodes key); // Update the 2D Scene Camera
-void px_rs_config_scene_cam_3d(float mouse_sensitivity, float speed); // Configurate 3D Scene Camera
-void px_rs_config_scene_cam_2d(float speed); // Configurate 2D Scene Camera
-t_err_codes px_rs_draw_panel(PX_AnchorRect local_viewport, PX_Transform2 transform, PX_Panel panel, bool fixed_on_screen); // Draw a UI Panel
-int px_rs_text_width(struct PX_Font* font, const char* text, float pixel_height); // Get Final Width of UI Text on Screen without Drawing it
-t_err_codes px_rs_render_text(const char* text, float pixel_height, PX_AnchorRect local_viewport, PX_Vector2 pos, PX_Color4 color, struct PX_Font* font); // Render UI Text on Screen
-t_err_codes px_rs_draw_line(PX_AnchorRect local_viewport, PX_Vector2 start, PX_Vector2 end, float thickness, PX_Color4 color); // Draw a UI Line on Screen
-t_err_codes px_rs_draw_dropdown(PX_AnchorRect local_viewport, PX_Dropdown* dd); // Draw a UI Dropdown on Screen
-t_err_codes px_rs_draw_editor_objects_3d(PX_Scene_3D* scene); // Draw 3D Editor Objects in Viewport
-t_err_codes px_rs_draw_scene_3d(PX_Scene_3D* scene); // Draw all 3D Objects in Viewport
-t_err_codes px_rs_draw_editor_objects_2d(PX_AnchorRect local_viewport, PX_Scene_2D* scene); // Draw 2D Editor Objects on Screen
-t_err_codes px_rs_draw_scene_2d(PX_AnchorRect local_viewport, PX_Scene_2D* scene); // Draw all 2D Objects on Screen
-void px_rs_handle_mouse_move(PX_Vector2 mpos, bool _2d); // Handle Mouse Movement for Events and more
-t_err_codes px_rs_change_backend(PX_GPU_Backend new_backend); // Change GPU API Backend
+__PFUNC t_err_codes px_rs_init(PX_WContext* ctx); // Initialize Base Rendering Engine
+__PFUNC t_err_codes px_rs_init_3d(PX_AnchorRect viewport); // Initialize 3D Rendering Engine
+__PFUNC t_err_codes px_rs_init_2d(PX_AnchorRect viewport); // Initialize UI Rendering Engine
+__PFUNC void px_rs_shutdown_2d(void); // Shutdown UI Rendering Engine
+__PFUNC void px_rs_shutdown_3d(void); // Shutdown 3D Rendering Engine
+__PFUNC void px_rs_shutdown(void); // Shutdown All Rendering Engines
+__PFUNC void px_rs_frame_start(void);// Start Frame
+__PFUNC void px_rs_frame_end(void); // End Frame
+__PFUNC void px_rs_2d_frame_update(void); // Update Frame for UI Rendering Engine
+__PFUNC void px_rs_3d_frame_update(void); // Update Frame for 3D Rendering Engine
+__PFUNC void px_rs_frame_update(void); // Update Frame for All Rendering Engines
+__PFUNC void px_rs_2d_resize(PX_AnchorRect viewport); // Resize Viewport for UI Rendering Engine
+__PFUNC void px_rs_3d_resize(PX_AnchorRect viewport); // Resize Viewport for 3D Rendering Engine
+__PFUNC void px_rs_update_scene_cam_3d(PX_Vector2 mdelta, PX_EKeycodes key); // Updates the 3D Scene Camera
+__PFUNC void px_rs_update_scene_cam_2d(PX_Vector2 mdelta, PX_EKeycodes key); // Update the 2D Scene Camera
+__PFUNC void px_rs_config_scene_cam_3d(float mouse_sensitivity, float speed); // Configurate 3D Scene Camera
+__PFUNC void px_rs_config_scene_cam_2d(float speed); // Configurate 2D Scene Camera
+__PFUNC t_err_codes px_rs_draw_panel(PX_AnchorRect local_viewport, PX_Transform2 transform, PX_Panel panel, bool fixed_on_screen); // Draw a UI Panel
+__PFUNC int px_rs_text_width(struct PX_Font* font, const char* text, float pixel_height); // Get Final Width of UI Text on Screen without Drawing it
+__PFUNC t_err_codes px_rs_render_text(const char* text, float pixel_height, PX_AnchorRect local_viewport, PX_Vector2 pos, PX_Color4 color, struct PX_Font* font); // Render UI Text on Screen
+__PFUNC t_err_codes px_rs_draw_line(PX_AnchorRect local_viewport, PX_Vector2 start, PX_Vector2 end, float thickness, PX_Color4 color); // Draw a UI Line on Screen
+__PFUNC t_err_codes px_rs_draw_dropdown(PX_AnchorRect local_viewport, PX_Dropdown* dd); // Draw a UI Dropdown on Screen
+__PFUNC t_err_codes px_rs_draw_editor_objects_3d(PX_Scene_3D* scene); // Draw 3D Editor Objects in Viewport
+__PFUNC t_err_codes px_rs_draw_scene_3d(PX_Scene_3D* scene); // Draw all 3D Objects in Viewport
+__PFUNC t_err_codes px_rs_draw_editor_objects_2d(PX_AnchorRect local_viewport, PX_Scene_2D* scene); // Draw 2D Editor Objects on Screen
+__PFUNC t_err_codes px_rs_draw_scene_2d(PX_AnchorRect local_viewport, PX_Scene_2D* scene); // Draw all 2D Objects on Screen
+__PFUNC void px_rs_handle_mouse_move(PX_Vector2 mpos, bool _2d); // Handle Mouse Movement for Events and more
+__PFUNC t_err_codes px_rs_change_backend(PX_GPU_Backend new_backend); // Change GPU API Backend
 
 // Extra
-t_err_codes px_rs_create_texture(PX_Texture* texture); // Create the desired texture
-t_err_codes px_rs_upload_texture(PX_Texture* texture, PX_TextureFormat source_format, u32 mip_level, const void* data); // Upload data to a created texture
-t_err_codes px_rs_set_sampler(PX_Texture* texture, PX_Sampler* sampler); // Sets the desired sampler state for a texture
-void px_rs_destroy_texture(PX_Texture* texture); // Destroys a created texture
-void px_rs_destroy_sampler(PX_Sampler* sampler); // Destroys a created sampler
+__PFUNC t_err_codes px_rs_create_texture(PX_Texture* texture); // Create the desired texture
+__PFUNC t_err_codes px_rs_upload_texture(PX_Texture* texture, PX_TextureFormat source_format, u32 mip_level, const void* data); // Upload data to a created texture
+__PFUNC t_err_codes px_rs_set_sampler(PX_Texture* texture, PX_Sampler* sampler); // Sets the desired sampler state for a texture
+__PFUNC void px_rs_destroy_texture(PX_Texture* texture); // Destroys a created texture
+__PFUNC void px_rs_destroy_sampler(PX_Sampler* sampler); // Destroys a created sampler

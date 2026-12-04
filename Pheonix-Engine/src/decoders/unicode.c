@@ -1,9 +1,10 @@
 #include <pstdlib.h>
-#include <pio.h>
+
+#include <func-export.h>
 
 #include <decoders/unicode.h>
 
-u32 px_utf8_decode(const char** s) {
+__PFUNC u32 px_utf8_decode(const char** s) {
     const unsigned char* p = (const unsigned char*)*s;
     u32 cp;
 

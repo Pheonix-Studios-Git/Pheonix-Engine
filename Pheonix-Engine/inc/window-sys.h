@@ -2,6 +2,8 @@
 
 #include <pstdlib.h>
 
+#include <func-export.h>
+
 #include <err-codes.h>
 #include <rendering-sys.h>
 #include <font.h>
@@ -69,33 +71,33 @@ typedef enum {
     PX_DOCK_SPLIT_VERTICAL
 } PX_DockSplitDirection;
 
-t_err_codes px_ws_init(void);
-void px_ws_shutdown(void);
+__PFUNC t_err_codes px_ws_init(void);
+__PFUNC void px_ws_shutdown(void);
 
-t_err_codes px_ws_create(PX_Window* win, PX_GPU_Backend gpu_backend_api);
-t_err_codes px_ws_show(PX_Window* win);
-t_err_codes px_ws_hide(PX_Window* win);
-void px_ws_destroy(PX_Window* win);
+__PFUNC t_err_codes px_ws_create(PX_Window* win, PX_GPU_Backend gpu_backend_api);
+__PFUNC t_err_codes px_ws_show(PX_Window* win);
+__PFUNC t_err_codes px_ws_hide(PX_Window* win);
+__PFUNC void px_ws_destroy(PX_Window* win);
 
-t_err_codes px_ws_poll(PX_Window* win);
-bool px_ws_pop_event(PX_Window* win, PX_WEvent* out);
+__PFUNC t_err_codes px_ws_poll(PX_Window* win);
+__PFUNC bool px_ws_pop_event(PX_Window* win, PX_WEvent* out);
 
-t_err_codes px_ws_show_splash(void);
-t_err_codes px_ws_window_design(PX_Window* win, PX_WindowDesign* design);
+__PFUNC t_err_codes px_ws_show_splash(void);
+__PFUNC t_err_codes px_ws_window_design(PX_Window* win, PX_WindowDesign* design);
 
-t_err_codes px_ws_create_ctx(PX_Window* win);
-t_err_codes px_ws_get_ctx(PX_Window* win, PX_WContext* out);
-t_err_codes px_ws_swap_buffers(PX_Window* win);
+__PFUNC t_err_codes px_ws_create_ctx(PX_Window* win);
+__PFUNC t_err_codes px_ws_get_ctx(PX_Window* win, PX_WContext* out);
+__PFUNC t_err_codes px_ws_swap_buffers(PX_Window* win);
 
-char* px_ws_open_file_selector_dialog(void);
+__PFUNC char* px_ws_open_file_selector_dialog(void);
 
-t_err_codes px_ws_set_mouse_locked(PX_Window* win, bool locked);
-t_err_codes px_ws_set_mouse_pos(PX_Window* win, PX_Vector2 pos);
+__PFUNC t_err_codes px_ws_set_mouse_locked(PX_Window* win, bool locked);
+__PFUNC t_err_codes px_ws_set_mouse_pos(PX_Window* win, PX_Vector2 pos);
 
-t_err_codes px_ws_set_fullscreen(PX_Window* win, bool enabled);
+__PFUNC t_err_codes px_ws_set_fullscreen(PX_Window* win, bool enabled);
 
 #ifdef __PHEONIX_ENGINE__WINDOW_SYS__VULKAN_SPECIFIC_INC__
 #include <rendering-sys/vulkan.h>
 
-t_err_codes px_ws_vk_finish_ctx(PX_WContext* ctx, VkInstance instance, PFN_vkGetInstanceProcAddr GetInstanceProcAddr);
+__PFUNC t_err_codes px_ws_vk_finish_ctx(PX_WContext* ctx, VkInstance instance, PFN_vkGetInstanceProcAddr GetInstanceProcAddr);
 #endif

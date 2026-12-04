@@ -2,6 +2,8 @@
 
 #include <pstdlib.h>
 
+#include <func-export.h>
+
 #include <rendering-sys.h>
 #include <font.h>
 
@@ -51,12 +53,12 @@ struct px_sdf_font_data {
     float sdf_range;
 };
 
-t_err_codes px_sdf_load(const char* path, struct px_sdf_font_data* out);
-void px_sdf_free(struct px_sdf_font_data* data);
-float px_sdf_ascent(const PX_Font* font);
-float px_sdf_descent(const PX_Font* font);
-float px_sdf_line_gap(const PX_Font* font);
+__PFUNC t_err_codes px_sdf_load(const char* path, struct px_sdf_font_data* out);
+__PFUNC void px_sdf_free(struct px_sdf_font_data* data);
+__PFUNC float px_sdf_ascent(const PX_Font* font);
+__PFUNC float px_sdf_descent(const PX_Font* font);
+__PFUNC float px_sdf_line_gap(const PX_Font* font);
 
-float px_sdf_range(const PX_Font* font);
-const struct px_sdf_glyph* px_sdf_find_glyph(const PX_Font* font, u32 cp);
-PX_GPU_Handle px_sdf_get_texture(const PX_Font* font, PX_GPU_Handle* sampler_out);
+__PFUNC float px_sdf_range(const PX_Font* font);
+__PFUNC const struct px_sdf_glyph* px_sdf_find_glyph(const PX_Font* font, u32 cp);
+__PFUNC PX_GPU_Handle px_sdf_get_texture(const PX_Font* font, PX_GPU_Handle* sampler_out);

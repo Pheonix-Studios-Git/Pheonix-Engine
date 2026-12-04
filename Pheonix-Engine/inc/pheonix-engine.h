@@ -4,7 +4,11 @@
 #define __PHEONIX_ENGINE__VERSION__ 0x0100
 
 #ifdef _WIN32
+	#include <windows.h>
+	
 	#define PX_OS_PATH_SLASH "\\"
+
+	extern HINSTANCE g_main_hinstance;
 #else
 	#define PX_OS_PATH_SLASH "/"
 #endif
@@ -12,9 +16,7 @@
 #define PX_OS_BASE_DIR ".." PX_OS_PATH_SLASH ".." PX_OS_PATH_SLASH ".."
 #define PX_OS_BASE_DIR_LEN 8
 
-#include <utils.h>
 #include <rendering-sys.h>
-#include <font.h>
 #include <window-sys.h>
 
 extern const PX_Color4 engine_2d_theme_dark_text_color;
@@ -33,9 +35,3 @@ void enginef_deinit_3drenderer_main_scene(void);
 void enginef_deinit_2drenderer_main_scene(void);
 void enginef_init_3drenderer_main_scene(void);
 void enginef_init_2drenderer_main_scene(void);
-
-#ifdef _WIN32
-	#include <windows.h>
-
-	extern HINSTANCE g_main_hinstance;
-#endif

@@ -25,6 +25,12 @@
 
 #include <pstdlib.h>
 
+#ifdef __PEBUILD
+	#define CJSON_EXPORT_SYMBOLS
+#else
+	#define CJSON_IMPORT_SYMBOLS
+#endif
+
 #ifdef __cplusplus
 extern "C"
 {

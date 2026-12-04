@@ -4,6 +4,7 @@
 #include <math.h>
 #include <cglm/cglm.h>
 
+#include <utils.h>
 #include <rendering-sys.h>
 #include <font.h>
 #include <err-codes.h>

@@ -3,6 +3,7 @@
 
 #include <ltdl.h>
 
+#include <utils.h>
 #include <pheonix-engine.h>
 #include <err-codes.h>
 #include <window-sys.h>

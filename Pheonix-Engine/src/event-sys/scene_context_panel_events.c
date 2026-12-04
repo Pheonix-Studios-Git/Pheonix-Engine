@@ -1,6 +1,9 @@
 #include <pstdlib.h>
 #include <pio.h>
 
+#include <func-export.h>
+
+#include <utils.h>
 #include <pheonix-engine.h>
 #include <window-sys.h>
 #include <event-sys.h>
@@ -82,11 +85,11 @@ static void handle_create_2d_panel(void) {
 	if (final_obj) p_name->data = &final_obj->name;
 }
 
-void scene_context_panel_evs_init(void) {
+__PFUNC void scene_context_panel_evs_init(void) {
 	return;
 }
 
-void scene_context_panel_evs_handle_events(PX_DropdownNode* node, void* identifier) {
+__PFUNC void scene_context_panel_evs_handle_events(PX_DropdownNode* node, void* identifier) {
 	if (!node || !identifier) return;
 	
     switch (*(usize_t*)identifier) {
