@@ -121,13 +121,11 @@ __PFUNC void px_util_dropdown_destroy(PX_Dropdown* dd) {
 }
 
 __PFUNC PX_Property* px_util_property_add(const char* label, PX_PropertyType type, PX_Property* parent) {
-	if (!label) return NULL; // Properties must have labels
-
 	PX_Property* pnode = (PX_Property*)alloc(sizeof(PX_Property));
 	if (!pnode) return NULL;
 	*pnode = (PX_Property){0};
 
-	pnode->label = px_util_strdup(label);
+	pnode->label = label ? px_util_strdup(label) : NULL;
 	pnode->type = type;
 	pnode->data_not_owned = false;
 

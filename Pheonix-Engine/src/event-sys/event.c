@@ -360,12 +360,10 @@ static bool handle_active_text_input_key_press(PX_EKeycodes key, bool pressed) {
 			case PX_EVENT_TEXTFIELD_TYPE_NUMERIC: { if (!c_is_digit(c)) { return true; } break; }
 			case PX_EVENT_TEXTFIELD_TYPE_ALPHA: { if (!c_is_alpha(c)) { return true; } break; }
 			case PX_EVENT_TEXTFIELD_TYPE_FLOATING: {
-				if (!c_is_digit(c) && c == '.') {
-					if (active_text_field->floating_point_set) return true;
-					active_text_field->floating_point_set = true;
-					break;
-				} else if (!c_is_digit(c)) return true;
-
+				if (!c_is_digit(c)) {
+					if (c == '.' && !strfindc(active_text_field->text, '.', 0)) break;
+					return true;
+				}
 				break;
 			}
 			
@@ -373,12 +371,17 @@ static bool handle_active_text_input_key_press(PX_EKeycodes key, bool pressed) {
 		}
 
 		if (!active_text_field->text) {
-			active_text_field->text = (char*)zalloc(TEXT_INPUT_CAP);
+			u64 len = active_text_field->base_text ? strlen(active_text_field->base_text) : 0;
+			u64 flen = len + TEXT_INPUT_CAP;
+			
+			active_text_field->text = (char*)zalloc(flen);
 			if (!active_text_field->text) goto text_field_alloc_failed;
 
-			active_text_field->text_cap = TEXT_INPUT_CAP;
-			active_text_field->text_size = 0;
-			active_text_field->text_cursor = 0;
+			if (len > 0) copybuf(active_text_field->text, active_text_field->base_text, len);
+
+			active_text_field->text_cap = flen;
+			active_text_field->text_size = len;
+			active_text_field->text_cursor = len;
 		} else if (active_text_field->text_size + 2 > active_text_field->text_cap) {
 			char* nptr = (char*)rzalloc(active_text_field->text, active_text_field->text_cap + TEXT_INPUT_CAP);
 			if (!nptr) goto text_field_alloc_failed;
@@ -406,8 +409,9 @@ static bool handle_active_text_input_key_press(PX_EKeycodes key, bool pressed) {
 		}
 	} else {
 		switch (key) {
+			case EKeycode_Escape:
 			case EKeycode_Enter: {
-				if (active_text_field->on_enter) active_text_field->on_enter(active_text_field, active_text_field->text, active_text_field->callback_data);
+				if (active_text_field->on_enter && key == EKeycode_Enter) active_text_field->on_enter(active_text_field, active_text_field->text, active_text_field->callback_data);
 				active_text_field->is_typing = false;
 				active_text_field = NULL;
 				return false;

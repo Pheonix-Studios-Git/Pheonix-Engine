@@ -593,20 +593,34 @@ static void editor_onclick_float_property(PX_Event_TextField* self, char* text, 
 
 static void editor_draw_properties(PX_Property* p, PX_AnchorRect lvt, PX_Transform2 container, PX_Vector2 mpos, PX_Vector2 cpos, PX_Font* font, float font_size, PX_Color4 text_color) {
 	if (!p || !font || font_size < 1.0f) return;
-	if (!p->label) return;
+	PX_Scale2 rendered_scale = (PX_Scale2){0};
 
+	// Check Special Types
+	switch (p->type) {
+		case PX_RS_PROPERTY_SPECIAL_LINEBREAK: {
+			px_rs_draw_line(lvt, cpos, (PX_Vector2){.x=container.scale.w, .y=cpos.y}, 2.0f, text_color);
+			
+			rendered_scale.w = container.scale.w;
+			rendered_scale.h = 2;
+			goto next_property;
+		}
+
+		default: break;
+	}
+
+	if (!p->label) goto next_property;
 	int label_w = px_rs_text_width(font, p->label, font_size);
 	
-	PX_Scale2 rendered_scale = (PX_Scale2){.w=label_w + 110, .h=font_size + 16};
-	if (cpos.x + rendered_scale.w > container.pos.x + container.scale.w || cpos.x < container.pos.x) return;
-	if (cpos.y + rendered_scale.h > container.pos.y + container.scale.h || cpos.y < container.pos.y) return;
+	rendered_scale = (PX_Scale2){.w=label_w + 110, .h=font_size + 16};
+	if (cpos.x + rendered_scale.w > container.pos.x + container.scale.w || cpos.x < container.pos.x) goto next_property;
+	if (cpos.y + rendered_scale.h > container.pos.y + container.scale.h || cpos.y < container.pos.y) goto next_property;
 
 	PX_Vector2 rpos = (PX_Vector2){.x=cpos.x, .y=cpos.y + 8}; // Padding
 	px_rs_render_text(p->label, font_size, lvt, rpos, text_color, font);
 
 	if (!p->data) goto next_property;
-
 	rpos.x += label_w + 10;
+
 	switch (p->type) {
 		case PX_RS_PROPERTY_STRING: {
 			if (p->size != sizeof(char*)) break;
@@ -660,7 +674,6 @@ static void editor_draw_properties(PX_Property* p, PX_AnchorRect lvt, PX_Transfo
 			event_text_input(lvt, tfield, tfield_trans);
 			break;
 		}
-
 		case PX_RS_PROPERTY_FLOAT: {
 			if (p->size != sizeof(float)) break;
 

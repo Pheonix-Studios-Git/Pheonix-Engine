@@ -83,6 +83,7 @@ typedef enum {
     PX_RS_PROPERTY_ENUM,
     PX_RS_PROPERTY_TEXTURE,
     PX_RS_PROPERTY_MESH,
+	PX_RS_PROPERTY_SPECIAL_LINEBREAK,
 } PX_PropertyType;
 
 typedef struct PX_Property {

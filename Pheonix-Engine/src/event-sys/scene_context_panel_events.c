@@ -46,11 +46,17 @@ static void handle_create_2d_panel(void) {
 	if (!p_name) {dealloc(panel); return;}
 	p_name->data = NULL; p_name->size = sizeof(char*);
 
-	PX_Property* p_color = px_util_property_add("Color", PX_RS_PROPERTY_COLOR4, p_name);
+	PX_Property* p_namebr = px_util_property_add(NULL, PX_RS_PROPERTY_SPECIAL_LINEBREAK, p_name);
+	if (!p_namebr) {px_util_destroy_properties(p_name, NULL); dealloc(panel); return;}
+
+	PX_Property* p_color = px_util_property_add("Color", PX_RS_PROPERTY_COLOR4, p_namebr);
 	if (!p_color) {px_util_destroy_properties(p_name, NULL); dealloc(panel); return;}
 	p_color->data = &panel->color; p_color->size = sizeof(PX_Color4);
+	
+	PX_Property* p_colorbr = px_util_property_add(NULL, PX_RS_PROPERTY_SPECIAL_LINEBREAK, p_color);
+	if (!p_colorbr) {px_util_destroy_properties(p_name, NULL); dealloc(panel); return;}
 
-	PX_Property* p_blur = px_util_property_add("Blur", PX_RS_PROPERTY_FLOAT, p_color);
+	PX_Property* p_blur = px_util_property_add("Blur", PX_RS_PROPERTY_FLOAT, p_colorbr);
 	if (!p_blur) {px_util_destroy_properties(p_name, NULL); dealloc(panel); return;}
 	p_blur->data = &panel->blur; p_blur->size = sizeof(float);
 	p_blur->min = 0.0f; p_blur->max = 1.0f; p_blur->step = 0.05f;

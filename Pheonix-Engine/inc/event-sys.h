@@ -33,7 +33,6 @@ typedef struct PX_Event_TextField {
 
 	bool is_typing;
 	bool interacted;
-	bool floating_point_set;
 	bool fixed_on_screen;
 
 	PX_Event_TextFieldType type;
