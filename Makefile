@@ -1,3 +1,5 @@
+.DEFAULT_GOAL := all
+
 NFX := nfx/nfx.json
 LICENSE := LICENSE
 README := README.md

@@ -703,7 +703,7 @@ void enginef_init_2drenderer_main_scene(void) {
 }
 
 static double enginef_core_get_time(void) {
-    nstime_t ts = time_ns();
+    stime_t ts = time_s();
     return (double)ts;
 }
 
