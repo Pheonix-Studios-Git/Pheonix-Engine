@@ -10,7 +10,7 @@
   "Build": {
     "AllowedSigners": "keys/allowed_signers",
     "SignatureIdentity": "pheonix-package-index",
-    "Date": "2026-09-26 21:22"
+    "Date": "2026-12-07 21:29"
   },
   "Binaries": [
     {
@@ -22,8 +22,8 @@
         "x86_64"
       ],
       "Path": "Pheonix-Engine/bin/linux/x86_64/pheonix-engine",
-      "Size": 516632,
-      "Sha256": "536de976e7fa4bc77e212d868f6d41c3d8017ac1ade7d0244bdb2af5a0c99dfd",
+      "Size": 0,
+      "Sha256": "b69e565662edb8fb6d7b8e9be7ca5ebc1fdd821e39df7a4e36b5bf91b6429bac",
       "Executable": true
     },
     {
@@ -35,8 +35,8 @@
         "x86_64"
       ],
       "Path": "Pheonix-Engine/bin/windows/x86_64/pheonix-engine.exe",
-      "Size": 659382,
-      "Sha256": "0d71cd5d89dd7a24fb76757fa52bdb5a543f92542f8a4646b08714d72032c7c7",
+      "Size": 0,
+      "Sha256": "",
       "Executable": true
     }
   ],

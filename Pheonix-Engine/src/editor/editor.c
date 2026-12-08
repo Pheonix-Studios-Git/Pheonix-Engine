@@ -652,7 +652,7 @@ static void editor_draw_properties(PX_Property* p, PX_AnchorRect lvt, PX_Transfo
 					.callback_data = p,
 					.panel = (PX_Panel){
 						.blur = 0.0f,
-						.color = (PX_Color4){0x0, 0x0, 0x0, 0xFF},
+						.color = (PX_Color4){(float)0x0, (float)0x0, (float)0x0, (float)0xFF},
 						.cradius = 5.0f,
 						.noise = 0.0f
 					}
@@ -704,7 +704,7 @@ static void editor_draw_properties(PX_Property* p, PX_AnchorRect lvt, PX_Transfo
 					.callback_data = p,
 					.panel = (PX_Panel){
 						.blur = 0.0f,
-						.color = (PX_Color4){0x0, 0x0, 0x0, 0xFF},
+						.color = (PX_Color4){(float)0x0, (float)0x0, (float)0x0, (float)0xFF},
 						.cradius = 5.0f,
 						.noise = 0.0f
 					}

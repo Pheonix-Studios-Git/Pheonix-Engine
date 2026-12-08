@@ -15,7 +15,7 @@
 
 #include <editor.h>
 
-static const PX_Color4 white_color = {0xFF, 0xFF, 0xFF, 0xFF};
+static const PX_Color4 white_color = {(float)0xFF, (float)0xFF, (float)0xFF, (float)0xFF};
 
 static void append_to_scene_2d(PX_2D_Object* obj, PX_2D_Object** out_ptr) {
 	if (!obj) return;

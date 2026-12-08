@@ -71,10 +71,10 @@ static PX_Font* engine_font_ui = NULL;
 
 // Themes
 // Dark Theme
-const PX_Color4 engine_2d_theme_dark_text_color = (const PX_Color4){0xFF, 0xFF, 0xFF, 0xFF};
-const PX_Color4 engine_2d_theme_dark_text_hover_color = (const PX_Color4){0xD4, 0xD4, 0xD4, 0xFF};
-const PX_Color4 engine_2d_theme_dark_panel_color1 = (const PX_Color4){0x1A, 0x1A, 0x1A, 0xFF};
-const PX_Color4 engine_2d_theme_dark_subpanel_color1 = (const PX_Color4){0x36, 0x36, 0x36, 0xFF};
+const PX_Color4 engine_2d_theme_dark_text_color = (const PX_Color4){(float)0xFF, (float)0xFF, (float)0xFF, (float)0xFF};
+const PX_Color4 engine_2d_theme_dark_text_hover_color = (const PX_Color4){(float)0xD4, (float)0xD4, (float)0xD4, (float)0xFF};
+const PX_Color4 engine_2d_theme_dark_panel_color1 = (const PX_Color4){(float)0x1A, (float)0x1A, (float)0x1A, (float)0xFF};
+const PX_Color4 engine_2d_theme_dark_subpanel_color1 = (const PX_Color4){(float)0x36, (float)0x36, (float)0x36, (float)0xFF};
 const float engine_2d_theme_dark_cradius = 0.0f;
 const float engine_2d_theme_dark_noise = 0.0f;
 
@@ -122,7 +122,7 @@ static PX_Dropdown engine_scene_panel_context_menu = {
 PX_EditorGrid_3D engine_3drenderer_editor_grid = {
     .visible = true,
     .half_size = 100,
-    .color = (const PX_Color4){0x24, 0x24, 0x24, 0xFF},
+    .color = (const PX_Color4){(float)0x24, (float)0x24, (float)0x24, (float)0xFF},
     .spacing = 5.0f
 };
 static usize_t engine_3drenderer_gizmo_idx;
@@ -131,7 +131,7 @@ static usize_t engine_3drenderer_gizmo_idx;
 PX_EditorGrid_2D engine_2drenderer_editor_grid = {
     .visible = true,
     .half_size = 100,
-    .color = (const PX_Color4){0x24, 0x24, 0x24, 0xFF},
+    .color = (const PX_Color4){(float)0x24, (float)0x24, (float)0x24, (float)0xFF},
     .spacing = 5.0f
 };
 static usize_t engine_2drenderer_gizmo_idx;
@@ -543,7 +543,7 @@ static void enginef_core_render(void) {
 		engine_anchor_all,
         (PX_Vector2){engine_mouse_x, engine_mouse_y},
         px_util_convert_anchor_to_transform(engine_anchor_scene_panel),
-        (PX_Color4){0xFF, 0xFF, 0xFF, 0xFF},
+        (PX_Color4){(float)0xFF, (float)0xFF, (float)0xFF, (float)0xFF},
         engine_2d_theme_dark_text_color,
         engine_2d_theme_dark_panel_color1,
         engine_2d_theme_dark_text_hover_color,

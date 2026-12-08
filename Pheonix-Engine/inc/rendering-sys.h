@@ -30,11 +30,11 @@ typedef struct {
 } PX_Mat4;
 
 typedef struct {
-    unsigned char r, g, b, a;
+    float r, g, b, a;
 } PX_Color4;
 
 typedef struct {
-    unsigned char r, g, b;
+    float r, g, b;
 } PX_Color3;
 
 typedef struct {

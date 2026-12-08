@@ -1159,31 +1159,31 @@ __PFUNC t_err_codes px_rs_draw_editor_objects_3d(PX_Scene_3D* scene) {
                 PX_Vector3 GYep = (PX_Vector3){finalT.pos.x, finalT.pos.y + 5, finalT.pos.z};
                 PX_Vector3 GZep = (PX_Vector3){finalT.pos.x, finalT.pos.y, finalT.pos.z + 5};
                 if (obj->ex_data && *(bool*)obj->ex_data)
-                    push_3d_line((PX_Color4){0x75,0x0,0x0,0xFF}, finalT, GXep, 4.0f, &batch);
+                    push_3d_line((PX_Color4){(float)0x75,(float)0x0,(float)0x0,(float)0xFF}, finalT, GXep, 4.0f, &batch);
                 else
-                    push_3d_line((PX_Color4){0xFF,0x0,0x0,0xFF}, finalT, GXep, 4.0f, &batch);
+                    push_3d_line((PX_Color4){(float)0xFF,(float)0x0,(float)0x0,(float)0xFF}, finalT, GXep, 4.0f, &batch);
                 batch.depth_override = true;
                 push_3d_batch(&batch);
                 if (obj->ex_data && *(bool*)obj->ex_data)
-                    push_3d_line((PX_Color4){0x0,0x75,0x0,0xFF}, finalT, GYep, 4.0f, &batch);
+                    push_3d_line((PX_Color4){(float)0x0,(float)0x75,(float)0x0,(float)0xFF}, finalT, GYep, 4.0f, &batch);
                 else
-                    push_3d_line((PX_Color4){0x0,0xFF,0x0,0xFF}, finalT, GYep, 4.0f, &batch);
+                    push_3d_line((PX_Color4){(float)0x0,(float)0xFF,(float)0x0,(float)0xFF}, finalT, GYep, 4.0f, &batch);
                 batch.depth_override = true;
                 push_3d_batch(&batch);
                 if (obj->ex_data && *(bool*)obj->ex_data)
-                    push_3d_line((PX_Color4){0x0,0x0,0x75,0xFF}, finalT, GZep, 4.0f, &batch);
+                    push_3d_line((PX_Color4){(float)0x0,(float)0x0,(float)0x75,(float)0xFF}, finalT, GZep, 4.0f, &batch);
                 else
-                    push_3d_line((PX_Color4){0x0,0x0,0xFF,0xFF}, finalT, GZep, 4.0f, &batch);
+                    push_3d_line((PX_Color4){(float)0x0,(float)0x0,(float)0xFF,(float)0xFF}, finalT, GZep, 4.0f, &batch);
                 batch.depth_override = true;
                 push_3d_batch(&batch);
                 
                 // Picker
                 PX_Color3 main_color = {
-                    .r = (u8)(obj->id & 0xFF),
-                    .g = (u8)((obj->id >> 8) & 0xFF),
-                    .b = (u8)obj->type
+                    .r = (float)(u8)(obj->id & 0xFF),
+                    .g = (float)(u8)((obj->id >> 8) & 0xFF),
+                    .b = (float)(u8)obj->type
                 };
-                push_3d_line((PX_Color4){main_color.r, main_color.g, main_color.b, 0xFF}, finalT, GXep, 4.0f, &batch);
+                push_3d_line((PX_Color4){main_color.r, main_color.g, main_color.b, (float)0xFF}, finalT, GXep, 4.0f, &batch);
                 batch.depth_override = true;
                 batch.fbo = (PX_GPU_Handle)get_flat_fbo(false);
                 batch.switch_fbo = true;
@@ -1193,7 +1193,7 @@ __PFUNC t_err_codes px_rs_draw_editor_objects_3d(PX_Scene_3D* scene) {
                 batch.fbo_w = sscale.w;
                 batch.fbo_h = sscale.h;
                 push_3d_batch(&batch);
-                push_3d_line((PX_Color4){main_color.r, main_color.g, main_color.b, 0xFF}, finalT, GYep, 4.0f, &batch);
+                push_3d_line((PX_Color4){main_color.r, main_color.g, main_color.b, (float)0xFF}, finalT, GYep, 4.0f, &batch);
                 batch.depth_override = true;
                 batch.fbo = (PX_GPU_Handle)get_flat_fbo(false);
                 batch.switch_fbo = true;
@@ -1203,7 +1203,7 @@ __PFUNC t_err_codes px_rs_draw_editor_objects_3d(PX_Scene_3D* scene) {
                 batch.fbo_w = sscale.w;
                 batch.fbo_h = sscale.h;
                 push_3d_batch(&batch);
-                push_3d_line((PX_Color4){main_color.r, main_color.g, main_color.b, 0xFF}, finalT, GZep, 4.0f, &batch);
+                push_3d_line((PX_Color4){main_color.r, main_color.g, main_color.b, (float)0xFF}, finalT, GZep, 4.0f, &batch);
                 batch.depth_override = true;
                 batch.fbo = (PX_GPU_Handle)get_flat_fbo(false);
                 batch.switch_fbo = true;
@@ -1259,9 +1259,9 @@ __PFUNC t_err_codes px_rs_draw_editor_objects_2d(PX_AnchorRect local_viewport, P
 				PX_Transform2 gizmoXT = gizmoT;
 				
 				if (obj->ex_data && *(bool*)obj->ex_data)
-                    push_2d_line((PX_Color4){0x75,0x0,0x0,0xFF}, gizmoXT.pos, GXep, 4.0f, &batch);
+                    push_2d_line((PX_Color4){(float)0x75,(float)0x0,(float)0x0,(float)0xFF}, gizmoXT.pos, GXep, 4.0f, &batch);
                 else
-                    push_2d_line((PX_Color4){0xFF,0x0,0x0,0xFF}, gizmoXT.pos, GXep, 4.0f, &batch);
+                    push_2d_line((PX_Color4){(float)0xFF,(float)0x0,(float)0x0,(float)0xFF}, gizmoXT.pos, GXep, 4.0f, &batch);
                 
                 push_2d_batch(&batch);
 
@@ -1274,20 +1274,20 @@ __PFUNC t_err_codes px_rs_draw_editor_objects_2d(PX_AnchorRect local_viewport, P
 				PX_Transform2 gizmoYT = gizmoT;
 
                 if (obj->ex_data && *(bool*)obj->ex_data)
-                    push_2d_line((PX_Color4){0x0,0x75,0x0,0xFF}, gizmoYT.pos, GYep, 4.0f, &batch);
+                    push_2d_line((PX_Color4){(float)0x0,(float)0x75,(float)0x0,(float)0xFF}, gizmoYT.pos, GYep, 4.0f, &batch);
                 else
-                    push_2d_line((PX_Color4){0x0,0xFF,0x0,0xFF}, gizmoYT.pos, GYep, 4.0f, &batch);
+                    push_2d_line((PX_Color4){(float)0x0,(float)0xFF,(float)0x0,(float)0xFF}, gizmoYT.pos, GYep, 4.0f, &batch);
                 
                 push_2d_batch(&batch);
                 
                 // Picker
                 PX_Color3 main_color = {
-                    .r = (u8)(obj->id & 0xFF),
-                    .g = (u8)((obj->id >> 8) & 0xFF),
-                    .b = (u8)obj->type
+                    .r = (float)(u8)(obj->id & 0xFF),
+                    .g = (float)(u8)((obj->id >> 8) & 0xFF),
+                    .b = (float)(u8)obj->type
                 };
 
-				push_2d_line((PX_Color4){main_color.r, main_color.g, main_color.b, 0xFF}, gizmoXT.pos, GXep, 4.0f, &batch);
+				push_2d_line((PX_Color4){main_color.r, main_color.g, main_color.b, (float)0xFF}, gizmoXT.pos, GXep, 4.0f, &batch);
                 batch.fbo = (PX_GPU_Handle)get_flat_fbo(true);
                 batch.switch_fbo = true;
                 batch.pure_color = true;
@@ -1297,7 +1297,7 @@ __PFUNC t_err_codes px_rs_draw_editor_objects_2d(PX_AnchorRect local_viewport, P
                 batch.fbo_h = sscale.h;
                 push_2d_batch(&batch);
 
-				push_2d_line((PX_Color4){main_color.r, main_color.g, main_color.b, 0xFF}, gizmoYT.pos, GYep, 4.0f, &batch);
+				push_2d_line((PX_Color4){main_color.r, main_color.g, main_color.b, (float)0xFF}, gizmoYT.pos, GYep, 4.0f, &batch);
                 batch.fbo = (PX_GPU_Handle)get_flat_fbo(true);
                 batch.switch_fbo = true;
                 batch.pure_color = true;

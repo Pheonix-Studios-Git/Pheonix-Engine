@@ -93,7 +93,7 @@ __PFUNC usize_t px_rs_loader_load_file(PX_Scene_3D* s, const char* path) {
         b->index_offset = 0;
         b->index_count  = total_indices;
         b->type = BATCH_3D_SIMPLE;
-        b->color = (PX_Color4){0xFF, 0xFF, 0xFF, 0xFF};
+        b->color = (PX_Color4){(float)0xFF, (float)0xFF, (float)0xFF, (float)0xFF};
         b->vertices = vertices;
         b->indices = indices;
 
