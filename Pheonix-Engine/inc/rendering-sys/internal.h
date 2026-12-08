@@ -23,10 +23,10 @@ struct vertex_2d {
     float y;
     float u;
     float v;
-    unsigned char r;
-    unsigned char g;
-    unsigned char b;
-    unsigned char a;
+    float r;
+    float g;
+    float b;
+    float a;
 };
 
 struct vertex_3d {

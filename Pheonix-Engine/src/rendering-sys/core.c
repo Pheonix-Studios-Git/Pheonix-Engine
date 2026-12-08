@@ -396,10 +396,10 @@ static void push_2d_quad(PX_Transform2 container, PX_Transform2 t, PX_Color4 c, 
             .y = transform.pos.y + cy + ry,
             .u = (i == 1 || i == 2) ? 1.0f : 0.0f,
             .v = (i >= 2) ? 1.0f : 0.0f,
-            .r = c.r,
-            .g = c.g,
-            .b = c.b,
-            .a = c.a
+            .r = c.r / 255.0f,
+            .g = c.g / 255.0f,
+            .b = c.b / 255.0f,
+            .a = c.a / 255.0f
         };
     }
 
@@ -422,10 +422,10 @@ static void push_2d_glyph(PX_Transform2 container, float x0, float y0, float x1,
 	if (!is_transform_visible(glyph, container)) return;
 
     struct vertex_2d* v = gr_batch_2d->vertices + gr_batch_2d->vertex_count;
-    v[0] = (struct vertex_2d){x0, y0, g->u0, g->v0, c.r, c.g, c.b, c.a};
-    v[1] = (struct vertex_2d){x1, y0, g->u1, g->v0, c.r, c.g, c.b, c.a};
-    v[2] = (struct vertex_2d){x1, y1, g->u1, g->v1, c.r, c.g, c.b, c.a};
-    v[3] = (struct vertex_2d){x0, y1, g->u0, g->v1, c.r, c.g, c.b, c.a};
+    v[0] = (struct vertex_2d){x0, y0, g->u0, g->v0, c.r / 255.0f, c.g / 255.0f, c.b / 255.0f, c.a / 255.0f};
+    v[1] = (struct vertex_2d){x1, y0, g->u1, g->v0, c.r / 255.0f, c.g / 255.0f, c.b / 255.0f, c.a / 255.0f};
+    v[2] = (struct vertex_2d){x1, y1, g->u1, g->v1, c.r / 255.0f, c.g / 255.0f, c.b / 255.0f, c.a / 255.0f};
+    v[3] = (struct vertex_2d){x0, y1, g->u0, g->v1, c.r / 255.0f, c.g / 255.0f, c.b / 255.0f, c.a / 255.0f};
 
     gr_batch_2d->vertex_count += 4;
 }
@@ -445,10 +445,10 @@ static void push_2d_line(PX_Color4 color, PX_Vector2 startpos, PX_Vector2 endpos
         .y = startpos.y,
         .u = 0.0f,
         .v = 0.0f,
-        .r = color.r,
-        .g = color.g,
-        .b = color.b,
-        .a = color.a
+        .r = color.r / 255.0f,
+        .g = color.g / 255.0f,
+        .b = color.b / 255.0f,
+        .a = color.a / 255.0f
     };
 
     struct vertex_2d v1 = {
@@ -456,10 +456,10 @@ static void push_2d_line(PX_Color4 color, PX_Vector2 startpos, PX_Vector2 endpos
         .y = endpos.y,
         .u = 0.0f,
         .v = 0.0f,
-        .r = color.r,
-        .g = color.g,
-        .b = color.b,
-        .a = color.a
+        .r = color.r / 255.0f,
+        .g = color.g / 255.0f,
+        .b = color.b / 255.0f,
+        .a = color.a / 255.0f
     };
 
     gr_batch_2d->vertices[gr_batch_2d->vertex_count++] = v0;
@@ -510,10 +510,10 @@ static void push_2d_grid(PX_EditorGrid_2D* grid, PX_Transform2 container, struct
 				.y = container_top,
 				.u = 0.0f,
 				.v = 0.0f,
-				.r = grid->color.r,
-				.g = grid->color.g,
-				.b = grid->color.b,
-				.a = grid->color.a
+				.r = grid->color.r / 255.0f,
+				.g = grid->color.g / 255.0f,
+				.b = grid->color.b / 255.0f,
+				.a = grid->color.a / 255.0f
 			};
 
 			struct vertex_2d v1 = {
@@ -521,10 +521,10 @@ static void push_2d_grid(PX_EditorGrid_2D* grid, PX_Transform2 container, struct
 				.y = container_bottom,
 				.u = 0.0f,
 				.v = 0.0f,
-				.r = grid->color.r,
-				.g = grid->color.g,
-				.b = grid->color.b,
-				.a = grid->color.a
+				.r = grid->color.r / 255.0f,
+				.g = grid->color.g / 255.0f,
+				.b = grid->color.b / 255.0f,
+				.a = grid->color.a / 255.0f
 			};
 
 			gr_batch_2d->vertices[gr_batch_2d->vertex_count++] = v0;
@@ -537,10 +537,10 @@ static void push_2d_grid(PX_EditorGrid_2D* grid, PX_Transform2 container, struct
 				.y = screen_y,
 				.u = 0.0f,
 				.v = 0.0f,
-				.r = grid->color.r,
-				.g = grid->color.g,
-				.b = grid->color.b,
-				.a = grid->color.a
+				.r = grid->color.r / 255.0f,
+				.g = grid->color.g / 255.0f,
+				.b = grid->color.b / 255.0f,
+				.a = grid->color.a / 255.0f
 			};
 
 			struct vertex_2d v3 = {
@@ -548,10 +548,10 @@ static void push_2d_grid(PX_EditorGrid_2D* grid, PX_Transform2 container, struct
 				.y = screen_y,
 				.u = 0.0f,
 				.v = 0.0f,
-				.r = grid->color.r,
-				.g = grid->color.g,
-				.b = grid->color.b,
-				.a = grid->color.a
+				.r = grid->color.r / 255.0f,
+				.g = grid->color.g / 255.0f,
+				.b = grid->color.b / 255.0f,
+				.a = grid->color.a / 255.0f
 			};
 
 			gr_batch_2d->vertices[gr_batch_2d->vertex_count++] = v2;

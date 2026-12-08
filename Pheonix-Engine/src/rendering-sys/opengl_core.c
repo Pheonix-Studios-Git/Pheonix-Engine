@@ -950,7 +950,7 @@ void px_rs_gl_2d_frame_end(void) {
 
         glVertexAttribPointer(attr_pos, 2, GL_FLOAT, GL_FALSE, stride, (void*)(base_offset + offsetof(struct vertex_2d, x)));
         glVertexAttribPointer(attr_uv, 2, GL_FLOAT, GL_FALSE, stride, (void*)(base_offset + offsetof(struct vertex_2d, u)));
-        glVertexAttribPointer(attr_color, 4, GL_UNSIGNED_BYTE, GL_TRUE, stride, (void*)(base_offset + offsetof(struct vertex_2d, r)));
+        glVertexAttribPointer(attr_color, 4, GL_FLOAT, GL_FALSE, stride, (void*)(base_offset + offsetof(struct vertex_2d, r)));
 
         if (b->type == BATCH_2D_LINE) {
 			if (b->line_width != oldWidth) {
