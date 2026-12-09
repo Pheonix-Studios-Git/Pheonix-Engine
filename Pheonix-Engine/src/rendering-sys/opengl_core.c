@@ -44,6 +44,7 @@ struct ui_renderer {
     int uni_corner_radius;
     int uni_texel_size;
     int uni_texture;
+	int uni_is_circle;
     // Text Programs
     int text_uni_projection;
     int text_uni_texture;
@@ -516,6 +517,7 @@ t_err_codes px_rs_gl_init_2d(PX_AnchorRect viewport) {
     gr_gl_2d->uni_noise = glGetUniformLocation(gr_gl_2d->program, "u_noise");
     gr_gl_2d->uni_texel_size = glGetUniformLocation(gr_gl_2d->program, "u_texel_size");
     gr_gl_2d->uni_texture = glGetUniformLocation(gr_gl_2d->program, "u_texture");
+	gr_gl_2d->uni_is_circle = glGetUniformLocation(gr_gl_2d->program, "u_is_circle");
     gr_gl_2d->attr_pos = glGetAttribLocation(gr_gl_2d->program, "a_pos");
     gr_gl_2d->attr_uv = glGetAttribLocation(gr_gl_2d->program, "a_uv");
     gr_gl_2d->attr_color = glGetAttribLocation(gr_gl_2d->program, "a_color");
@@ -886,12 +888,14 @@ void px_rs_gl_2d_frame_end(void) {
         }
 
         switch (b->type) {
+			case BATCH_2D_CIRCLE:
             case BATCH_2D_PANEL: {
                 glUniformMatrix4fv(gr_gl_2d->uni_projection, 1, GL_FALSE, proj);
                 glUniform2f(gr_gl_2d->uni_size, b->size.w, b->size.h);
                 glUniform2f(gr_gl_2d->uni_texel_size, b->texel_size.w, b->texel_size.h);
                 glUniform1f(gr_gl_2d->uni_corner_radius, b->corner_radius);
                 glUniform1f(gr_gl_2d->uni_noise, b->noise);
+				glUniform1i(gr_gl_2d->uni_is_circle, b->type == BATCH_2D_CIRCLE);
 
                 glActiveTexture(GL_TEXTURE0);
                 glBindTexture(GL_TEXTURE_2D, (GLuint)b->texture);

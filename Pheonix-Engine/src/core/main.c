@@ -423,6 +423,8 @@ static bool enginef_init_dropdowns(void) {
 	// Create -> 2D
 	PX_DropdownNode* create_2d_panel = px_util_dropdown_node_create("Panel", create_2d, 10001, engine_scene_panel_context_menu.font, engine_scene_panel_context_menu.font_size, scene_context_panel_evs_handle_events);
     if (!create_2d_panel) goto scene_panel_context_menu_cleanup_n_exit;
+	PX_DropdownNode* create_2d_circle = px_util_dropdown_node_create("Cricle", create_2d, 10002, engine_scene_panel_context_menu.font, engine_scene_panel_context_menu.font_size, scene_context_panel_evs_handle_events);
+    if (!create_2d_circle) goto scene_panel_context_menu_cleanup_n_exit;
 
 	context_root->open = true;
 	context_root->vertical = true;

@@ -154,6 +154,12 @@ typedef struct {
 	float cradius;
 } PX_Panel;
 
+typedef struct {
+	PX_Color4 color;
+	float blur; // NOTE: Unsupported as of now
+	float noise;
+} PX_Circle;
+
 typedef enum {
     PX_RS_OBJECT_3D_TYPE_MESH,
 	PX_RS_OBJECT_3D_TYPE_LOADED_MESH, // Same as PX_RS_OBJECT_3D_TYPE_MESH but with a flag specifying loaded via mesh loader
@@ -164,6 +170,7 @@ typedef enum {
 
 typedef enum {
     PX_RS_OBJECT_2D_TYPE_PANEL,
+	PX_RS_OBJECT_2D_TYPE_CIRCLE,
 	PX_RS_OBJECT_2D_TYPE_LIGHT,
 	PX_RS_OBJECT_2D_TYPE_CAMERA,
 	PX_RS_OBJECT_2D_TYPE_EMPTY,
@@ -199,6 +206,7 @@ ExData field
 
 1. Type - Sprite -> Batch_UI structure
 2. Type - Panel -> PX_Panel structure
+3. Type - Circle -> PX_Circle structure
 */
 typedef struct PX_2D_Object {
     char* name;
@@ -499,7 +507,8 @@ __PFUNC void px_rs_update_scene_cam_3d(PX_Vector2 mdelta, PX_EKeycodes key); // 
 __PFUNC void px_rs_update_scene_cam_2d(PX_Vector2 mdelta, PX_EKeycodes key); // Update the 2D Scene Camera
 __PFUNC void px_rs_config_scene_cam_3d(float mouse_sensitivity, float speed); // Configurate 3D Scene Camera
 __PFUNC void px_rs_config_scene_cam_2d(float speed); // Configurate 2D Scene Camera
-__PFUNC t_err_codes px_rs_draw_panel(PX_AnchorRect local_viewport, PX_Transform2 transform, PX_Panel panel, bool fixed_on_screen); // Draw a UI Panel
+__PFUNC t_err_codes px_rs_draw_panel(PX_AnchorRect local_viewport, PX_Transform2 transform, PX_Panel panel, PX_GPU_Handle tex, PX_Scale2 texel_size, bool fixed_on_screen); // Draw a UI Panel
+__PFUNC t_err_codes px_rs_draw_circle(PX_AnchorRect local_viewport, PX_Transform2 transform, PX_Circle circle, PX_GPU_Handle tex, PX_Scale2 texel_size, bool fixed_on_screen); // Draw a UI Circle
 __PFUNC int px_rs_text_width(struct PX_Font* font, const char* text, float pixel_height); // Get Final Width of UI Text on Screen without Drawing it
 __PFUNC t_err_codes px_rs_render_text(const char* text, float pixel_height, PX_AnchorRect local_viewport, PX_Vector2 pos, PX_Color4 color, struct PX_Font* font); // Render UI Text on Screen
 __PFUNC t_err_codes px_rs_draw_line(PX_AnchorRect local_viewport, PX_Vector2 start, PX_Vector2 end, float thickness, PX_Color4 color); // Draw a UI Line on Screen

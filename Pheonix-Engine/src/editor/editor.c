@@ -439,7 +439,7 @@ void editor_draw_scene_panel(PX_AnchorRect local_viewport, PX_Vector2 mpos, PX_T
 		.cradius = cradius,
 		.blur = 0.0f
 	};
-	px_rs_draw_panel(local_viewport, transform, panel, true);
+	px_rs_draw_panel(local_viewport, transform, panel, PX_RS_GPU_INVALID_HANDLE, (PX_Scale2){0}, true);
 
     int x = transform.pos.x + 16;
     int y = transform.pos.y + 24;
@@ -743,7 +743,7 @@ void editor_draw_properties_panel(PX_AnchorRect local_viewport, PX_Vector2 mpos,
 		.cradius = cradius,
 		.noise = noise
 	};
-	px_rs_draw_panel(local_viewport, transform, panel, true);
+	px_rs_draw_panel(local_viewport, transform, panel, PX_RS_GPU_INVALID_HANDLE, (PX_Scale2){0}, true);
 
 	switch (state->current_mode) {
 		case PX_EDITOR_MODE_3D: {

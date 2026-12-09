@@ -91,6 +91,63 @@ static void handle_create_2d_panel(void) {
 	if (final_obj) p_name->data = &final_obj->name;
 }
 
+static void handle_create_2d_circle(void) {
+	if (engine_2drenderer_main_scene.object_count >= PX_RS_MAX_OBJECTS_PER_SCENE) return;
+
+	PX_Circle* circle = (PX_Circle*)alloc(sizeof(PX_Circle));
+	if (!circle) return;
+	
+	*circle = (PX_Circle){
+		.color = white_color,
+		.blur = 0.0f,
+		.noise = 0.0f
+	};
+
+	// Connect Properties
+	PX_Property* p_name = px_util_property_add("Name", PX_RS_PROPERTY_STRING, NULL);
+	if (!p_name) {dealloc(circle); return;}
+	p_name->data = NULL; p_name->size = sizeof(char*);
+
+	PX_Property* p_namebr = px_util_property_add(NULL, PX_RS_PROPERTY_SPECIAL_LINEBREAK, p_name);
+	if (!p_namebr) {px_util_destroy_properties(p_name, NULL); dealloc(circle); return;}
+
+	PX_Property* p_color = px_util_property_add("Color", PX_RS_PROPERTY_COLOR4, p_namebr);
+	if (!p_color) {px_util_destroy_properties(p_name, NULL); dealloc(circle); return;}
+	p_color->data = &circle->color; p_color->size = sizeof(PX_Color4);
+	
+	PX_Property* p_colorbr = px_util_property_add(NULL, PX_RS_PROPERTY_SPECIAL_LINEBREAK, p_color);
+	if (!p_colorbr) {px_util_destroy_properties(p_name, NULL); dealloc(circle); return;}
+
+	PX_Property* p_blur = px_util_property_add("Blur", PX_RS_PROPERTY_FLOAT, p_colorbr);
+	if (!p_blur) {px_util_destroy_properties(p_name, NULL); dealloc(circle); return;}
+	p_blur->data = &circle->blur; p_blur->size = sizeof(float);
+	p_blur->min = 0.0f; p_blur->max = 1.0f; p_blur->step = 0.05f;
+
+	PX_Property* p_noise = px_util_property_add("Noise", PX_RS_PROPERTY_FLOAT, p_blur);
+	if (!p_noise) {px_util_destroy_properties(p_name, NULL); dealloc(circle); return;}
+	p_noise->data = &circle->noise; p_noise->size = sizeof(float);
+	p_noise->min = 0.0f; p_noise->max = 1.0f; p_noise->step = 0.05f;
+
+	PX_2D_Object new_circle = (PX_2D_Object){
+		.name = px_util_strdup("Untitled Circle"),
+		.type = PX_RS_OBJECT_2D_TYPE_CIRCLE,
+		.active = true,
+		.properties = p_name, // Start property
+		.static_object = false,
+		.world_transform = (PX_Transform2){.pos=(PX_Vector2){0}, .scale=(PX_Scale2){1,1}, .rot=0},
+		.local_transform = (PX_Transform2){.pos=(PX_Vector2){0}, .scale=(PX_Scale2){100,100}, .rot=0},
+		.has_children = false,
+		.screen_pos_fixed = false,
+		.ex_data = (void*)circle,
+		.ex_data_type = PX_RS_OBJECT_2D_TYPE_CIRCLE
+	};
+
+	PX_2D_Object* final_obj = NULL;
+	append_to_scene_2d(&new_circle, &final_obj);
+
+	if (final_obj) p_name->data = &final_obj->name;
+}
+
 __PFUNC void scene_context_panel_evs_init(void) {
 	return;
 }
@@ -102,6 +159,8 @@ __PFUNC void scene_context_panel_evs_handle_events(PX_DropdownNode* node, void* 
 		// Create (Identifier 1, Options 1000-1005)
 		// Create -> 2D (Identifier 1000, Options 10001-10003)
 		case 10001: handle_create_2d_panel(); break;
+		// Create -> 2D (Identifier 1000, Options 10001-10003)
+		case 10002: handle_create_2d_circle(); break;
 
 		default: return;
 	}

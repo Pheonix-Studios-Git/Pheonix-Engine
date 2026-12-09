@@ -37,6 +37,7 @@ struct vertex_3d {
 
 enum batch_2d_type {
     BATCH_2D_PANEL,
+	BATCH_2D_CIRCLE,
     BATCH_2D_LINE,
     BATCH_2D_TEXT
 };

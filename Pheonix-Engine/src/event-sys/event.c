@@ -226,7 +226,7 @@ __PFUNC void event_text_input(PX_AnchorRect local_viewport, PX_Event_TextField* 
 	if (!field) return;
 	
 	PX_Transform2 lvt = px_util_convert_anchor_to_transform(local_viewport);
-	px_rs_draw_panel(local_viewport, transform, field->panel, field->fixed_on_screen);
+	px_rs_draw_panel(local_viewport, transform, field->panel, PX_RS_GPU_INVALID_HANDLE, (PX_Scale2){0}, field->fixed_on_screen);
 
 	char* t = (char*)field->placeholder_text;
 	PX_Color4 color = field->placeholder_color;

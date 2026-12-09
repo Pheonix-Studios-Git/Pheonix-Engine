@@ -410,9 +410,6 @@ static void push_2d_glyph(PX_Transform2 container, float x0, float y0, float x1,
 	if (!g) return;
     if (gr_batch_2d->vertex_count + 4 > gr_batch_2d->vertex_capacity) return;
 
-	float original_w = x1 - x0;
-    float original_h = y1 - y0;
-
 	PX_Transform2 glyph = {
 		.pos = {fminf(x0, x1), fminf(y0, y1)},
 		.scale = {.w = fabsf(x1 - x0), .h = fabsf(y1 - y0)},
@@ -924,7 +921,7 @@ __PFUNC int px_rs_text_width(PX_Font* font, const char* text, float pixel_height
     return (int)(pen_x + 0.5f);
 }
 
-__PFUNC t_err_codes px_rs_draw_panel(PX_AnchorRect local_viewport, PX_Transform2 transform, PX_Panel panel, bool fixed_on_screen) {
+__PFUNC t_err_codes px_rs_draw_panel(PX_AnchorRect local_viewport, PX_Transform2 transform, PX_Panel panel, PX_GPU_Handle tex, PX_Scale2 texel_size, bool fixed_on_screen) {
 	PX_Transform2 lvt = px_util_convert_anchor_to_transform(local_viewport);
 
 	struct batch_2d b = {0};
@@ -932,10 +929,31 @@ __PFUNC t_err_codes px_rs_draw_panel(PX_AnchorRect local_viewport, PX_Transform2
 
     b.type = BATCH_2D_PANEL;
     b.size = transform.scale;
-    b.texel_size = (PX_Scale2){1, 1};
+    b.texel_size = (tex == PX_RS_GPU_INVALID_HANDLE) ? (PX_Scale2){1, 1} : texel_size;
     b.corner_radius = panel.cradius;
     b.noise = panel.noise;
-    b.texture = (PX_GPU_Handle)get_blank_tex();
+    b.texture = (tex == PX_RS_GPU_INVALID_HANDLE) ? (PX_GPU_Handle)get_blank_tex() : tex;
+	b.pure_color = false;
+	b.switch_fbo = false;
+
+    push_2d_batch(&b);
+
+    return ERR_SUCCESS;
+}
+
+__PFUNC t_err_codes px_rs_draw_circle(PX_AnchorRect local_viewport, PX_Transform2 transform, PX_Circle circle, PX_GPU_Handle tex, PX_Scale2 texel_size, bool fixed_on_screen) {
+	PX_Transform2 lvt = px_util_convert_anchor_to_transform(local_viewport);
+	transform.scale.h = transform.scale.w; // Only 1st part is used as diameter
+
+	struct batch_2d b = {0};
+    push_2d_quad(lvt, transform, circle.color, &b, fixed_on_screen);
+
+    b.type = BATCH_2D_CIRCLE;
+    b.size = transform.scale;
+    b.texel_size = (tex == PX_RS_GPU_INVALID_HANDLE) ? (PX_Scale2){1, 1} : texel_size;
+    b.corner_radius = 999.0f;
+    b.noise = circle.noise;
+    b.texture = (tex == PX_RS_GPU_INVALID_HANDLE) ? (PX_GPU_Handle)get_blank_tex() : tex;
 	b.pure_color = false;
 	b.switch_fbo = false;
 
@@ -1097,7 +1115,7 @@ static t_err_codes px_rs_draw_dropdown_node(PX_AnchorRect local_viewport, PX_Dro
 				.cradius = dd->cradius,
 				.blur = 0.0f
 			};
-			px_rs_draw_panel(local_viewport, submenu_t, submenu_panel, dd->screen_pos_fixed);
+			px_rs_draw_panel(local_viewport, submenu_t, submenu_panel, PX_RS_GPU_INVALID_HANDLE, (PX_Scale2){0}, dd->screen_pos_fixed);
 			t_err_codes err = px_rs_draw_dropdown_node(local_viewport, cnode->children[0], submenu_t, text_start_off, dd, cnode->vertical);
 			if (err != ERR_SUCCESS) return err;
 		}
@@ -1123,7 +1141,7 @@ __PFUNC t_err_codes px_rs_draw_dropdown(PX_AnchorRect local_viewport, PX_Dropdow
 		.cradius = dd->cradius,
 		.blur = 0.0f
 	};
-	px_rs_draw_panel(local_viewport, dd->transform, menu_panel, dd->screen_pos_fixed);
+	px_rs_draw_panel(local_viewport, dd->transform, menu_panel, PX_RS_GPU_INVALID_HANDLE, (PX_Scale2){0}, dd->screen_pos_fixed);
     return px_rs_draw_dropdown_node(local_viewport, dd->root->children[0], dd->transform, dd->text_start_offset, dd, dd->root->vertical);
 }
 
@@ -1375,7 +1393,12 @@ __PFUNC t_err_codes px_rs_draw_scene_2d(PX_AnchorRect local_viewport, PX_Scene_2
         switch (obj->type){
             case PX_RS_OBJECT_2D_TYPE_PANEL: {
 				if (!obj->ex_data || obj->ex_data_type != PX_RS_OBJECT_2D_TYPE_PANEL) continue;
-                px_rs_draw_panel(local_viewport, finalT, *((PX_Panel*)obj->ex_data), obj->screen_pos_fixed);
+                px_rs_draw_panel(local_viewport, finalT, *((PX_Panel*)obj->ex_data), PX_RS_GPU_INVALID_HANDLE, (PX_Scale2){0}, obj->screen_pos_fixed);
+                break;
+            }
+			case PX_RS_OBJECT_2D_TYPE_CIRCLE: {
+				if (!obj->ex_data || obj->ex_data_type != PX_RS_OBJECT_2D_TYPE_CIRCLE) continue;
+                px_rs_draw_circle(local_viewport, finalT, *((PX_Circle*)obj->ex_data), PX_RS_GPU_INVALID_HANDLE, (PX_Scale2){0}, obj->screen_pos_fixed);
                 break;
             }
             default: continue;

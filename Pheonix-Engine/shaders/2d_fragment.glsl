@@ -5,6 +5,7 @@ uniform float u_corner_radius;
 uniform vec2 u_texel_size;
 uniform float u_noise;
 uniform vec2 u_size;
+uniform bool u_is_circle;
 
 varying vec2 v_uv;
 varying vec4 v_color;
@@ -20,14 +21,20 @@ float hash(vec2 p) {
 
 void main() {
     vec2 p = v_uv * u_size - u_size * 0.5;
-    float d = rounded_rect(p, u_size * 0.5, u_corner_radius);
+
+	float d = 0.0;
+	if (u_is_circle) {
+		d = length(p) - (u_size.x * 0.5);
+	} else {
+		d = rounded_rect(p, u_size * 0.5, u_corner_radius);
+	}
 
     float aa = fwidth(d);
     float alpha = 1.0 - smoothstep(0.0, aa, d);
-    if (alpha <= 0.0)
-        discard;
+    if (alpha <= 0.0) discard;
 
-    float glow = smoothstep(0.0, 1.0, 1.0 - d / u_corner_radius);
+	float radius = u_is_circle ? (u_size.x * 0.5) : u_corner_radius;
+    float glow = smoothstep(0.0, 1.0, 1.0 - d / radius);
     float noise = (hash(gl_FragCoord.xy) - 0.5) * u_noise;
 
     vec3 base = v_color.rgb;
