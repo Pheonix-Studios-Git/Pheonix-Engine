@@ -1,5 +1,9 @@
 #pragma once
 
+#include <rendering-sys.h>
+#include <font.h>
+#include <err-codes.h>
+
 #ifndef __PHEONIX_ENGINE__RENDERING_SYS__VULKAN_NO_INC__
 
 // Includes Vulkan in order

@@ -1,8 +1,6 @@
 #include <pstdlib.h>
 #include <pio.h>
 
-#include <func-export.h>
-
 #include <pheonix-engine.h>
 #include <utils.h>
 
@@ -11,7 +9,10 @@
 #include <rendering-sys.h>
 #include <font.h>
 
+// Sub-Systems
 #include <event-sys/keycodes.h>
+#include <event-sys/menu-events.h>
+#include <event-sys/scene_context_panel_events.h>
 
 #define MAX_GLOBAL_SIGNALS 64
 #define MAX_TEXT_FIELDS 64
@@ -51,12 +52,12 @@ static PX_Transform2 combine_transform2_as_container(PX_Transform2 parent, PX_Tr
     return out;
 }
 
-__PFUNC void event_sys_init(PX_Scale2 main_window_scale, PX_Vector2 mouse_position) {
+__PFUNC_EVENT_SYS void event_sys_init(PX_Scale2 main_window_scale, PX_Vector2 mouse_position) {
     mwindow_s = main_window_scale;
     mouse_pos = mouse_position;
 }
 
-__PFUNC void event_sys_deinit(void) {
+__PFUNC_EVENT_SYS void event_sys_deinit(void) {
     if (event_widgets) {
 		usize_t widgets_valid = 0;
 		for (usize_t i = 0; i < event_widget_cap; i++) {
@@ -76,15 +77,15 @@ __PFUNC void event_sys_deinit(void) {
 	event_widget_count = 0;
 }
 
-__PFUNC void event_resize(PX_Scale2 main_window_scale) {
+__PFUNC_EVENT_SYS void event_resize(PX_Scale2 main_window_scale) {
     mwindow_s = main_window_scale;
 }
 
-__PFUNC void event_mouse_move(PX_Vector2 mouse_position) {
+__PFUNC_EVENT_SYS void event_mouse_move(PX_Vector2 mouse_position) {
     mouse_pos = mouse_position;
 }
 
-__PFUNC bool is_mouse_on(PX_Transform2 tran) {
+__PFUNC_EVENT_SYS bool is_mouse_on(PX_Transform2 tran) {
     PX_Vector2 pos = tran.pos;
     PX_Scale2 scale = tran.scale;
     return (bool)(
@@ -95,7 +96,7 @@ __PFUNC bool is_mouse_on(PX_Transform2 tran) {
     );
 }
 
-__PFUNC bool is_mouse_on_anchor(PX_AnchorRect anchor) {
+__PFUNC_EVENT_SYS bool is_mouse_on_anchor(PX_AnchorRect anchor) {
 	PX_Transform2 tran = px_util_convert_anchor_to_transform(anchor);
 
     PX_Vector2 pos = tran.pos;
@@ -170,7 +171,7 @@ static void event_dropdown_clear_hover_node(PX_DropdownNode* node) {
 	for (usize_t i = 0; i < node->children_count; i++) event_dropdown_clear_hover_node(node->children[i]);
 }
 
-__PFUNC void event_hover_dropdown(PX_Dropdown* dd) {
+__PFUNC_EVENT_SYS void event_hover_dropdown(PX_Dropdown* dd) {
 	if (!dd) return;
 	if (!dd->visible || !dd->root) return;
 	if (!dd->root->children || dd->root->children_count == 0) return;
@@ -181,7 +182,7 @@ __PFUNC void event_hover_dropdown(PX_Dropdown* dd) {
 	hovered->hovered = true;
 }
 
-__PFUNC void event_click_dropdown(PX_Dropdown* dd, bool close_main_panel_too) {
+__PFUNC_EVENT_SYS void event_click_dropdown(PX_Dropdown* dd, bool close_main_panel_too) {
 	if (!dd) return;
 	if (!dd->visible || !dd->root) return;
 	if (!dd->root->children || dd->root->children_count == 0) return;
@@ -208,7 +209,7 @@ __PFUNC void event_click_dropdown(PX_Dropdown* dd, bool close_main_panel_too) {
 	if (close_main_panel_too) dd->visible = false;
 }
 
-__PFUNC void event_click_text_input(PX_AnchorRect local_viewport, PX_Event_TextField* field, PX_Transform2 transform) {
+__PFUNC_EVENT_SYS void event_click_text_input(PX_AnchorRect local_viewport, PX_Event_TextField* field, PX_Transform2 transform) {
 	if (!field) return;
 
 	PX_Transform2 lvt = px_util_convert_anchor_to_transform(local_viewport);
@@ -222,11 +223,11 @@ __PFUNC void event_click_text_input(PX_AnchorRect local_viewport, PX_Event_TextF
 	}
 }
 
-__PFUNC void event_text_input(PX_AnchorRect local_viewport, PX_Event_TextField* field, PX_Transform2 transform) {
+__PFUNC_EVENT_SYS void event_text_input(PX_AnchorRect local_viewport, PX_Event_TextField* field, PX_Transform2 transform) {
 	if (!field) return;
 	
 	PX_Transform2 lvt = px_util_convert_anchor_to_transform(local_viewport);
-	px_rs_draw_panel(local_viewport, transform, field->panel, PX_RS_GPU_INVALID_HANDLE, (PX_Scale2){0}, field->fixed_on_screen);
+	px_rs_draw_panel(local_viewport, transform, field->panel, field->fixed_on_screen);
 
 	char* t = (char*)field->placeholder_text;
 	PX_Color4 color = field->placeholder_color;
@@ -242,13 +243,13 @@ __PFUNC void event_text_input(PX_AnchorRect local_viewport, PX_Event_TextField* 
 	if (t) px_rs_render_text((const char*)t, field->pixel_height, px_util_convert_transform_to_anchor(combine_transform2_as_container(lvt, transform), local_viewport.window), (PX_Vector2){.x=2, .y=2}, color, field->font);
 }
 
-__PFUNC void event_send_gsignal(PX_Event_GSignal* signal) {
+__PFUNC_EVENT_SYS void event_send_gsignal(PX_Event_GSignal* signal) {
     if (!signal || signal->type == EVENT_GSIGNAL_UNKNOWN || gsignals_count >= MAX_GLOBAL_SIGNALS) return;
     copybuf(&gsignal_queue[gsignals_count], signal, sizeof(PX_Event_GSignal));
     gsignals_count++;
 }
 
-__PFUNC void event_pop_gsignal(PX_Event_GSignal* out) {
+__PFUNC_EVENT_SYS void event_pop_gsignal(PX_Event_GSignal* out) {
     if (gsignals_count < 1 || gsignals_count > MAX_GLOBAL_SIGNALS) {
         PX_Event_GSignal zeroed = {0};
         copybuf(out, &zeroed, sizeof(PX_Event_GSignal));
@@ -258,7 +259,7 @@ __PFUNC void event_pop_gsignal(PX_Event_GSignal* out) {
     copybuf(out, &gsignal_queue[gsignals_count], sizeof(PX_Event_GSignal));
 }
 
-__PFUNC void event_handle_gsignals(PX_Event_GSignal* core_signal, bool* core_signal_active) {
+__PFUNC_EVENT_SYS void event_handle_gsignals(PX_Event_GSignal* core_signal, bool* core_signal_active) {
     PX_Event_GSignal sig = {0};
     PX_Event_GSignal* s = &sig;
     event_pop_gsignal(s);
@@ -289,7 +290,7 @@ static i64 event_find_free_widget_slot(void) {
 	return -1;
 }
 
-__PFUNC usize_t event_register_widget(PX_Event_Widget* widget) { // Returns Identifier ID of Widget (The Widget's index + 1)
+__PFUNC_EVENT_SYS usize_t event_register_widget(PX_Event_Widget* widget) { // Returns Identifier ID of Widget (The Widget's index + 1)
 	if (!widget) return 0;
 
 	if (!event_widgets) {
@@ -320,7 +321,7 @@ __PFUNC usize_t event_register_widget(PX_Event_Widget* widget) { // Returns Iden
 	return iden+1;
 }
 
-__PFUNC void event_unregister_widget(usize_t widget_identifier) {
+__PFUNC_EVENT_SYS void event_unregister_widget(usize_t widget_identifier) {
 	if (widget_identifier < 1 || widget_identifier > event_widget_count) return;
 
 	PX_Event_Widget* widget = &event_widgets[widget_identifier-1];
@@ -474,7 +475,7 @@ static bool handle_active_text_input_key_press(PX_EKeycodes key, bool pressed) {
 	return true;
 }
 
-__PFUNC bool event_key_update(PX_EKeycodes key, bool pressed) { // Returns a bool, which when true should block all later key processesing
+__PFUNC_EVENT_SYS bool event_key_update(PX_EKeycodes key, bool pressed) { // Returns a bool, which when true should block all later key processesing
 	switch (key) {
 		case EKeycode_RShift:
 		case EKeycode_LShift: {

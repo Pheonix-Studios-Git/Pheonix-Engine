@@ -1,8 +1,6 @@
 #include <pstdlib.h>
 #include <pio.h>
 
-#include <func-export.h>
-
 #include <pheonix-engine.h>
 #include <window-sys.h>
 #include <event-sys.h>
@@ -70,11 +68,11 @@ static void handle_view_toggle_3d_2d(void) {
 	}
 }
 
-__PFUNC void menu_evs_init(char* path_to_save) {
+__PFUNC_EVENT_SYS void menu_evs_init(char* path_to_save) {
     save_path = path_to_save;
 }
 
-__PFUNC void menu_evs_handle_events(PX_DropdownNode* node, void* identifier) {
+__PFUNC_EVENT_SYS void menu_evs_handle_events(PX_DropdownNode* node, void* identifier) {
 	if (!node || !identifier) return;
 
     switch (*(usize_t*)identifier) {

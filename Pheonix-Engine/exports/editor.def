@@ -1,0 +1,9 @@
+; Windows Import Library file
+
+LIBRARY editor.dll
+EXPORTS
+    editor_new_project
+	editor_get_state
+	editor_draw_scene_panel
+	editor_click_scene_panel
+	editor_draw_properties_panel

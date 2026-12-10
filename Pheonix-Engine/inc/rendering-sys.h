@@ -1,8 +1,20 @@
 #pragma once
 
-#include <pstdlib.h>
+#ifdef _WIN32
+	#ifdef __PEBUILD_RENDERING_SYS
+		#ifndef __PFUNC_RENDERING_SYS
+			#define __PFUNC_RENDERING_SYS __declspec(dllexport)
+		#endif
+	#else
+		#ifndef __PFUNC_RENDERING_SYS
+			#define __PFUNC_RENDERING_SYS __declspec(dllimport)
+		#endif
+	#endif
+#elif !defined(__PFUNC_RENDERING_SYS)
+	#define __PFUNC_RENDERING_SYS
+#endif
 
-#include <func-export.h>
+#include <pstdlib.h>
 
 #include <err-codes.h>
 #include <event-sys/keycodes.h>
@@ -68,6 +80,124 @@ typedef struct {
     PX_Scale2 scale;
 	float rot;
 } PX_Transform2;
+
+typedef enum {
+	// Red Channel
+	PX_RS_TEXTURE_FORMAT_R8UNORM, // Red Channel only Normalized Unsigned Integer (8-bit)
+	PX_RS_TEXTURE_FORMAT_R8SNORM, // Red Channel only Normalized Signed Integer (8-bit)
+	PX_RS_TEXTURE_FORMAT_R8U, // Red Channel only Unsigned Integer (8-bit)
+	PX_RS_TEXTURE_FORMAT_R8I, // Red Channel only Signed Integer (8-bit)
+	PX_RS_TEXTURE_FORMAT_R16UNORM, // Red Channel only Normalized Unsigned Integer (16-bit)
+	PX_RS_TEXTURE_FORMAT_R16SNORM, // Red Channel only Normalized Signed Integer (16-bit)
+	PX_RS_TEXTURE_FORMAT_R16U, // Red Channel only Unsigned Integer (16-bit)
+	PX_RS_TEXTURE_FORMAT_R16I, // Red Channel only Signed Integer (16-bit)
+	PX_RS_TEXTURE_FORMAT_R16F, // Red Channel only Floating Point (16-bit)
+	PX_RS_TEXTURE_FORMAT_R32U, // Red Channel only Unsigned Integer (32-bit)
+	PX_RS_TEXTURE_FORMAT_R32I, // Red Channel only Signed Integer (32-bit)
+	PX_RS_TEXTURE_FORMAT_R32F, // Red Channel only Floating Point (32-bit)
+
+	// Red + Green Channel
+	PX_RS_TEXTURE_FORMAT_RG8UNORM, // Red and Green Channel only Normalized Unsigned Integer (8-bit)
+	PX_RS_TEXTURE_FORMAT_RG8SNORM, // Red and Green Channel only Normalized Signed Integer (8-bit)
+	PX_RS_TEXTURE_FORMAT_RG8U, // Red and Green Channel only Unsigned Integer (8-bit)
+	PX_RS_TEXTURE_FORMAT_RG8I, // Red and Green Channel only Signed Integer (8-bit)
+	PX_RS_TEXTURE_FORMAT_RG16UNORM, // Red and Green Channel only Normalized Unsigned Integer (16-bit)
+	PX_RS_TEXTURE_FORMAT_RG16SNORM, // Red and Green Channel only Normalized Signed Integer (16-bit)
+	PX_RS_TEXTURE_FORMAT_RG16U, // Red and Green Channel only Unsigned Integer (16-bit)
+	PX_RS_TEXTURE_FORMAT_RG16I, // Red and Green Channel only Signed Integer (16-bit)
+	PX_RS_TEXTURE_FORMAT_RG16F, // Red and Green Channel only Floating Point (16-bit)
+	PX_RS_TEXTURE_FORMAT_RG32U, // Red and Green Channel only Unsigned Integer (32-bit)
+	PX_RS_TEXTURE_FORMAT_RG32I, // Red and Green Channel only Signed Integer (32-bit)
+	PX_RS_TEXTURE_FORMAT_RG32F, // Red and Green Channel only Floating Point (32-bit)
+	
+	// Red + Green + Blue Channel
+	PX_RS_TEXTURE_FORMAT_RGB8UNORM, // Red, Green and Blue Channel only Normalized Unsigned Integer (8-bit)
+	PX_RS_TEXTURE_FORMAT_RGB8SNORM, // Red, Green and Blue Channel only Normalized Signed Integer (8-bit)
+	PX_RS_TEXTURE_FORMAT_RGB8U, // Red, Green and Blue Channel only Unsigned Integer (8-bit)
+	PX_RS_TEXTURE_FORMAT_RGB8I, // Red, Green and Blue Channel only Signed Integer (8-bit)
+	PX_RS_TEXTURE_FORMAT_RGB8sRGB, // Red, Green and Blue Channel only sRGB Encoded (8-bit)
+	PX_RS_TEXTURE_FORMAT_RGB16UNORM, // Red, Green and Blue Channel only Normalized Unsigned Integer (16-bit)
+	PX_RS_TEXTURE_FORMAT_RGB16SNORM, // Red, Green and Blue Channel only Normalized Signed Integer (16-bit)
+	PX_RS_TEXTURE_FORMAT_RGB16U, // Red, Green and Blue Channel only Unsigned Integer (16-bit)
+	PX_RS_TEXTURE_FORMAT_RGB16I, // Red, Green and Blue Channel only Signed Integer (16-bit)
+	PX_RS_TEXTURE_FORMAT_RGB16F, // Red, Green and Blue Channel only Floating Point (16-bit)
+	PX_RS_TEXTURE_FORMAT_RGB32U, // Red, Green and Blue Channel only Unsigned Integer (32-bit)
+	PX_RS_TEXTURE_FORMAT_RGB32I, // Red, Green and Blue Channel only Signed Integer (32-bit)
+	PX_RS_TEXTURE_FORMAT_RGB32F, // Red, Green and Blue Channel only Floating Point (32-bit)
+
+	// Red + Green + Blue + Alpha Channel
+	PX_RS_TEXTURE_FORMAT_RGBA8UNORM, // Red, Green, Blue and Alpha Channel only Normalized Unsigned Integer (8-bit)
+	PX_RS_TEXTURE_FORMAT_RGBA8SNORM, // Red, Green, Blue and Alpha Channel only Normalized Signed Integer (8-bit)
+	PX_RS_TEXTURE_FORMAT_RGBA8U, // Red, Green, Blue and Alpha Channel only Unsigned Integer (8-bit)
+	PX_RS_TEXTURE_FORMAT_RGBA8I, // Red, Green, Blue and Alpha Channel only Signed Integer (8-bit)
+	PX_RS_TEXTURE_FORMAT_RGBA8sRGB, // Red, Green, Blue and Alpha Channel only sRGB Encoded (8-bit)
+	PX_RS_TEXTURE_FORMAT_RGBA16UNORM, // Red, Green, Blue and Alpha Channel only Normalized Unsigned Integer (16-bit)
+	PX_RS_TEXTURE_FORMAT_RGBA16SNORM, // Red, Green, Blue and Alpha Channel only Normalized Signed Integer (16-bit)
+	PX_RS_TEXTURE_FORMAT_RGBA16U, // Red, Green, Blue and Alpha Channel only Unsigned Integer (16-bit)
+	PX_RS_TEXTURE_FORMAT_RGBA16I, // Red, Green, Blue and Alpha Channel only Signed Integer (16-bit)
+	PX_RS_TEXTURE_FORMAT_RGBA16F, // Red, Green, Blue and Alpha Channel only Floating Point (16-bit)
+	PX_RS_TEXTURE_FORMAT_RGBA32U, // Red, Green, Blue and Alpha Channel only Unsigned Integer (32-bit)
+	PX_RS_TEXTURE_FORMAT_RGBA32I, // Red, Green, Blue and Alpha Channel only Signed Integer (32-bit)
+	PX_RS_TEXTURE_FORMAT_RGBA32F, // Red, Green, Blue and Alpha Channel only Floating Point (32-bit)
+} PX_TextureFormat;
+
+typedef enum {
+	PX_RS_TEXTURE_TYPE_1D = 0x0, // 1 Dimensional (W)
+	PX_RS_TEXTURE_TYPE_1DA, // 1 Dimensional Array (W * Layers)
+
+	PX_RS_TEXTURE_TYPE_2D, // 2 Dimensional (W*H)
+	PX_RS_TEXTURE_TYPE_2DA, // 2 Dimensional Array (W*H * Layers)
+	PX_RS_TEXTURE_TYPE_2DMS, // 2 Dimensional Multisample (W*H * Samples)
+	PX_RS_TEXTURE_TYPE_2DMSA, // 2 Dimensional Multisamle Array (W*H * Samples*Layers)
+
+	PX_RS_TEXTURE_TYPE_3D, // 3 Dimensional (W*H*D)
+	PX_RS_TEXTURE_TYPE_3DCUBE, // 3 Dimensional Cube (W*H * 6)
+	PX_RS_TEXTURE_TYPE_3DACUBE, // 3 Dimensional Cube Array (W*H * 6*Layers)
+} PX_TextureType;
+
+typedef enum {
+	PX_RS_TEXTURE_FILTER_NEAREST, // Nearest-neighbor filtering
+	PX_RS_TEXTURE_FILTER_NEAREST_MIPMAP_NEAREST, // Nearest filtering with nearest mipmap level
+	PX_RS_TEXTURE_FILTER_NEAREST_MIPMAP_LINEAR, // Nearest filtering with linear interpolation between mipmap levels
+
+	PX_RS_TEXTURE_FILTER_LINEAR, // Linear filtering
+	PX_RS_TEXTURE_FILTER_LINEAR_MIPMAP_NEAREST, // Linear filtering with nearest mipmap level
+	PX_RS_TEXTURE_FILTER_LINEAR_MIPMAP_LINEAR, // Linear filtering with linear interpolation between mipmap levels
+} PX_TextureFilter;
+
+typedef enum {
+	PX_RS_TEXTURE_ADDRESS_REPEAT, // Repeat texture when coordinates are outside [0,1]
+	PX_RS_TEXTURE_ADDRESS_MIRRORED_REPEAT, // Mirror texture when coordinates are outside [0,1]
+	PX_RS_TEXTURE_ADDRESS_CLAMP_TO_EDGE, // Clamp coordinates to the edge of the texture
+	PX_RS_TEXTURE_ADDRESS_CLAMP_TO_BORDER, // Use border color when coordinates are outside [0,1]
+} PX_TextureAddressMode;
+
+typedef struct {
+	PX_GPU_Handle handle;
+	PX_GPU_Handle sampler_handle;
+
+	PX_TextureFormat format;
+	PX_TextureType type;
+
+	u32 width;
+    u32 height;
+    u32 depth;
+
+    u32 layers;
+    u32 mip_levels;
+    u32 samples;
+} PX_Texture;
+
+typedef struct {
+	PX_GPU_Handle handle;
+
+	PX_TextureFilter min_filter;
+	PX_TextureFilter mag_filter;
+
+	PX_TextureAddressMode address_u;
+	PX_TextureAddressMode address_v;
+	PX_TextureAddressMode address_w;
+} PX_Sampler;
 
 typedef enum {
     PX_RS_PROPERTY_BOOL,
@@ -140,6 +270,9 @@ typedef struct {
 	float noise;
 	float cradius;
 
+	PX_Texture* texture;
+	PX_Scale2 texel_size;
+
 	PX_DropdownNode* root;
 
 	i64 hover_index;
@@ -152,12 +285,18 @@ typedef struct {
 	float blur; // NOTE: Unsupported as of now
 	float noise;
 	float cradius;
+
+	PX_Texture* texture;
+	PX_Scale2 texel_size;
 } PX_Panel;
 
 typedef struct {
 	PX_Color4 color;
 	float blur; // NOTE: Unsupported as of now
 	float noise;
+
+	PX_Texture* texture;
+	PX_Scale2 texel_size;
 } PX_Circle;
 
 typedef enum {
@@ -349,124 +488,6 @@ typedef struct {
 	void* window; // PX_Window*
 } PX_AnchorRect;
 
-typedef enum {
-	// Red Channel
-	PX_RS_TEXTURE_FORMAT_R8UNORM, // Red Channel only Normalized Unsigned Integer (8-bit)
-	PX_RS_TEXTURE_FORMAT_R8SNORM, // Red Channel only Normalized Signed Integer (8-bit)
-	PX_RS_TEXTURE_FORMAT_R8U, // Red Channel only Unsigned Integer (8-bit)
-	PX_RS_TEXTURE_FORMAT_R8I, // Red Channel only Signed Integer (8-bit)
-	PX_RS_TEXTURE_FORMAT_R16UNORM, // Red Channel only Normalized Unsigned Integer (16-bit)
-	PX_RS_TEXTURE_FORMAT_R16SNORM, // Red Channel only Normalized Signed Integer (16-bit)
-	PX_RS_TEXTURE_FORMAT_R16U, // Red Channel only Unsigned Integer (16-bit)
-	PX_RS_TEXTURE_FORMAT_R16I, // Red Channel only Signed Integer (16-bit)
-	PX_RS_TEXTURE_FORMAT_R16F, // Red Channel only Floating Point (16-bit)
-	PX_RS_TEXTURE_FORMAT_R32U, // Red Channel only Unsigned Integer (32-bit)
-	PX_RS_TEXTURE_FORMAT_R32I, // Red Channel only Signed Integer (32-bit)
-	PX_RS_TEXTURE_FORMAT_R32F, // Red Channel only Floating Point (32-bit)
-
-	// Red + Green Channel
-	PX_RS_TEXTURE_FORMAT_RG8UNORM, // Red and Green Channel only Normalized Unsigned Integer (8-bit)
-	PX_RS_TEXTURE_FORMAT_RG8SNORM, // Red and Green Channel only Normalized Signed Integer (8-bit)
-	PX_RS_TEXTURE_FORMAT_RG8U, // Red and Green Channel only Unsigned Integer (8-bit)
-	PX_RS_TEXTURE_FORMAT_RG8I, // Red and Green Channel only Signed Integer (8-bit)
-	PX_RS_TEXTURE_FORMAT_RG16UNORM, // Red and Green Channel only Normalized Unsigned Integer (16-bit)
-	PX_RS_TEXTURE_FORMAT_RG16SNORM, // Red and Green Channel only Normalized Signed Integer (16-bit)
-	PX_RS_TEXTURE_FORMAT_RG16U, // Red and Green Channel only Unsigned Integer (16-bit)
-	PX_RS_TEXTURE_FORMAT_RG16I, // Red and Green Channel only Signed Integer (16-bit)
-	PX_RS_TEXTURE_FORMAT_RG16F, // Red and Green Channel only Floating Point (16-bit)
-	PX_RS_TEXTURE_FORMAT_RG32U, // Red and Green Channel only Unsigned Integer (32-bit)
-	PX_RS_TEXTURE_FORMAT_RG32I, // Red and Green Channel only Signed Integer (32-bit)
-	PX_RS_TEXTURE_FORMAT_RG32F, // Red and Green Channel only Floating Point (32-bit)
-	
-	// Red + Green + Blue Channel
-	PX_RS_TEXTURE_FORMAT_RGB8UNORM, // Red, Green and Blue Channel only Normalized Unsigned Integer (8-bit)
-	PX_RS_TEXTURE_FORMAT_RGB8SNORM, // Red, Green and Blue Channel only Normalized Signed Integer (8-bit)
-	PX_RS_TEXTURE_FORMAT_RGB8U, // Red, Green and Blue Channel only Unsigned Integer (8-bit)
-	PX_RS_TEXTURE_FORMAT_RGB8I, // Red, Green and Blue Channel only Signed Integer (8-bit)
-	PX_RS_TEXTURE_FORMAT_RGB8sRGB, // Red, Green and Blue Channel only sRGB Encoded (8-bit)
-	PX_RS_TEXTURE_FORMAT_RGB16UNORM, // Red, Green and Blue Channel only Normalized Unsigned Integer (16-bit)
-	PX_RS_TEXTURE_FORMAT_RGB16SNORM, // Red, Green and Blue Channel only Normalized Signed Integer (16-bit)
-	PX_RS_TEXTURE_FORMAT_RGB16U, // Red, Green and Blue Channel only Unsigned Integer (16-bit)
-	PX_RS_TEXTURE_FORMAT_RGB16I, // Red, Green and Blue Channel only Signed Integer (16-bit)
-	PX_RS_TEXTURE_FORMAT_RGB16F, // Red, Green and Blue Channel only Floating Point (16-bit)
-	PX_RS_TEXTURE_FORMAT_RGB32U, // Red, Green and Blue Channel only Unsigned Integer (32-bit)
-	PX_RS_TEXTURE_FORMAT_RGB32I, // Red, Green and Blue Channel only Signed Integer (32-bit)
-	PX_RS_TEXTURE_FORMAT_RGB32F, // Red, Green and Blue Channel only Floating Point (32-bit)
-
-	// Red + Green + Blue + Alpha Channel
-	PX_RS_TEXTURE_FORMAT_RGBA8UNORM, // Red, Green, Blue and Alpha Channel only Normalized Unsigned Integer (8-bit)
-	PX_RS_TEXTURE_FORMAT_RGBA8SNORM, // Red, Green, Blue and Alpha Channel only Normalized Signed Integer (8-bit)
-	PX_RS_TEXTURE_FORMAT_RGBA8U, // Red, Green, Blue and Alpha Channel only Unsigned Integer (8-bit)
-	PX_RS_TEXTURE_FORMAT_RGBA8I, // Red, Green, Blue and Alpha Channel only Signed Integer (8-bit)
-	PX_RS_TEXTURE_FORMAT_RGBA8sRGB, // Red, Green, Blue and Alpha Channel only sRGB Encoded (8-bit)
-	PX_RS_TEXTURE_FORMAT_RGBA16UNORM, // Red, Green, Blue and Alpha Channel only Normalized Unsigned Integer (16-bit)
-	PX_RS_TEXTURE_FORMAT_RGBA16SNORM, // Red, Green, Blue and Alpha Channel only Normalized Signed Integer (16-bit)
-	PX_RS_TEXTURE_FORMAT_RGBA16U, // Red, Green, Blue and Alpha Channel only Unsigned Integer (16-bit)
-	PX_RS_TEXTURE_FORMAT_RGBA16I, // Red, Green, Blue and Alpha Channel only Signed Integer (16-bit)
-	PX_RS_TEXTURE_FORMAT_RGBA16F, // Red, Green, Blue and Alpha Channel only Floating Point (16-bit)
-	PX_RS_TEXTURE_FORMAT_RGBA32U, // Red, Green, Blue and Alpha Channel only Unsigned Integer (32-bit)
-	PX_RS_TEXTURE_FORMAT_RGBA32I, // Red, Green, Blue and Alpha Channel only Signed Integer (32-bit)
-	PX_RS_TEXTURE_FORMAT_RGBA32F, // Red, Green, Blue and Alpha Channel only Floating Point (32-bit)
-} PX_TextureFormat;
-
-typedef enum {
-	PX_RS_TEXTURE_TYPE_1D = 0x0, // 1 Dimensional (W)
-	PX_RS_TEXTURE_TYPE_1DA, // 1 Dimensional Array (W * Layers)
-
-	PX_RS_TEXTURE_TYPE_2D, // 2 Dimensional (W*H)
-	PX_RS_TEXTURE_TYPE_2DA, // 2 Dimensional Array (W*H * Layers)
-	PX_RS_TEXTURE_TYPE_2DMS, // 2 Dimensional Multisample (W*H * Samples)
-	PX_RS_TEXTURE_TYPE_2DMSA, // 2 Dimensional Multisamle Array (W*H * Samples*Layers)
-
-	PX_RS_TEXTURE_TYPE_3D, // 3 Dimensional (W*H*D)
-	PX_RS_TEXTURE_TYPE_3DCUBE, // 3 Dimensional Cube (W*H * 6)
-	PX_RS_TEXTURE_TYPE_3DACUBE, // 3 Dimensional Cube Array (W*H * 6*Layers)
-} PX_TextureType;
-
-typedef enum {
-	PX_RS_TEXTURE_FILTER_NEAREST, // Nearest-neighbor filtering
-	PX_RS_TEXTURE_FILTER_NEAREST_MIPMAP_NEAREST, // Nearest filtering with nearest mipmap level
-	PX_RS_TEXTURE_FILTER_NEAREST_MIPMAP_LINEAR, // Nearest filtering with linear interpolation between mipmap levels
-
-	PX_RS_TEXTURE_FILTER_LINEAR, // Linear filtering
-	PX_RS_TEXTURE_FILTER_LINEAR_MIPMAP_NEAREST, // Linear filtering with nearest mipmap level
-	PX_RS_TEXTURE_FILTER_LINEAR_MIPMAP_LINEAR, // Linear filtering with linear interpolation between mipmap levels
-} PX_TextureFilter;
-
-typedef enum {
-	PX_RS_TEXTURE_ADDRESS_REPEAT, // Repeat texture when coordinates are outside [0,1]
-	PX_RS_TEXTURE_ADDRESS_MIRRORED_REPEAT, // Mirror texture when coordinates are outside [0,1]
-	PX_RS_TEXTURE_ADDRESS_CLAMP_TO_EDGE, // Clamp coordinates to the edge of the texture
-	PX_RS_TEXTURE_ADDRESS_CLAMP_TO_BORDER, // Use border color when coordinates are outside [0,1]
-} PX_TextureAddressMode;
-
-typedef struct {
-	PX_GPU_Handle handle;
-	PX_GPU_Handle sampler_handle;
-
-	PX_TextureFormat format;
-	PX_TextureType type;
-
-	u32 width;
-    u32 height;
-    u32 depth;
-
-    u32 layers;
-    u32 mip_levels;
-    u32 samples;
-} PX_Texture;
-
-typedef struct {
-	PX_GPU_Handle handle;
-
-	PX_TextureFilter min_filter;
-	PX_TextureFilter mag_filter;
-
-	PX_TextureAddressMode address_u;
-	PX_TextureAddressMode address_v;
-	PX_TextureAddressMode address_w;
-} PX_Sampler;
-
 // Window Structures related to Rendering
 typedef struct {
 	void* ictx;
@@ -490,39 +511,39 @@ typedef struct {
 } PX_WContext;
 
 // Core
-__PFUNC t_err_codes px_rs_init(PX_WContext* ctx); // Initialize Base Rendering Engine
-__PFUNC t_err_codes px_rs_init_3d(PX_AnchorRect viewport); // Initialize 3D Rendering Engine
-__PFUNC t_err_codes px_rs_init_2d(PX_AnchorRect viewport); // Initialize UI Rendering Engine
-__PFUNC void px_rs_shutdown_2d(void); // Shutdown UI Rendering Engine
-__PFUNC void px_rs_shutdown_3d(void); // Shutdown 3D Rendering Engine
-__PFUNC void px_rs_shutdown(void); // Shutdown All Rendering Engines
-__PFUNC void px_rs_frame_start(void);// Start Frame
-__PFUNC void px_rs_frame_end(void); // End Frame
-__PFUNC void px_rs_2d_frame_update(void); // Update Frame for UI Rendering Engine
-__PFUNC void px_rs_3d_frame_update(void); // Update Frame for 3D Rendering Engine
-__PFUNC void px_rs_frame_update(void); // Update Frame for All Rendering Engines
-__PFUNC void px_rs_2d_resize(PX_AnchorRect viewport); // Resize Viewport for UI Rendering Engine
-__PFUNC void px_rs_3d_resize(PX_AnchorRect viewport); // Resize Viewport for 3D Rendering Engine
-__PFUNC void px_rs_update_scene_cam_3d(PX_Vector2 mdelta, PX_EKeycodes key); // Updates the 3D Scene Camera
-__PFUNC void px_rs_update_scene_cam_2d(PX_Vector2 mdelta, PX_EKeycodes key); // Update the 2D Scene Camera
-__PFUNC void px_rs_config_scene_cam_3d(float mouse_sensitivity, float speed); // Configurate 3D Scene Camera
-__PFUNC void px_rs_config_scene_cam_2d(float speed); // Configurate 2D Scene Camera
-__PFUNC t_err_codes px_rs_draw_panel(PX_AnchorRect local_viewport, PX_Transform2 transform, PX_Panel panel, PX_GPU_Handle tex, PX_Scale2 texel_size, bool fixed_on_screen); // Draw a UI Panel
-__PFUNC t_err_codes px_rs_draw_circle(PX_AnchorRect local_viewport, PX_Transform2 transform, PX_Circle circle, PX_GPU_Handle tex, PX_Scale2 texel_size, bool fixed_on_screen); // Draw a UI Circle
-__PFUNC int px_rs_text_width(struct PX_Font* font, const char* text, float pixel_height); // Get Final Width of UI Text on Screen without Drawing it
-__PFUNC t_err_codes px_rs_render_text(const char* text, float pixel_height, PX_AnchorRect local_viewport, PX_Vector2 pos, PX_Color4 color, struct PX_Font* font); // Render UI Text on Screen
-__PFUNC t_err_codes px_rs_draw_line(PX_AnchorRect local_viewport, PX_Vector2 start, PX_Vector2 end, float thickness, PX_Color4 color); // Draw a UI Line on Screen
-__PFUNC t_err_codes px_rs_draw_dropdown(PX_AnchorRect local_viewport, PX_Dropdown* dd); // Draw a UI Dropdown on Screen
-__PFUNC t_err_codes px_rs_draw_editor_objects_3d(PX_Scene_3D* scene); // Draw 3D Editor Objects in Viewport
-__PFUNC t_err_codes px_rs_draw_scene_3d(PX_Scene_3D* scene); // Draw all 3D Objects in Viewport
-__PFUNC t_err_codes px_rs_draw_editor_objects_2d(PX_AnchorRect local_viewport, PX_Scene_2D* scene); // Draw 2D Editor Objects on Screen
-__PFUNC t_err_codes px_rs_draw_scene_2d(PX_AnchorRect local_viewport, PX_Scene_2D* scene); // Draw all 2D Objects on Screen
-__PFUNC void px_rs_handle_mouse_move(PX_Vector2 mpos, bool _2d); // Handle Mouse Movement for Events and more
-__PFUNC t_err_codes px_rs_change_backend(PX_GPU_Backend new_backend); // Change GPU API Backend
+__PFUNC_RENDERING_SYS t_err_codes px_rs_init(PX_WContext* ctx); // Initialize Base Rendering Engine
+__PFUNC_RENDERING_SYS t_err_codes px_rs_init_3d(PX_AnchorRect viewport); // Initialize 3D Rendering Engine
+__PFUNC_RENDERING_SYS t_err_codes px_rs_init_2d(PX_AnchorRect viewport); // Initialize UI Rendering Engine
+__PFUNC_RENDERING_SYS void px_rs_shutdown_2d(void); // Shutdown UI Rendering Engine
+__PFUNC_RENDERING_SYS void px_rs_shutdown_3d(void); // Shutdown 3D Rendering Engine
+__PFUNC_RENDERING_SYS void px_rs_shutdown(void); // Shutdown All Rendering Engines
+__PFUNC_RENDERING_SYS void px_rs_frame_start(void);// Start Frame
+__PFUNC_RENDERING_SYS void px_rs_frame_end(void); // End Frame
+__PFUNC_RENDERING_SYS void px_rs_2d_frame_update(void); // Update Frame for UI Rendering Engine
+__PFUNC_RENDERING_SYS void px_rs_3d_frame_update(void); // Update Frame for 3D Rendering Engine
+__PFUNC_RENDERING_SYS void px_rs_frame_update(void); // Update Frame for All Rendering Engines
+__PFUNC_RENDERING_SYS void px_rs_2d_resize(PX_AnchorRect viewport); // Resize Viewport for UI Rendering Engine
+__PFUNC_RENDERING_SYS void px_rs_3d_resize(PX_AnchorRect viewport); // Resize Viewport for 3D Rendering Engine
+__PFUNC_RENDERING_SYS void px_rs_update_scene_cam_3d(PX_Vector2 mdelta, PX_EKeycodes key); // Updates the 3D Scene Camera
+__PFUNC_RENDERING_SYS void px_rs_update_scene_cam_2d(PX_Vector2 mdelta, PX_EKeycodes key); // Update the 2D Scene Camera
+__PFUNC_RENDERING_SYS void px_rs_config_scene_cam_3d(float mouse_sensitivity, float speed); // Configurate 3D Scene Camera
+__PFUNC_RENDERING_SYS void px_rs_config_scene_cam_2d(float speed); // Configurate 2D Scene Camera
+__PFUNC_RENDERING_SYS t_err_codes px_rs_draw_panel(PX_AnchorRect local_viewport, PX_Transform2 transform, PX_Panel panel, bool fixed_on_screen); // Draw a UI Panel
+__PFUNC_RENDERING_SYS t_err_codes px_rs_draw_circle(PX_AnchorRect local_viewport, PX_Transform2 transform, PX_Circle circle, bool fixed_on_screen); // Draw a UI Circle (If the scale w/h differ, circle+rectangle shapes will be allowed to form)
+__PFUNC_RENDERING_SYS int px_rs_text_width(struct PX_Font* font, const char* text, float pixel_height); // Get Final Width of UI Text on Screen without Drawing it
+__PFUNC_RENDERING_SYS t_err_codes px_rs_render_text(const char* text, float pixel_height, PX_AnchorRect local_viewport, PX_Vector2 pos, PX_Color4 color, struct PX_Font* font); // Render UI Text on Screen
+__PFUNC_RENDERING_SYS t_err_codes px_rs_draw_line(PX_AnchorRect local_viewport, PX_Vector2 start, PX_Vector2 end, float thickness, PX_Color4 color); // Draw a UI Line on Screen
+__PFUNC_RENDERING_SYS t_err_codes px_rs_draw_dropdown(PX_AnchorRect local_viewport, PX_Dropdown* dd); // Draw a UI Dropdown on Screen
+__PFUNC_RENDERING_SYS t_err_codes px_rs_draw_editor_objects_3d(PX_Scene_3D* scene); // Draw 3D Editor Objects in Viewport
+__PFUNC_RENDERING_SYS t_err_codes px_rs_draw_scene_3d(PX_Scene_3D* scene); // Draw all 3D Objects in Viewport
+__PFUNC_RENDERING_SYS t_err_codes px_rs_draw_editor_objects_2d(PX_AnchorRect local_viewport, PX_Scene_2D* scene); // Draw 2D Editor Objects on Screen
+__PFUNC_RENDERING_SYS t_err_codes px_rs_draw_scene_2d(PX_AnchorRect local_viewport, PX_Scene_2D* scene); // Draw all 2D Objects on Screen
+__PFUNC_RENDERING_SYS void px_rs_handle_mouse_move(PX_Vector2 mpos, bool _2d); // Handle Mouse Movement for Events and more
+__PFUNC_RENDERING_SYS t_err_codes px_rs_change_backend(PX_GPU_Backend new_backend); // Change GPU API Backend
 
 // Extra
-__PFUNC t_err_codes px_rs_create_texture(PX_Texture* texture); // Create the desired texture
-__PFUNC t_err_codes px_rs_upload_texture(PX_Texture* texture, PX_TextureFormat source_format, u32 mip_level, const void* data); // Upload data to a created texture
-__PFUNC t_err_codes px_rs_set_sampler(PX_Texture* texture, PX_Sampler* sampler); // Sets the desired sampler state for a texture
-__PFUNC void px_rs_destroy_texture(PX_Texture* texture); // Destroys a created texture
-__PFUNC void px_rs_destroy_sampler(PX_Sampler* sampler); // Destroys a created sampler
+__PFUNC_RENDERING_SYS t_err_codes px_rs_create_texture(PX_Texture* texture); // Create the desired texture
+__PFUNC_RENDERING_SYS t_err_codes px_rs_upload_texture(PX_Texture* texture, PX_TextureFormat source_format, u32 mip_level, const void* data); // Upload data to a created texture
+__PFUNC_RENDERING_SYS t_err_codes px_rs_set_sampler(PX_Texture* texture, PX_Sampler* sampler); // Sets the desired sampler state for a texture
+__PFUNC_RENDERING_SYS void px_rs_destroy_texture(PX_Texture* texture); // Destroys a created texture
+__PFUNC_RENDERING_SYS void px_rs_destroy_sampler(PX_Sampler* sampler); // Destroys a created sampler

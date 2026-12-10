@@ -1,8 +1,6 @@
 #include <pstdlib.h>
 #include <pio.h>
 
-#include <func-export.h>
-
 #include <rendering-sys.h>
 #include <font.h>
 #include <loaders/sdf-loader.h>
@@ -11,7 +9,7 @@
 #include <external/cJSON.h>
 #include <external/stb_image.h>
 
-__PFUNC PX_Font* px_font_load(const char* path) {
+__PFUNC_RENDERING_SYS PX_Font* px_font_load(const char* path) {
     PX_Font* font = zalloc(sizeof(PX_Font));
     if (!font) return NULL;
 
@@ -34,7 +32,7 @@ __PFUNC PX_Font* px_font_load(const char* path) {
     return font;
 }
 
-__PFUNC void px_font_destroy(PX_Font* font) {
+__PFUNC_RENDERING_SYS void px_font_destroy(PX_Font* font) {
     if (!font) return;
 
     if (font->backend == PX_FONT_BACKEND_SDF) {
@@ -68,7 +66,7 @@ static char* read_file(const char* path) {
     return src;
 }
 
-__PFUNC t_err_codes px_sdf_build_font(const char* input_json, const char* output_psdf, const PX_SDFBuildDesc* desc) {
+__PFUNC_RENDERING_SYS t_err_codes px_sdf_build_font(const char* input_json, const char* output_psdf, const PX_SDFBuildDesc* desc) {
     char* json_text = read_file(input_json);
     if (!json_text) return ERR_COULD_NOT_OPEN_FILE;
 

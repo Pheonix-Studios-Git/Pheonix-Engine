@@ -1,8 +1,6 @@
 #include <pstdlib.h>
 #include <pio.h>
 
-#include <func-export.h>
-
 #include <utils.h>
 #include <pheonix-engine.h>
 #include <window-sys.h>
@@ -38,7 +36,8 @@ static void handle_create_2d_panel(void) {
 		.color = white_color,
 		.blur = 0.0f,
 		.cradius = 0.0f,
-		.noise = 0.0f
+		.noise = 0.0f,
+		.texture = NULL,
 	};
 
 	// Connect Properties
@@ -100,7 +99,8 @@ static void handle_create_2d_circle(void) {
 	*circle = (PX_Circle){
 		.color = white_color,
 		.blur = 0.0f,
-		.noise = 0.0f
+		.noise = 0.0f,
+		.texture = NULL,
 	};
 
 	// Connect Properties
@@ -148,11 +148,11 @@ static void handle_create_2d_circle(void) {
 	if (final_obj) p_name->data = &final_obj->name;
 }
 
-__PFUNC void scene_context_panel_evs_init(void) {
+__PFUNC_EVENT_SYS void scene_context_panel_evs_init(void) {
 	return;
 }
 
-__PFUNC void scene_context_panel_evs_handle_events(PX_DropdownNode* node, void* identifier) {
+__PFUNC_EVENT_SYS void scene_context_panel_evs_handle_events(PX_DropdownNode* node, void* identifier) {
 	if (!node || !identifier) return;
 	
     switch (*(usize_t*)identifier) {

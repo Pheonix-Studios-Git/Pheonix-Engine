@@ -768,16 +768,17 @@ static t_err_codes win32_swap_buffers(PX_Window* win) {
 }
 
 static char* win32_open_file_selector_dialog(void) {
-    const char* file = tinyfd_openFileDialog("Select File", "", 0, NULL, NULL, 0);
-    if (!file) return NULL;
+	return NULL;
+    // const char* file = tinyfd_openFileDialog("Select File", "", 0, NULL, NULL, 0);
+    // if (!file) return NULL;
     
-    usize_t sz = strlen(file);
-    char* f = (char*)alloc(sz + 1);
-	if (!f) return NULL;
+    // usize_t sz = strlen(file);
+    // char* f = (char*)alloc(sz + 1);
+	// if (!f) return NULL;
 
-    copybuf(f, file, sz);
-    f[sz] = '\0';
-    return f;
+    // copybuf(f, file, sz);
+    // f[sz] = '\0';
+    // return f;
 }
 
 static t_err_codes win32_set_mouse_locked(PX_Window* win, bool locked) {

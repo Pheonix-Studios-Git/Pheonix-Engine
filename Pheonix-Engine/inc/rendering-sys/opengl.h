@@ -3,6 +3,8 @@
 #include <rendering-sys.h>
 #include <font.h>
 
+#include <err-codes.h>
+
 #define PX_RS_OPENGL_PROFILE_COMPATIBILITY
 #define PX_RS_OPENGL_MAJ_VERSION 4
 #define PX_RS_OPENGL_MIN_VERSION 5

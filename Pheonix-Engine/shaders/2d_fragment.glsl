@@ -1,10 +1,11 @@
 #version 120
 
 uniform sampler2D u_texture;
-uniform float u_corner_radius;
 uniform vec2 u_texel_size;
-uniform float u_noise;
 uniform vec2 u_size;
+uniform float u_corner_radius;
+uniform float u_noise;
+
 uniform bool u_is_circle;
 
 varying vec2 v_uv;
@@ -29,7 +30,7 @@ void main() {
 		d = rounded_rect(p, u_size * 0.5, u_corner_radius);
 	}
 
-    float aa = fwidth(d);
+    float aa = max(fwidth(d), 0.5);
     float alpha = 1.0 - smoothstep(0.0, aa, d);
     if (alpha <= 0.0) discard;
 

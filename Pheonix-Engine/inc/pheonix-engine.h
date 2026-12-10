@@ -7,9 +7,20 @@
 	#include <windows.h>
 	
 	#define PX_OS_PATH_SLASH "\\"
+	
+	#ifdef __PEBUILD_CORE
+		#ifndef __PFUNC_CORE
+			#define __PFUNC_CORE __declspec(dllexport)
+		#endif
+	#else
+		#ifndef __PFUNC_CORE
+			#define __PFUNC_CORE __declspec(dllimport)
+		#endif
+	#endif
 
-	extern HINSTANCE g_main_hinstance;
+	__PFUNC_CORE extern HINSTANCE g_main_hinstance;
 #else
+	#define __PFUNC_CORE
 	#define PX_OS_PATH_SLASH "/"
 #endif
 
@@ -19,19 +30,19 @@
 #include <rendering-sys.h>
 #include <window-sys.h>
 
-extern const PX_Color4 engine_2d_theme_dark_text_color;
-extern const PX_Color4 engine_2d_theme_dark_text_hover_color;
-extern const PX_Color4 engine_2d_theme_dark_panel_color1;
-extern const float engine_2d_theme_dark_cradius;
-extern const float engine_2d_theme_dark_noise;
+__PFUNC_CORE extern const PX_Color4 engine_2d_theme_dark_text_color;
+__PFUNC_CORE extern const PX_Color4 engine_2d_theme_dark_text_hover_color;
+__PFUNC_CORE extern const PX_Color4 engine_2d_theme_dark_panel_color1;
+__PFUNC_CORE extern const float engine_2d_theme_dark_cradius;
+__PFUNC_CORE extern const float engine_2d_theme_dark_noise;
 
-extern PX_Scene_3D engine_3drenderer_main_scene;
-extern PX_Scene_2D engine_2drenderer_main_scene;
-extern PX_Window engine_window_main;
+__PFUNC_CORE extern PX_Scene_3D engine_3drenderer_main_scene;
+__PFUNC_CORE extern PX_Scene_2D engine_2drenderer_main_scene;
+__PFUNC_CORE extern PX_Window engine_window_main;
 
-extern char* engine_exec_path;
+__PFUNC_CORE extern char* engine_exec_path;
 
-void enginef_deinit_3drenderer_main_scene(void);
-void enginef_deinit_2drenderer_main_scene(void);
-void enginef_init_3drenderer_main_scene(void);
-void enginef_init_2drenderer_main_scene(void);
+__PFUNC_CORE void enginef_deinit_3drenderer_main_scene(void);
+__PFUNC_CORE void enginef_deinit_2drenderer_main_scene(void);
+__PFUNC_CORE void enginef_init_3drenderer_main_scene(void);
+__PFUNC_CORE void enginef_init_2drenderer_main_scene(void);

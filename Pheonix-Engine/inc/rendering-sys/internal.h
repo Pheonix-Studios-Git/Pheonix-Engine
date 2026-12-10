@@ -153,5 +153,5 @@ extern struct scene_cam_2d gscene_cam_2d;
 extern struct batch_sys_2d* gr_batch_2d;
 extern struct batch_sys_3d* gr_batch_3d;
 
-void px_rs_internal_push_batch_3d(struct batch_3d* b);
-void px_rs_internal_push_batch_2d(struct batch_2d* b);
+__PFUNC_RENDERING_SYS void px_rs_internal_push_batch_3d(struct batch_3d* b);
+__PFUNC_RENDERING_SYS void px_rs_internal_push_batch_2d(struct batch_2d* b);

@@ -1,8 +1,20 @@
 #pragma once
 
-#include <pstdlib.h>
+#ifdef _WIN32
+	#ifdef __PEBUILD_RENDERING_SYS
+		#ifndef __PFUNC_RENDERING_SYS
+			#define __PFUNC_RENDERING_SYS __declspec(dllexport)
+		#endif
+	#else
+		#ifndef __PFUNC_RENDERING_SYS
+			#define __PFUNC_RENDERING_SYS __declspec(dllimport)
+		#endif
+	#endif
+#elif !defined(__PFUNC_RENDERING_SYS)
+	#define __PFUNC_RENDERING_SYS
+#endif
 
-#include <func-export.h>
+#include <pstdlib.h>
 #include <err-codes.h>
 
 typedef enum {
@@ -43,7 +55,7 @@ typedef struct {
     bool ascii_only; // true = 32–126
 } PX_SDFBuildDesc;
 
-__PFUNC PX_Font* px_font_load(const char* path);
-__PFUNC void px_font_destroy(PX_Font* font);
-__PFUNC t_err_codes px_sdf_build_font(const char* input_json, const char* output_psdf, const PX_SDFBuildDesc* desc);
+__PFUNC_RENDERING_SYS PX_Font* px_font_load(const char* path);
+__PFUNC_RENDERING_SYS void px_font_destroy(PX_Font* font);
+__PFUNC_RENDERING_SYS t_err_codes px_sdf_build_font(const char* input_json, const char* output_psdf, const PX_SDFBuildDesc* desc);
 

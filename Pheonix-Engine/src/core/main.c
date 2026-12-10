@@ -8,6 +8,8 @@
 #include <err-codes.h>
 #include <window-sys.h>
 #include <event-sys.h>
+#include <event-sys/menu-events.h>
+#include <event-sys/scene_context_panel_events.h>
 #include <rendering-sys.h>
 #include <font.h>
 #include <editor.h>

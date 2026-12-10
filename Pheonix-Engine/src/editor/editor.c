@@ -68,7 +68,7 @@ static t_err_codes editor_init_state(char* proj_name, PX_EditorMode base_mode) {
     return ERR_SUCCESS;
 }
 
-t_err_codes editor_new_project(PX_Scene_3D* cScene3D, PX_Scene_2D* cScene2D, char* proj_name, PX_EditorMode base_mode) {
+__PFUNC_EDITOR t_err_codes editor_new_project(PX_Scene_3D* cScene3D, PX_Scene_2D* cScene2D, char* proj_name, PX_EditorMode base_mode) {
 	if (!cScene3D && base_mode == PX_EDITOR_MODE_3D) return editor_init_state(proj_name, base_mode);
 	if (cScene3D) {
 		cScene3D->active_object = NULL;
@@ -88,7 +88,7 @@ t_err_codes editor_new_project(PX_Scene_3D* cScene3D, PX_Scene_2D* cScene2D, cha
 	return editor_init_state(proj_name, base_mode);
 }
 
-PX_EditorState* editor_get_state(void) {
+__PFUNC_EDITOR PX_EditorState* editor_get_state(void) {
     return state;
 }
 
@@ -432,14 +432,15 @@ static int editor_click_object_2d(PX_Scene_2D* scene, PX_Vector2 mpos, PX_2D_Obj
     return current_y;
 }
 
-void editor_draw_scene_panel(PX_AnchorRect local_viewport, PX_Vector2 mpos, PX_Transform2 transform, PX_Color4 iline_color, PX_Color4 text_color, PX_Color4 color, PX_Color4 Hcolor, float noise, float cradius, PX_Font* font, float font_size, int xspacing, int yspacing) {
+__PFUNC_EDITOR void editor_draw_scene_panel(PX_AnchorRect local_viewport, PX_Vector2 mpos, PX_Transform2 transform, PX_Color4 iline_color, PX_Color4 text_color, PX_Color4 color, PX_Color4 Hcolor, float noise, float cradius, PX_Font* font, float font_size, int xspacing, int yspacing) {
 	PX_Panel panel = {
 		.color = color,
 		.noise = noise,
 		.cradius = cradius,
-		.blur = 0.0f
+		.blur = 0.0f,
+		.texture = NULL
 	};
-	px_rs_draw_panel(local_viewport, transform, panel, PX_RS_GPU_INVALID_HANDLE, (PX_Scale2){0}, true);
+	px_rs_draw_panel(local_viewport, transform, panel, true);
 
     int x = transform.pos.x + 16;
     int y = transform.pos.y + 24;
@@ -504,7 +505,7 @@ void editor_draw_scene_panel(PX_AnchorRect local_viewport, PX_Vector2 mpos, PX_T
 	}
 }
 
-void editor_click_scene_panel(PX_Vector2 mpos, PX_Transform2 transform, PX_Font* font, float font_size, int xspacing, int yspacing) {
+__PFUNC_EDITOR void editor_click_scene_panel(PX_Vector2 mpos, PX_Transform2 transform, PX_Font* font, float font_size, int xspacing, int yspacing) {
     int x = transform.pos.x + 16;
     int y = transform.pos.y + 24;
 
@@ -654,7 +655,8 @@ static void editor_draw_properties(PX_Property* p, PX_AnchorRect lvt, PX_Transfo
 						.blur = 0.0f,
 						.color = (PX_Color4){(float)0x0, (float)0x0, (float)0x0, (float)0xFF},
 						.cradius = 5.0f,
-						.noise = 0.0f
+						.noise = 0.0f,
+						.texture = NULL
 					}
 				};
 			
@@ -706,7 +708,8 @@ static void editor_draw_properties(PX_Property* p, PX_AnchorRect lvt, PX_Transfo
 						.blur = 0.0f,
 						.color = (PX_Color4){(float)0x0, (float)0x0, (float)0x0, (float)0xFF},
 						.cradius = 5.0f,
-						.noise = 0.0f
+						.noise = 0.0f,
+						.texture = NULL
 					}
 				};
 			
@@ -735,15 +738,16 @@ static void editor_draw_properties(PX_Property* p, PX_AnchorRect lvt, PX_Transfo
 	if (p->next) editor_draw_properties(p->next, lvt, container, mpos, cpos, font, font_size, text_color);
 }
 
-void editor_draw_properties_panel(PX_AnchorRect local_viewport, PX_Vector2 mpos, PX_Transform2 transform, PX_Color4 text_color, PX_Color4 color, PX_Color4 Hcolor, float noise, float cradius, PX_Font* font, float font_size) {
+__PFUNC_EDITOR void editor_draw_properties_panel(PX_AnchorRect local_viewport, PX_Vector2 mpos, PX_Transform2 transform, PX_Color4 text_color, PX_Color4 color, PX_Color4 Hcolor, float noise, float cradius, PX_Font* font, float font_size) {
 	(void)Hcolor;
 	PX_Panel panel = {
 		.color = color,
 		.blur = 0.0f,
 		.cradius = cradius,
-		.noise = noise
+		.noise = noise,
+		.texture = NULL
 	};
-	px_rs_draw_panel(local_viewport, transform, panel, PX_RS_GPU_INVALID_HANDLE, (PX_Scale2){0}, true);
+	px_rs_draw_panel(local_viewport, transform, panel, true);
 
 	switch (state->current_mode) {
 		case PX_EDITOR_MODE_3D: {

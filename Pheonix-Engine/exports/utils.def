@@ -1,0 +1,14 @@
+; Windows Import Library file
+
+LIBRARY utils.dll
+EXPORTS
+	px_util_strdup
+	px_util_convert_anchor_to_transform
+	px_util_convert_transform_to_anchor
+	px_util_dropdown_node_create
+	px_util_dropdown_node_destroy
+	px_util_dropdown_destroy
+	px_util_property_add
+	px_util_destroy_properties
+	px_util_ekeycode_to_char
+	px_util_get_exec_path

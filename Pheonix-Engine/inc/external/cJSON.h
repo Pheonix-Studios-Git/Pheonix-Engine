@@ -25,7 +25,7 @@
 
 #include <pstdlib.h>
 
-#ifdef __PEBUILD
+#ifdef __PEBUILD_EXTERNAL
 	#define CJSON_EXPORT_SYMBOLS
 #else
 	#define CJSON_IMPORT_SYMBOLS

@@ -54,8 +54,9 @@ struct gladGLversionStruct {
 
 typedef void* (* GLADloadproc)(const char *name);
 
-#ifdef __PEBUILD
+#ifdef __PEBUILD_EXTERNAL
 	#define GLAD_GLAPI_EXPORT
+	#define GLAD_GLAPI_EXPORT_BUILD
 #endif
 
 #ifndef GLAPI

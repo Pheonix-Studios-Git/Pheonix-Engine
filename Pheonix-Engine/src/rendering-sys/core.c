@@ -1,8 +1,6 @@
 #include <pstdlib.h>
 #include <pio.h>
 
-#include <func-export.h>
-
 #include <cglm/cglm.h>
 
 #include <decoders/unicode.h>
@@ -625,7 +623,7 @@ static PX_GPU_Handle get_blank_tex(void) {
 	}
 }
 
-__PFUNC t_err_codes px_rs_init(PX_WContext* ctx) {
+__PFUNC_RENDERING_SYS t_err_codes px_rs_init(PX_WContext* ctx) {
 	t_err_codes code = ERR_FAILURE;
 	switch (current_backend) {
 		case PX_RS_GPU_BACKEND_OPENGL: code = px_rs_gl_init(ctx); break;
@@ -637,7 +635,7 @@ __PFUNC t_err_codes px_rs_init(PX_WContext* ctx) {
 	return code;
 }
 
-__PFUNC t_err_codes px_rs_init_3d(PX_AnchorRect viewport) {
+__PFUNC_RENDERING_SYS t_err_codes px_rs_init_3d(PX_AnchorRect viewport) {
 	viewport_3d = viewport;
 
 	gr_batch_3d->vertex_capacity = MAX_VERTEX_COUNT;
@@ -673,7 +671,7 @@ __PFUNC t_err_codes px_rs_init_3d(PX_AnchorRect viewport) {
 	return code;
 }
 
-__PFUNC t_err_codes px_rs_init_2d(PX_AnchorRect viewport) {
+__PFUNC_RENDERING_SYS t_err_codes px_rs_init_2d(PX_AnchorRect viewport) {
 	viewport_2d = viewport;
 
 	gr_batch_2d->vertex_capacity = MAX_VERTEX_COUNT;
@@ -698,7 +696,7 @@ __PFUNC t_err_codes px_rs_init_2d(PX_AnchorRect viewport) {
 	return code;
 }
 
-__PFUNC void px_rs_shutdown_2d(void) {
+__PFUNC_RENDERING_SYS void px_rs_shutdown_2d(void) {
 	switch (current_backend) {
 		case PX_RS_GPU_BACKEND_OPENGL: px_rs_gl_shutdown_2d(); break;
 		case PX_RS_GPU_BACKEND_VULKAN: px_rs_vk_shutdown_2d(); break;
@@ -706,7 +704,7 @@ __PFUNC void px_rs_shutdown_2d(void) {
 	}
 }
 
-__PFUNC void px_rs_shutdown_3d(void) {
+__PFUNC_RENDERING_SYS void px_rs_shutdown_3d(void) {
 	switch (current_backend) {
 		case PX_RS_GPU_BACKEND_OPENGL: px_rs_gl_shutdown_3d(); break;
 		case PX_RS_GPU_BACKEND_VULKAN: px_rs_vk_shutdown_3d(); break;
@@ -714,7 +712,7 @@ __PFUNC void px_rs_shutdown_3d(void) {
 	}
 }
 
-__PFUNC void px_rs_shutdown(void) {
+__PFUNC_RENDERING_SYS void px_rs_shutdown(void) {
 	switch (current_backend) {
 		case PX_RS_GPU_BACKEND_OPENGL: px_rs_gl_shutdown(); break;
 		case PX_RS_GPU_BACKEND_VULKAN: px_rs_vk_shutdown(); break;
@@ -727,7 +725,7 @@ __PFUNC void px_rs_shutdown(void) {
 	backend_initialized = false;
 }
 
-__PFUNC void px_rs_frame_start(void) {
+__PFUNC_RENDERING_SYS void px_rs_frame_start(void) {
 	gr_batch_2d->vertex_count = 0;
     gr_batch_2d->batch_count = 0;
     
@@ -742,7 +740,7 @@ __PFUNC void px_rs_frame_start(void) {
 	}
 }
 
-__PFUNC void px_rs_frame_end(void) {
+__PFUNC_RENDERING_SYS void px_rs_frame_end(void) {
 	switch (current_backend) {
 		case PX_RS_GPU_BACKEND_OPENGL: px_rs_gl_frame_end(); break;
 		case PX_RS_GPU_BACKEND_VULKAN: px_rs_vk_frame_end(); break;
@@ -750,7 +748,7 @@ __PFUNC void px_rs_frame_end(void) {
 	}
 }
 
-__PFUNC void px_rs_2d_frame_update(void) {
+__PFUNC_RENDERING_SYS void px_rs_2d_frame_update(void) {
 	switch (current_backend) {
 		case PX_RS_GPU_BACKEND_OPENGL: px_rs_gl_2d_frame_update(); break;
 		case PX_RS_GPU_BACKEND_VULKAN: px_rs_vk_2d_frame_update(); break;
@@ -758,7 +756,7 @@ __PFUNC void px_rs_2d_frame_update(void) {
 	}
 }
 
-__PFUNC void px_rs_3d_frame_update(void) {
+__PFUNC_RENDERING_SYS void px_rs_3d_frame_update(void) {
 	switch (current_backend) {
 		case PX_RS_GPU_BACKEND_OPENGL: px_rs_gl_3d_frame_update(); break;
 		case PX_RS_GPU_BACKEND_VULKAN: px_rs_vk_3d_frame_update(); break;
@@ -766,7 +764,7 @@ __PFUNC void px_rs_3d_frame_update(void) {
 	}
 }
 
-__PFUNC void px_rs_frame_update(void) {
+__PFUNC_RENDERING_SYS void px_rs_frame_update(void) {
 	switch (current_backend) {
 		case PX_RS_GPU_BACKEND_OPENGL: px_rs_gl_frame_update(); break;
 		case PX_RS_GPU_BACKEND_VULKAN: px_rs_vk_frame_update(); break;
@@ -774,7 +772,7 @@ __PFUNC void px_rs_frame_update(void) {
 	}
 }
 
-__PFUNC void px_rs_2d_resize(PX_AnchorRect viewport) {
+__PFUNC_RENDERING_SYS void px_rs_2d_resize(PX_AnchorRect viewport) {
 	viewport_2d = viewport;
 
 	switch (current_backend) {
@@ -784,7 +782,7 @@ __PFUNC void px_rs_2d_resize(PX_AnchorRect viewport) {
 	}
 }
 
-__PFUNC void px_rs_3d_resize(PX_AnchorRect viewport) {
+__PFUNC_RENDERING_SYS void px_rs_3d_resize(PX_AnchorRect viewport) {
 	viewport_3d = viewport;
 
 	switch (current_backend) {
@@ -794,7 +792,7 @@ __PFUNC void px_rs_3d_resize(PX_AnchorRect viewport) {
 	}
 }
 
-__PFUNC void px_rs_update_scene_cam_3d(PX_Vector2 mdelta, PX_EKeycodes key) {
+__PFUNC_RENDERING_SYS void px_rs_update_scene_cam_3d(PX_Vector2 mdelta, PX_EKeycodes key) {
     gscene_cam_3d.yaw += mdelta.x * gscene_cam_3d.mouse_sens;
     gscene_cam_3d.pitch -= mdelta.y * gscene_cam_3d.mouse_sens;
 
@@ -843,7 +841,7 @@ __PFUNC void px_rs_update_scene_cam_3d(PX_Vector2 mdelta, PX_EKeycodes key) {
     }
 }
 
-__PFUNC void px_rs_update_scene_cam_2d(PX_Vector2 mdelta, PX_EKeycodes key) {
+__PFUNC_RENDERING_SYS void px_rs_update_scene_cam_2d(PX_Vector2 mdelta, PX_EKeycodes key) {
     float speed = gscene_cam_2d.move_speed;
 
     switch (key) {
@@ -897,16 +895,16 @@ __PFUNC void px_rs_update_scene_cam_2d(PX_Vector2 mdelta, PX_EKeycodes key) {
     }
 }
 
-__PFUNC void px_rs_config_scene_cam_3d(float mouse_sensitivity, float speed) {
+__PFUNC_RENDERING_SYS void px_rs_config_scene_cam_3d(float mouse_sensitivity, float speed) {
     if (mouse_sensitivity > 0.0f) gscene_cam_3d.mouse_sens = mouse_sensitivity;
     if (speed > 0.0f) gscene_cam_3d.move_speed = speed;
 }
 
-__PFUNC void px_rs_config_scene_cam_2d(float speed) {
+__PFUNC_RENDERING_SYS void px_rs_config_scene_cam_2d(float speed) {
     if (speed > 0.0f) gscene_cam_2d.move_speed = speed;
 }
 
-__PFUNC int px_rs_text_width(PX_Font* font, const char* text, float pixel_height) {
+__PFUNC_RENDERING_SYS int px_rs_text_width(PX_Font* font, const char* text, float pixel_height) {
     float scale = pixel_height / (px_sdf_ascent(font) - px_sdf_descent(font));
     float pen_x = 0.0f;
 
@@ -921,18 +919,19 @@ __PFUNC int px_rs_text_width(PX_Font* font, const char* text, float pixel_height
     return (int)(pen_x + 0.5f);
 }
 
-__PFUNC t_err_codes px_rs_draw_panel(PX_AnchorRect local_viewport, PX_Transform2 transform, PX_Panel panel, PX_GPU_Handle tex, PX_Scale2 texel_size, bool fixed_on_screen) {
+__PFUNC_RENDERING_SYS t_err_codes px_rs_draw_panel(PX_AnchorRect local_viewport, PX_Transform2 transform, PX_Panel panel, bool fixed_on_screen) {
 	PX_Transform2 lvt = px_util_convert_anchor_to_transform(local_viewport);
+	bool valid_tex = (panel.texture && panel.texture->handle != PX_RS_GPU_INVALID_HANDLE);
 
 	struct batch_2d b = {0};
     push_2d_quad(lvt, transform, panel.color, &b, fixed_on_screen);
 
     b.type = BATCH_2D_PANEL;
     b.size = transform.scale;
-    b.texel_size = (tex == PX_RS_GPU_INVALID_HANDLE) ? (PX_Scale2){1, 1} : texel_size;
+    b.texel_size = valid_tex ? panel.texel_size : (PX_Scale2){1, 1};
     b.corner_radius = panel.cradius;
     b.noise = panel.noise;
-    b.texture = (tex == PX_RS_GPU_INVALID_HANDLE) ? (PX_GPU_Handle)get_blank_tex() : tex;
+    b.texture = valid_tex ? panel.texture->handle : (PX_GPU_Handle)get_blank_tex();
 	b.pure_color = false;
 	b.switch_fbo = false;
 
@@ -941,19 +940,19 @@ __PFUNC t_err_codes px_rs_draw_panel(PX_AnchorRect local_viewport, PX_Transform2
     return ERR_SUCCESS;
 }
 
-__PFUNC t_err_codes px_rs_draw_circle(PX_AnchorRect local_viewport, PX_Transform2 transform, PX_Circle circle, PX_GPU_Handle tex, PX_Scale2 texel_size, bool fixed_on_screen) {
+__PFUNC_RENDERING_SYS t_err_codes px_rs_draw_circle(PX_AnchorRect local_viewport, PX_Transform2 transform, PX_Circle circle, bool fixed_on_screen) {
 	PX_Transform2 lvt = px_util_convert_anchor_to_transform(local_viewport);
-	transform.scale.h = transform.scale.w; // Only 1st part is used as diameter
+	bool valid_tex = (circle.texture && circle.texture->handle != PX_RS_GPU_INVALID_HANDLE);
 
 	struct batch_2d b = {0};
     push_2d_quad(lvt, transform, circle.color, &b, fixed_on_screen);
 
     b.type = BATCH_2D_CIRCLE;
     b.size = transform.scale;
-    b.texel_size = (tex == PX_RS_GPU_INVALID_HANDLE) ? (PX_Scale2){1, 1} : texel_size;
+    b.texel_size = valid_tex ? circle.texel_size : (PX_Scale2){1, 1};
     b.corner_radius = 999.0f;
     b.noise = circle.noise;
-    b.texture = (tex == PX_RS_GPU_INVALID_HANDLE) ? (PX_GPU_Handle)get_blank_tex() : tex;
+    b.texture = valid_tex ? circle.texture->handle : (PX_GPU_Handle)get_blank_tex();
 	b.pure_color = false;
 	b.switch_fbo = false;
 
@@ -962,7 +961,7 @@ __PFUNC t_err_codes px_rs_draw_circle(PX_AnchorRect local_viewport, PX_Transform
     return ERR_SUCCESS;
 }
 
-__PFUNC t_err_codes px_rs_render_text(const char* text, float pixel_height, PX_AnchorRect local_viewport, PX_Vector2 pos, PX_Color4 color, PX_Font* font) {
+__PFUNC_RENDERING_SYS t_err_codes px_rs_render_text(const char* text, float pixel_height, PX_AnchorRect local_viewport, PX_Vector2 pos, PX_Color4 color, PX_Font* font) {
 	if (!text) return ERR_INVALID_ARGUMENTS;
 	PX_Transform2 lvt = px_util_convert_anchor_to_transform(local_viewport);
 	PX_Vector2 fpos = (combine_transform2_as_container(lvt, (PX_Transform2){.pos=pos, .scale=(PX_Scale2){1,1}, .rot=0})).pos;
@@ -1010,7 +1009,7 @@ __PFUNC t_err_codes px_rs_render_text(const char* text, float pixel_height, PX_A
     return ERR_SUCCESS;
 }
 
-__PFUNC t_err_codes px_rs_draw_line(PX_AnchorRect local_viewport, PX_Vector2 start, PX_Vector2 end, float thickness, PX_Color4 color) {
+__PFUNC_RENDERING_SYS t_err_codes px_rs_draw_line(PX_AnchorRect local_viewport, PX_Vector2 start, PX_Vector2 end, float thickness, PX_Color4 color) {
 	if (thickness < 1.0f) return ERR_INVALID_ARGUMENTS;
 
 	PX_Transform2 lvt = px_util_convert_anchor_to_transform(local_viewport);
@@ -1113,9 +1112,11 @@ static t_err_codes px_rs_draw_dropdown_node(PX_AnchorRect local_viewport, PX_Dro
 				.color = dd->subpanel_color,
 				.noise = dd->noise,
 				.cradius = dd->cradius,
-				.blur = 0.0f
+				.blur = 0.0f,
+				.texture = dd->texture,
+				.texel_size = dd->texel_size
 			};
-			px_rs_draw_panel(local_viewport, submenu_t, submenu_panel, PX_RS_GPU_INVALID_HANDLE, (PX_Scale2){0}, dd->screen_pos_fixed);
+			px_rs_draw_panel(local_viewport, submenu_t, submenu_panel, dd->screen_pos_fixed);
 			t_err_codes err = px_rs_draw_dropdown_node(local_viewport, cnode->children[0], submenu_t, text_start_off, dd, cnode->vertical);
 			if (err != ERR_SUCCESS) return err;
 		}
@@ -1127,7 +1128,7 @@ static t_err_codes px_rs_draw_dropdown_node(PX_AnchorRect local_viewport, PX_Dro
 	return ERR_SUCCESS;
 }
 
-__PFUNC t_err_codes px_rs_draw_dropdown(PX_AnchorRect local_viewport, PX_Dropdown* dd) {
+__PFUNC_RENDERING_SYS t_err_codes px_rs_draw_dropdown(PX_AnchorRect local_viewport, PX_Dropdown* dd) {
 	if (!dd) return ERR_INVALID_ARGUMENTS;
 	if (!dd->visible) return ERR_SUCCESS;
 
@@ -1139,13 +1140,15 @@ __PFUNC t_err_codes px_rs_draw_dropdown(PX_AnchorRect local_viewport, PX_Dropdow
 		.color = dd->panel_color,
 		.noise = dd->noise,
 		.cradius = dd->cradius,
-		.blur = 0.0f
+		.blur = 0.0f,
+		.texture = dd->texture,
+		.texel_size = dd->texel_size
 	};
-	px_rs_draw_panel(local_viewport, dd->transform, menu_panel, PX_RS_GPU_INVALID_HANDLE, (PX_Scale2){0}, dd->screen_pos_fixed);
+	px_rs_draw_panel(local_viewport, dd->transform, menu_panel, dd->screen_pos_fixed);
     return px_rs_draw_dropdown_node(local_viewport, dd->root->children[0], dd->transform, dd->text_start_offset, dd, dd->root->vertical);
 }
 
-__PFUNC t_err_codes px_rs_draw_editor_objects_3d(PX_Scene_3D* scene) {
+__PFUNC_RENDERING_SYS t_err_codes px_rs_draw_editor_objects_3d(PX_Scene_3D* scene) {
 	if (!scene) return ERR_INVALID_ARGUMENTS;
 
 	PX_Scale2 sscale = get_flat_fbo_scale(false);
@@ -1239,7 +1242,7 @@ __PFUNC t_err_codes px_rs_draw_editor_objects_3d(PX_Scene_3D* scene) {
     return ERR_SUCCESS;
 }
 
-__PFUNC t_err_codes px_rs_draw_editor_objects_2d(PX_AnchorRect local_viewport, PX_Scene_2D* scene) {
+__PFUNC_RENDERING_SYS t_err_codes px_rs_draw_editor_objects_2d(PX_AnchorRect local_viewport, PX_Scene_2D* scene) {
 	if (!scene) return ERR_INVALID_ARGUMENTS;
 	PX_Transform2 lvt = px_util_convert_anchor_to_transform(local_viewport);
 
@@ -1332,7 +1335,7 @@ __PFUNC t_err_codes px_rs_draw_editor_objects_2d(PX_AnchorRect local_viewport, P
     return ERR_SUCCESS;
 }
 
-__PFUNC t_err_codes px_rs_draw_scene_3d(PX_Scene_3D* scene) {
+__PFUNC_RENDERING_SYS t_err_codes px_rs_draw_scene_3d(PX_Scene_3D* scene) {
 	if (!scene) return ERR_INVALID_ARGUMENTS;
 
     for (usize_t i = 0; i < scene->object_count; i++) {
@@ -1380,7 +1383,7 @@ __PFUNC t_err_codes px_rs_draw_scene_3d(PX_Scene_3D* scene) {
     return ERR_SUCCESS;
 }
 
-__PFUNC t_err_codes px_rs_draw_scene_2d(PX_AnchorRect local_viewport, PX_Scene_2D* scene) {
+__PFUNC_RENDERING_SYS t_err_codes px_rs_draw_scene_2d(PX_AnchorRect local_viewport, PX_Scene_2D* scene) {
 	if (!scene) return ERR_INVALID_ARGUMENTS;
 
     for (usize_t i = 0; i < scene->object_count; i++) {
@@ -1393,12 +1396,12 @@ __PFUNC t_err_codes px_rs_draw_scene_2d(PX_AnchorRect local_viewport, PX_Scene_2
         switch (obj->type){
             case PX_RS_OBJECT_2D_TYPE_PANEL: {
 				if (!obj->ex_data || obj->ex_data_type != PX_RS_OBJECT_2D_TYPE_PANEL) continue;
-                px_rs_draw_panel(local_viewport, finalT, *((PX_Panel*)obj->ex_data), PX_RS_GPU_INVALID_HANDLE, (PX_Scale2){0}, obj->screen_pos_fixed);
+                px_rs_draw_panel(local_viewport, finalT, *((PX_Panel*)obj->ex_data), obj->screen_pos_fixed);
                 break;
             }
 			case PX_RS_OBJECT_2D_TYPE_CIRCLE: {
 				if (!obj->ex_data || obj->ex_data_type != PX_RS_OBJECT_2D_TYPE_CIRCLE) continue;
-                px_rs_draw_circle(local_viewport, finalT, *((PX_Circle*)obj->ex_data), PX_RS_GPU_INVALID_HANDLE, (PX_Scale2){0}, obj->screen_pos_fixed);
+                px_rs_draw_circle(local_viewport, finalT, *((PX_Circle*)obj->ex_data), obj->screen_pos_fixed);
                 break;
             }
             default: continue;
@@ -1407,7 +1410,7 @@ __PFUNC t_err_codes px_rs_draw_scene_2d(PX_AnchorRect local_viewport, PX_Scene_2
     return ERR_SUCCESS;
 }
 
-__PFUNC void px_rs_handle_mouse_move(PX_Vector2 mpos, bool _2d) {
+__PFUNC_RENDERING_SYS void px_rs_handle_mouse_move(PX_Vector2 mpos, bool _2d) {
 	switch (current_backend) {
 		case PX_RS_GPU_BACKEND_OPENGL: px_rs_gl_handle_mouse_move(mpos, _2d); break;
 		case PX_RS_GPU_BACKEND_VULKAN: px_rs_vk_handle_mouse_move(mpos, _2d); break;
@@ -1415,7 +1418,7 @@ __PFUNC void px_rs_handle_mouse_move(PX_Vector2 mpos, bool _2d) {
 	}
 }
 
-__PFUNC t_err_codes px_rs_change_backend(PX_GPU_Backend new_backend) {
+__PFUNC_RENDERING_SYS t_err_codes px_rs_change_backend(PX_GPU_Backend new_backend) {
 	switch (new_backend) {
 		case PX_RS_GPU_BACKEND_OPENGL: break;
 		case PX_RS_GPU_BACKEND_VULKAN: break;
@@ -1432,7 +1435,7 @@ __PFUNC t_err_codes px_rs_change_backend(PX_GPU_Backend new_backend) {
 	return ERR_SUCCESS;
 }
 
-__PFUNC t_err_codes px_rs_create_texture(PX_Texture* texture) {
+__PFUNC_RENDERING_SYS t_err_codes px_rs_create_texture(PX_Texture* texture) {
 	switch (current_backend) {
 		case PX_RS_GPU_BACKEND_OPENGL: return px_rs_gl_create_texture(texture);
 		case PX_RS_GPU_BACKEND_VULKAN: return px_rs_vk_create_texture(texture);
@@ -1440,7 +1443,7 @@ __PFUNC t_err_codes px_rs_create_texture(PX_Texture* texture) {
 	}
 }
 
-__PFUNC t_err_codes px_rs_upload_texture(PX_Texture* texture, PX_TextureFormat source_format, u32 mip_level, const void* data) {
+__PFUNC_RENDERING_SYS t_err_codes px_rs_upload_texture(PX_Texture* texture, PX_TextureFormat source_format, u32 mip_level, const void* data) {
 	switch (current_backend) {
 		case PX_RS_GPU_BACKEND_OPENGL: return px_rs_gl_upload_texture(texture, source_format, mip_level, data);
 		case PX_RS_GPU_BACKEND_VULKAN: return px_rs_vk_upload_texture(texture, source_format, mip_level, data);
@@ -1448,7 +1451,7 @@ __PFUNC t_err_codes px_rs_upload_texture(PX_Texture* texture, PX_TextureFormat s
 	}
 }
 
-__PFUNC t_err_codes px_rs_set_sampler(PX_Texture* texture, PX_Sampler* sampler) {
+__PFUNC_RENDERING_SYS t_err_codes px_rs_set_sampler(PX_Texture* texture, PX_Sampler* sampler) {
 	switch (current_backend) {
 		case PX_RS_GPU_BACKEND_OPENGL: return px_rs_gl_set_sampler(texture, sampler);
 		case PX_RS_GPU_BACKEND_VULKAN: return px_rs_vk_set_sampler(texture, sampler);
@@ -1456,7 +1459,7 @@ __PFUNC t_err_codes px_rs_set_sampler(PX_Texture* texture, PX_Sampler* sampler) 
 	}
 }
 
-__PFUNC void px_rs_destroy_texture(PX_Texture* texture) {
+__PFUNC_RENDERING_SYS void px_rs_destroy_texture(PX_Texture* texture) {
 	switch (current_backend) {
 		case PX_RS_GPU_BACKEND_OPENGL: px_rs_gl_destroy_texture(texture); break;
 		case PX_RS_GPU_BACKEND_VULKAN: px_rs_vk_destroy_texture(texture); break;
@@ -1464,7 +1467,7 @@ __PFUNC void px_rs_destroy_texture(PX_Texture* texture) {
 	}
 }
 
-__PFUNC void px_rs_destroy_sampler(PX_Sampler* sampler) {
+__PFUNC_RENDERING_SYS void px_rs_destroy_sampler(PX_Sampler* sampler) {
 	switch (current_backend) {
 		case PX_RS_GPU_BACKEND_OPENGL: px_rs_gl_destroy_sampler(sampler); break;
 		case PX_RS_GPU_BACKEND_VULKAN: px_rs_vk_destroy_sampler(sampler); break;

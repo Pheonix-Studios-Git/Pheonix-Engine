@@ -45,7 +45,6 @@
 #pragma GCC visibility pop
 #endif
 
-#include <func-export.h>
 #include <external/cJSON_Utils.h>
 #include <pstdlib.h>
 #include <pio.h>

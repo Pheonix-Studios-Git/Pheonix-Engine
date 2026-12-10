@@ -1,0 +1,44 @@
+; Windows Import Library file
+
+LIBRARY rendering-sys.dll
+EXPORTS
+    px_rs_init
+	px_rs_init_3d
+	px_rs_init_2d
+	px_rs_shutdown_2d
+	px_rs_shutdown_3d
+	px_rs_shutdown
+	px_rs_frame_start
+	px_rs_frame_end
+	px_rs_2d_frame_update
+	px_rs_3d_frame_update
+	px_rs_frame_update
+	px_rs_2d_resize
+	px_rs_3d_resize
+	px_rs_update_scene_cam_3d
+	px_rs_update_scene_cam_2d
+	px_rs_config_scene_cam_3d
+	px_rs_config_scene_cam_2d
+	px_rs_draw_panel
+	px_rs_draw_circle
+	px_rs_text_width
+	px_rs_render_text
+	px_rs_draw_line
+	px_rs_draw_dropdown
+	px_rs_draw_editor_objects_3d
+	px_rs_draw_scene_3d
+	px_rs_draw_editor_objects_2d
+	px_rs_draw_scene_2d
+	px_rs_handle_mouse_move
+	px_rs_change_backend
+
+	; Extra
+	px_rs_create_texture
+	px_rs_upload_texture
+	px_rs_set_sampler
+	px_rs_destroy_texture
+	px_rs_destroy_sampler
+
+	; Internal
+	px_rs_internal_push_batch_3d
+	px_rs_internal_push_batch_2d

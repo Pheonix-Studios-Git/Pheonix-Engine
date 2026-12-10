@@ -1,8 +1,20 @@
 #pragma once
 
-#include <pstdlib.h>
+#ifdef _WIN32
+	#ifdef __PEBUILD_LOADERS
+		#ifndef __PFUNC_LOADERS
+			#define __PFUNC_LOADERS __declspec(dllexport)
+		#endif
+	#else
+		#ifndef __PFUNC_LOADERS
+			#define __PFUNC_LOADERS __declspec(dllimport)
+		#endif
+	#endif
+#elif !defined(__PFUNC_LOADERS)
+	#define __PFUNC_LOADERS
+#endif
 
-#include <func-export.h>
+#include <pstdlib.h>
 
 #include <rendering-sys.h>
 #include <font.h>
@@ -53,12 +65,12 @@ struct px_sdf_font_data {
     float sdf_range;
 };
 
-__PFUNC t_err_codes px_sdf_load(const char* path, struct px_sdf_font_data* out);
-__PFUNC void px_sdf_free(struct px_sdf_font_data* data);
-__PFUNC float px_sdf_ascent(const PX_Font* font);
-__PFUNC float px_sdf_descent(const PX_Font* font);
-__PFUNC float px_sdf_line_gap(const PX_Font* font);
+__PFUNC_LOADERS t_err_codes px_sdf_load(const char* path, struct px_sdf_font_data* out);
+__PFUNC_LOADERS void px_sdf_free(struct px_sdf_font_data* data);
+__PFUNC_LOADERS float px_sdf_ascent(const PX_Font* font);
+__PFUNC_LOADERS float px_sdf_descent(const PX_Font* font);
+__PFUNC_LOADERS float px_sdf_line_gap(const PX_Font* font);
 
-__PFUNC float px_sdf_range(const PX_Font* font);
-__PFUNC const struct px_sdf_glyph* px_sdf_find_glyph(const PX_Font* font, u32 cp);
-__PFUNC PX_GPU_Handle px_sdf_get_texture(const PX_Font* font, PX_GPU_Handle* sampler_out);
+__PFUNC_LOADERS float px_sdf_range(const PX_Font* font);
+__PFUNC_LOADERS const struct px_sdf_glyph* px_sdf_find_glyph(const PX_Font* font, u32 cp);
+__PFUNC_LOADERS PX_GPU_Handle px_sdf_get_texture(const PX_Font* font, PX_GPU_Handle* sampler_out);

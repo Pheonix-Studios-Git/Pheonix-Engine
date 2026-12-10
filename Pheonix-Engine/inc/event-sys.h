@@ -1,6 +1,18 @@
 #pragma once
 
-#include <func-export.h>
+#ifdef _WIN32
+	#ifdef __PEBUILD_EVENT_SYS
+		#ifndef __PFUNC_EVENT_SYS
+			#define __PFUNC_EVENT_SYS __declspec(dllexport)
+		#endif
+	#else
+		#ifndef __PFUNC_EVENT_SYS
+			#define __PFUNC_EVENT_SYS __declspec(dllimport)
+		#endif
+	#endif
+#elif !defined(__PFUNC_EVENT_SYS)
+	#define __PFUNC_EVENT_SYS
+#endif
 
 #include <event-sys/keycodes.h>
 #include <rendering-sys.h>
@@ -78,23 +90,18 @@ typedef struct {
 	};
 } PX_Event_Widget;
 
-
-// Include subsystems
-#include <event-sys/menu-events.h>
-#include <event-sys/scene_context_panel_events.h>
-
-__PFUNC void event_sys_init(PX_Scale2 main_window_scale, PX_Vector2 mouse_position);
-__PFUNC void event_sys_deinit(void);
-__PFUNC void event_resize(PX_Scale2 main_window_scale);
-__PFUNC void event_mouse_move(PX_Vector2 mouse_position);
-__PFUNC void event_hover_dropdown(PX_Dropdown* dd);
-__PFUNC void event_click_dropdown(PX_Dropdown* dd, bool close_main_panel_too);
-__PFUNC void event_text_input(PX_AnchorRect local_viewport, PX_Event_TextField* field, PX_Transform2 transform);
-__PFUNC void event_send_gsignal(PX_Event_GSignal* signal);
-__PFUNC void event_pop_gsignal(PX_Event_GSignal* out);
-__PFUNC void event_handle_gsignals(PX_Event_GSignal* core_signal, bool* core_signal_active);
-__PFUNC usize_t event_register_widget(PX_Event_Widget* widget); // Returns widget identifier
-__PFUNC void event_unregister_widget(usize_t widget_identifier);
-__PFUNC bool event_key_update(PX_EKeycodes key, bool pressed);
-__PFUNC bool is_mouse_on(PX_Transform2 tran);
-__PFUNC bool is_mouse_on_anchor(PX_AnchorRect anchor);
+__PFUNC_EVENT_SYS void event_sys_init(PX_Scale2 main_window_scale, PX_Vector2 mouse_position);
+__PFUNC_EVENT_SYS void event_sys_deinit(void);
+__PFUNC_EVENT_SYS void event_resize(PX_Scale2 main_window_scale);
+__PFUNC_EVENT_SYS void event_mouse_move(PX_Vector2 mouse_position);
+__PFUNC_EVENT_SYS void event_hover_dropdown(PX_Dropdown* dd);
+__PFUNC_EVENT_SYS void event_click_dropdown(PX_Dropdown* dd, bool close_main_panel_too);
+__PFUNC_EVENT_SYS void event_text_input(PX_AnchorRect local_viewport, PX_Event_TextField* field, PX_Transform2 transform);
+__PFUNC_EVENT_SYS void event_send_gsignal(PX_Event_GSignal* signal);
+__PFUNC_EVENT_SYS void event_pop_gsignal(PX_Event_GSignal* out);
+__PFUNC_EVENT_SYS void event_handle_gsignals(PX_Event_GSignal* core_signal, bool* core_signal_active);
+__PFUNC_EVENT_SYS usize_t event_register_widget(PX_Event_Widget* widget); // Returns widget identifier
+__PFUNC_EVENT_SYS void event_unregister_widget(usize_t widget_identifier);
+__PFUNC_EVENT_SYS bool event_key_update(PX_EKeycodes key, bool pressed);
+__PFUNC_EVENT_SYS bool is_mouse_on(PX_Transform2 tran);
+__PFUNC_EVENT_SYS bool is_mouse_on_anchor(PX_AnchorRect anchor);

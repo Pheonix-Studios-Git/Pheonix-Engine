@@ -1,0 +1,19 @@
+; Windows Import Library file
+
+LIBRARY event-sys.dll
+EXPORTS
+    event_sys_init
+	event_sys_deinit
+	event_resize
+	event_mouse_move
+	event_hover_dropdown
+	event_click_dropdown
+	event_text_input
+	event_send_gsignal
+	event_pop_gsignal
+	event_handle_gsignals
+	event_register_widget
+	event_unregister_widget
+	event_key_update
+	is_mouse_on
+	is_mouse_on_anchor

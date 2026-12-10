@@ -1,0 +1,12 @@
+; Windows Import Library file
+
+LIBRARY loaders.dll
+EXPORTS
+    px_sdf_load
+	px_sdf_free
+	px_sdf_ascent
+	px_sdf_descent
+	px_sdf_line_gap
+	px_sdf_range
+	px_sdf_find_glyph
+	px_sdf_get_texture
