@@ -164,10 +164,10 @@ static bool clip_transform_to_container(PX_Transform2* transform, PX_Transform2 
     const float c_right = container.pos.x + container.scale.w;
     const float c_bottom = container.pos.y + container.scale.h;
 
-    const float clipped_left = fmaxf(left, c_left);
-    const float clipped_top = fmaxf(top, c_top);
-    const float clipped_right = fminf(right, c_right);
-    const float clipped_bottom = fminf(bottom, c_bottom);
+    const float clipped_left = max(left, c_left);
+    const float clipped_top = max(top, c_top);
+    const float clipped_right = min(right, c_right);
+    const float clipped_bottom = min(bottom, c_bottom);
 
     if (clipped_left >= clipped_right || clipped_top >= clipped_bottom) return false;
 
@@ -409,7 +409,7 @@ static void push_2d_glyph(PX_Transform2 container, float x0, float y0, float x1,
     if (gr_batch_2d->vertex_count + 4 > gr_batch_2d->vertex_capacity) return;
 
 	PX_Transform2 glyph = {
-		.pos = {fminf(x0, x1), fminf(y0, y1)},
+		.pos = {min(x0, x1), min(y0, y1)},
 		.scale = {.w = fabsf(x1 - x0), .h = fabsf(y1 - y0)},
 		.rot = 0.0f
 	};
@@ -485,7 +485,7 @@ static void push_2d_grid(PX_EditorGrid_2D* grid, PX_Transform2 container, struct
 
 	float half_view_x = ceilf((container.scale.w / gscene_cam_2d.zoom) / spacing);
 	float half_view_y = ceilf((container.scale.h / gscene_cam_2d.zoom) / spacing);
-	float half_view = fmaxf(half_view_x, half_view_y);
+	float half_view = max(half_view_x, half_view_y);
 
     float cam_x = floorf(gscene_cam_2d.position[0] / spacing) * spacing;
     float cam_y = floorf(gscene_cam_2d.position[1] / spacing) * spacing;
@@ -1011,7 +1011,7 @@ __PFUNC_RENDERING_SYS t_err_codes px_rs_render_text(const char* text, float pixe
     int vertex_count = gr_batch_2d->vertex_count - start_vertex;
 
     float sdf_width = px_sdf_range(font) / pixel_height;
-    sdf_width = fmaxf(0.015f, fminf(sdf_width, 0.03));
+    sdf_width = max(0.015f, min(sdf_width, 0.03));
 
     struct batch_2d b = {0};
     b.type = BATCH_2D_TEXT;

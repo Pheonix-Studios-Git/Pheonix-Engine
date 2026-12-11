@@ -269,7 +269,7 @@ __PFUNC_UTILS char* px_util_get_exec_path(void) {
 		char* not_needed = (char*)strfindc(buf, '/', -1);
 		if (not_needed) not_needed[0] = '\0';
 	#elif _WIN32
-		len = GetModuleFileNameW(NULL, (LPWSTR)buf, (DWORD)(0x1000 / sizeof(WCHAR)));
+		len = GetModuleFileNameA(NULL, (LPSTR)buf, 0x1000);
 
 		char* not_needed = (char*)strfindc(buf, '\\', -1);
 		if (not_needed) not_needed[0] = '\0';

@@ -3,16 +3,16 @@
 LIBRARY pheonix-engine.exe
 EXPORTS
 	; Externs
-	g_main_hinstance
-    engine_2d_theme_dark_text_color
-	engine_2d_theme_dark_text_hover_color
-	engine_2d_theme_dark_panel_color1
-	engine_2d_theme_dark_cradius
-	engine_2d_theme_dark_noise
-	engine_3drenderer_main_scene
-	engine_2drenderer_main_scene
-	engine_window_main
-	engine_exec_path
+	g_main_hinstance DATA
+    engine_2d_theme_dark_text_color DATA
+	engine_2d_theme_dark_text_hover_color DATA
+	engine_2d_theme_dark_panel_color1 DATA
+	engine_2d_theme_dark_cradius DATA
+	engine_2d_theme_dark_noise DATA
+	engine_3drenderer_main_scene DATA
+	engine_2drenderer_main_scene DATA
+	engine_window_main DATA
+	engine_exec_path DATA
 
 	; Funcs
 	enginef_deinit_3drenderer_main_scene

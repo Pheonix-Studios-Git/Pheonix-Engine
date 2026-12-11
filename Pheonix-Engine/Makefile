@@ -79,9 +79,9 @@ ifneq ($(TARGET_CPU),generic)
     CPU_FLAGS += -march=$(TARGET_CPU) -mtune=$(TARGET_CPU)
 endif
 
-COMMON_CFLAGS := -fno-builtin $(CSTD) $(WARN) $(INCS) -fno-strict-aliasing $(GLOBAL_MACROS) -O$(OPT_LEVEL) $(CPU_FLAGS) $(EXTRA)
+COMMON_CFLAGS := -fno-builtin -nostdlib $(CSTD) $(WARN) $(INCS) -fno-strict-aliasing $(GLOBAL_MACROS) -O$(OPT_LEVEL) $(CPU_FLAGS) $(EXTRA)
 SHARED_CFLAGS := $(COMMON_CFLAGS) -fPIC
-CORE_CFLAGS := $(COMMON_CFLAGS) -fno-builtin -nostdlib
+CORE_CFLAGS := $(COMMON_CFLAGS) -D__PEBUILD_CORE
 
 ifeq ($(OS),windows)
 	SHARED_PREFIX := 
@@ -95,7 +95,7 @@ ifeq ($(OS),windows)
 else
 	SHARED_PREFIX := lib
     SHARED_EXT := so
-    SHARED_LDFLAGS := -shared -Wl,-rpath,'$$ORIGIN' -L$(PSTDLIB_BIN_DIR)/$(OS)/$(ARCH) -lpstdlib $(EXTRA_LDFLAGS)
+    SHARED_LDFLAGS := -fno-builtin -nostdlib -shared -Wl,-rpath,'$$ORIGIN' -L$(PSTDLIB_BIN_DIR)/$(OS)/$(ARCH) -lpstdlib $(EXTRA_LDFLAGS)
 
 	IMPORT_LIB_PREFIX := lib
     IMPORT_LIB_EXT := so

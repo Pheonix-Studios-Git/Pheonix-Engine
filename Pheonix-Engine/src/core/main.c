@@ -42,6 +42,10 @@ typedef struct engine_ui_panel {
 char* engine_exec_path = NULL;
 static bool engine_running = false;
 
+#ifdef _WIN32
+	HINSTANCE g_main_hinstance; // windows.h already included by pheonix-engine.h
+#endif
+
 // Window Info
 static int engine_window_main_w = 1000;
 static int engine_window_main_h = 800;
@@ -622,13 +626,13 @@ static void enginef_core_render(void) {
 			}
 		}
 
-		panel->anchor->w = fmaxf(0.0f, fminf(1.0f, panel->anchor->w));
-    	panel->anchor->h = fmaxf(0.0f, fminf(1.0f, panel->anchor->h));
+		panel->anchor->w = max(0.0f, min(1.0f, panel->anchor->w));
+    	panel->anchor->h = max(0.0f, min(1.0f, panel->anchor->h));
 
-		if (panel->right && panel->right->anchor) panel->right->anchor->w = fmaxf(0.0f, fminf(1.0f, panel->right->anchor->w));
-		if (panel->left && panel->left->anchor) panel->left->anchor->w = fmaxf(0.0f, fminf(1.0f, panel->left->anchor->w));
-		if (panel->top && panel->top->anchor) panel->top->anchor->h = fmaxf(0.0f, fminf(1.0f, panel->top->anchor->h));
-		if (panel->bottom && panel->bottom->anchor) panel->bottom->anchor->h = fmaxf(0.0f, fminf(1.0f, panel->bottom->anchor->h));
+		if (panel->right && panel->right->anchor) panel->right->anchor->w = max(0.0f, min(1.0f, panel->right->anchor->w));
+		if (panel->left && panel->left->anchor) panel->left->anchor->w = max(0.0f, min(1.0f, panel->left->anchor->w));
+		if (panel->top && panel->top->anchor) panel->top->anchor->h = max(0.0f, min(1.0f, panel->top->anchor->h));
+		if (panel->bottom && panel->bottom->anchor) panel->bottom->anchor->h = max(0.0f, min(1.0f, panel->bottom->anchor->h));
 
 		engine_flag_panel_resize_og_mouse_pos.x = engine_mouse_x;
     	engine_flag_panel_resize_og_mouse_pos.y = engine_mouse_y;
@@ -712,7 +716,11 @@ static double enginef_core_get_time(void) {
 }
 
 int main(int argc, char** argv) {
-	
+	#ifdef _WIN32
+		// Since pheonix-engine.h already includes windows.h, this will work fine
+		g_main_hinstance = GetModuleHandleW(NULL);
+	#endif
+
 	if (lt_dlinit() != 0) {
 		fprints(s_stderr, "Failed to initialize loader: %s\n", lt_dlerror());
 		return ERR_MAIN_INIT_FAILED;
