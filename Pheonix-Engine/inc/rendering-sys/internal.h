@@ -66,11 +66,18 @@ struct batch_2d {
 
     PX_Scale2 size;
     PX_Scale2 texel_size;
-    float noise;
+
+	PX_Color4 glow_color;
+	float glow_strength;
+	float glow_radius;
+    
+	float noise;
     float corner_radius;
-    PX_GPU_Handle texture;
+    
+	PX_GPU_Handle texture;
 	PX_GPU_Handle sampler;
-    float text_sdf_width;
+    
+	float text_sdf_width;
     float text_pixel_height;
     float text_outline_width;
     PX_Color4 text_outline_color;

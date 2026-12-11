@@ -923,14 +923,25 @@ __PFUNC_RENDERING_SYS t_err_codes px_rs_draw_panel(PX_AnchorRect local_viewport,
 	PX_Transform2 lvt = px_util_convert_anchor_to_transform(local_viewport);
 	bool valid_tex = (panel.texture && panel.texture->handle != PX_RS_GPU_INVALID_HANDLE);
 
+	PX_Transform2 mod_transform = transform;
+	if (panel.glow_radius > 0.0f && panel.glow_strength > 0.0f && panel.glow_color.a > 0.0f) {
+		mod_transform.scale.w += panel.glow_radius*2.0f;
+		mod_transform.scale.h += panel.glow_radius*2.0f;
+		mod_transform.pos.x -= panel.glow_radius;
+		mod_transform.pos.y -= panel.glow_radius;
+	}
+
 	struct batch_2d b = {0};
-    push_2d_quad(lvt, transform, panel.color, &b, fixed_on_screen);
+    push_2d_quad(lvt, mod_transform, panel.color, &b, fixed_on_screen);
 
     b.type = BATCH_2D_PANEL;
     b.size = transform.scale;
     b.texel_size = valid_tex ? panel.texel_size : (PX_Scale2){1, 1};
     b.corner_radius = panel.cradius;
     b.noise = panel.noise;
+	b.glow_color = panel.glow_color;
+	b.glow_radius = panel.glow_radius;
+	b.glow_strength = panel.glow_strength;
     b.texture = valid_tex ? panel.texture->handle : (PX_GPU_Handle)get_blank_tex();
 	b.pure_color = false;
 	b.switch_fbo = false;
@@ -944,14 +955,25 @@ __PFUNC_RENDERING_SYS t_err_codes px_rs_draw_circle(PX_AnchorRect local_viewport
 	PX_Transform2 lvt = px_util_convert_anchor_to_transform(local_viewport);
 	bool valid_tex = (circle.texture && circle.texture->handle != PX_RS_GPU_INVALID_HANDLE);
 
+	PX_Transform2 mod_transform = transform;
+	if (circle.glow_radius > 0.0f && circle.glow_strength > 0.0f && circle.glow_color.a > 0.0f) {
+		mod_transform.scale.w += circle.glow_radius*2.0f;
+		mod_transform.scale.h += circle.glow_radius*2.0f;
+		mod_transform.pos.x -= circle.glow_radius;
+		mod_transform.pos.y -= circle.glow_radius;
+	}
+
 	struct batch_2d b = {0};
-    push_2d_quad(lvt, transform, circle.color, &b, fixed_on_screen);
+    push_2d_quad(lvt, mod_transform, circle.color, &b, fixed_on_screen);
 
     b.type = BATCH_2D_CIRCLE;
     b.size = transform.scale;
     b.texel_size = valid_tex ? circle.texel_size : (PX_Scale2){1, 1};
     b.corner_radius = 999.0f;
     b.noise = circle.noise;
+	b.glow_color = circle.glow_color;
+	b.glow_radius = circle.glow_radius;
+	b.glow_strength = circle.glow_strength;
     b.texture = valid_tex ? circle.texture->handle : (PX_GPU_Handle)get_blank_tex();
 	b.pure_color = false;
 	b.switch_fbo = false;
@@ -1113,6 +1135,8 @@ static t_err_codes px_rs_draw_dropdown_node(PX_AnchorRect local_viewport, PX_Dro
 				.noise = dd->noise,
 				.cradius = dd->cradius,
 				.blur = 0.0f,
+				.glow_strength = 0.0f,
+				.glow_radius = 0.0f,
 				.texture = dd->texture,
 				.texel_size = dd->texel_size
 			};
@@ -1141,6 +1165,8 @@ __PFUNC_RENDERING_SYS t_err_codes px_rs_draw_dropdown(PX_AnchorRect local_viewpo
 		.noise = dd->noise,
 		.cradius = dd->cradius,
 		.blur = 0.0f,
+		.glow_strength = 0.0f,
+		.glow_radius = 0.0f,
 		.texture = dd->texture,
 		.texel_size = dd->texel_size
 	};

@@ -437,6 +437,8 @@ __PFUNC_EDITOR void editor_draw_scene_panel(PX_AnchorRect local_viewport, PX_Vec
 		.color = color,
 		.noise = noise,
 		.cradius = cradius,
+		.glow_strength = 0.0f,
+		.glow_radius = 0.0f,
 		.blur = 0.0f,
 		.texture = NULL
 	};
@@ -653,6 +655,8 @@ static void editor_draw_properties(PX_Property* p, PX_AnchorRect lvt, PX_Transfo
 					.callback_data = p,
 					.panel = (PX_Panel){
 						.blur = 0.0f,
+						.glow_strength = 0.0f,
+						.glow_radius = 0.0f,
 						.color = (PX_Color4){(float)0x0, (float)0x0, (float)0x0, (float)0xFF},
 						.cradius = 5.0f,
 						.noise = 0.0f,
@@ -706,6 +710,8 @@ static void editor_draw_properties(PX_Property* p, PX_AnchorRect lvt, PX_Transfo
 					.callback_data = p,
 					.panel = (PX_Panel){
 						.blur = 0.0f,
+						.glow_strength = 0.0f,
+						.glow_radius = 0.0f,
 						.color = (PX_Color4){(float)0x0, (float)0x0, (float)0x0, (float)0xFF},
 						.cradius = 5.0f,
 						.noise = 0.0f,
@@ -743,6 +749,8 @@ __PFUNC_EDITOR void editor_draw_properties_panel(PX_AnchorRect local_viewport, P
 	PX_Panel panel = {
 		.color = color,
 		.blur = 0.0f,
+		.glow_strength = 0.0f,
+		.glow_radius = 0.0f,
 		.cradius = cradius,
 		.noise = noise,
 		.texture = NULL

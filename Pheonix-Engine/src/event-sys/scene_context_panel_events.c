@@ -34,9 +34,12 @@ static void handle_create_2d_panel(void) {
 	
 	*panel = (PX_Panel){
 		.color = white_color,
+		.glow_color = white_color,
 		.blur = 0.0f,
 		.cradius = 0.0f,
 		.noise = 0.0f,
+		.glow_strength = 0.0f,
+		.glow_radius = 0.0f,
 		.texture = NULL,
 	};
 
@@ -51,8 +54,12 @@ static void handle_create_2d_panel(void) {
 	PX_Property* p_color = px_util_property_add("Color", PX_RS_PROPERTY_COLOR4, p_namebr);
 	if (!p_color) {px_util_destroy_properties(p_name, NULL); dealloc(panel); return;}
 	p_color->data = &panel->color; p_color->size = sizeof(PX_Color4);
+
+	PX_Property* p_glow_color = px_util_property_add("Glow Color", PX_RS_PROPERTY_COLOR4, p_color);
+	if (!p_glow_color) {px_util_destroy_properties(p_name, NULL); dealloc(panel); return;}
+	p_glow_color->data = &panel->glow_color; p_glow_color->size = sizeof(PX_Color4);
 	
-	PX_Property* p_colorbr = px_util_property_add(NULL, PX_RS_PROPERTY_SPECIAL_LINEBREAK, p_color);
+	PX_Property* p_colorbr = px_util_property_add(NULL, PX_RS_PROPERTY_SPECIAL_LINEBREAK, p_glow_color);
 	if (!p_colorbr) {px_util_destroy_properties(p_name, NULL); dealloc(panel); return;}
 
 	PX_Property* p_blur = px_util_property_add("Blur", PX_RS_PROPERTY_FLOAT, p_colorbr);
@@ -60,7 +67,17 @@ static void handle_create_2d_panel(void) {
 	p_blur->data = &panel->blur; p_blur->size = sizeof(float);
 	p_blur->min = 0.0f; p_blur->max = 1.0f; p_blur->step = 0.05f;
 
-	PX_Property* p_cradius = px_util_property_add("Corner Radius", PX_RS_PROPERTY_FLOAT, p_blur);
+	PX_Property* p_glow_strength = px_util_property_add("Glow Strength", PX_RS_PROPERTY_FLOAT, p_blur);
+	if (!p_glow_strength) {px_util_destroy_properties(p_name, NULL); dealloc(panel); return;}
+	p_glow_strength->data = &panel->glow_strength; p_glow_strength->size = sizeof(float);
+	p_glow_strength->min = 0.0f; p_glow_strength->max = 1.0f; p_glow_strength->step = 0.05f;
+
+	PX_Property* p_glow_radius = px_util_property_add("Glow Radius", PX_RS_PROPERTY_FLOAT, p_glow_strength);
+	if (!p_glow_radius) {px_util_destroy_properties(p_name, NULL); dealloc(panel); return;}
+	p_glow_radius->data = &panel->glow_radius; p_glow_radius->size = sizeof(float);
+	p_glow_radius->min = 0.0f; p_glow_radius->max = 1.0f; p_glow_radius->step = 0.05f;
+
+	PX_Property* p_cradius = px_util_property_add("Corner Radius", PX_RS_PROPERTY_FLOAT, p_glow_radius);
 	if (!p_cradius) {px_util_destroy_properties(p_name, NULL); dealloc(panel); return;}
 	p_cradius->data = &panel->cradius; p_cradius->size = sizeof(float);
 	p_cradius->min = 0.0f; p_cradius->max = 100.0f; p_cradius->step = 0.1f;
@@ -98,8 +115,11 @@ static void handle_create_2d_circle(void) {
 	
 	*circle = (PX_Circle){
 		.color = white_color,
+		.glow_color = white_color,
 		.blur = 0.0f,
 		.noise = 0.0f,
+		.glow_strength = 0.0f,
+		.glow_radius = 0.0f,
 		.texture = NULL,
 	};
 
@@ -114,8 +134,12 @@ static void handle_create_2d_circle(void) {
 	PX_Property* p_color = px_util_property_add("Color", PX_RS_PROPERTY_COLOR4, p_namebr);
 	if (!p_color) {px_util_destroy_properties(p_name, NULL); dealloc(circle); return;}
 	p_color->data = &circle->color; p_color->size = sizeof(PX_Color4);
+
+	PX_Property* p_glow_color = px_util_property_add("Glow Color", PX_RS_PROPERTY_COLOR4, p_color);
+	if (!p_glow_color) {px_util_destroy_properties(p_name, NULL); dealloc(circle); return;}
+	p_glow_color->data = &circle->glow_color; p_glow_color->size = sizeof(PX_Color4);
 	
-	PX_Property* p_colorbr = px_util_property_add(NULL, PX_RS_PROPERTY_SPECIAL_LINEBREAK, p_color);
+	PX_Property* p_colorbr = px_util_property_add(NULL, PX_RS_PROPERTY_SPECIAL_LINEBREAK, p_glow_color);
 	if (!p_colorbr) {px_util_destroy_properties(p_name, NULL); dealloc(circle); return;}
 
 	PX_Property* p_blur = px_util_property_add("Blur", PX_RS_PROPERTY_FLOAT, p_colorbr);
@@ -123,7 +147,17 @@ static void handle_create_2d_circle(void) {
 	p_blur->data = &circle->blur; p_blur->size = sizeof(float);
 	p_blur->min = 0.0f; p_blur->max = 1.0f; p_blur->step = 0.05f;
 
-	PX_Property* p_noise = px_util_property_add("Noise", PX_RS_PROPERTY_FLOAT, p_blur);
+	PX_Property* p_glow_strength = px_util_property_add("Glow Strength", PX_RS_PROPERTY_FLOAT, p_blur);
+	if (!p_glow_strength) {px_util_destroy_properties(p_name, NULL); dealloc(circle); return;}
+	p_glow_strength->data = &circle->glow_strength; p_glow_strength->size = sizeof(float);
+	p_glow_strength->min = 0.0f; p_glow_strength->max = 1.0f; p_glow_strength->step = 0.05f;
+
+	PX_Property* p_glow_radius = px_util_property_add("Glow Radius", PX_RS_PROPERTY_FLOAT, p_glow_strength);
+	if (!p_glow_radius) {px_util_destroy_properties(p_name, NULL); dealloc(circle); return;}
+	p_glow_radius->data = &circle->glow_radius; p_glow_radius->size = sizeof(float);
+	p_glow_radius->min = 0.0f; p_glow_radius->max = 1.0f; p_glow_radius->step = 0.05f;
+
+	PX_Property* p_noise = px_util_property_add("Noise", PX_RS_PROPERTY_FLOAT, p_glow_radius);
 	if (!p_noise) {px_util_destroy_properties(p_name, NULL); dealloc(circle); return;}
 	p_noise->data = &circle->noise; p_noise->size = sizeof(float);
 	p_noise->min = 0.0f; p_noise->max = 1.0f; p_noise->step = 0.05f;

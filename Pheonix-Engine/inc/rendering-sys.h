@@ -282,9 +282,13 @@ typedef struct {
 
 typedef struct {
 	PX_Color4 color;
+	PX_Color4 glow_color;
+
 	float blur; // NOTE: Unsupported as of now
 	float noise;
 	float cradius;
+	float glow_strength;
+	float glow_radius;
 
 	PX_Texture* texture;
 	PX_Scale2 texel_size;
@@ -292,8 +296,12 @@ typedef struct {
 
 typedef struct {
 	PX_Color4 color;
+	PX_Color4 glow_color;
+
 	float blur; // NOTE: Unsupported as of now
 	float noise;
+	float glow_strength;
+	float glow_radius;
 
 	PX_Texture* texture;
 	PX_Scale2 texel_size;

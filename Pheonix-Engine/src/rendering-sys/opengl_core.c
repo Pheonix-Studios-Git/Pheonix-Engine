@@ -41,6 +41,9 @@ struct ui_renderer {
     int uni_projection;
     int uni_size;
     int uni_noise;
+	int uni_glow_color;
+	int uni_glow_radius;
+	int uni_glow_strength;
     int uni_corner_radius;
     int uni_texel_size;
     int uni_texture;
@@ -515,6 +518,9 @@ t_err_codes px_rs_gl_init_2d(PX_AnchorRect viewport) {
     gr_gl_2d->uni_size = glGetUniformLocation(gr_gl_2d->program, "u_size");
     gr_gl_2d->uni_corner_radius = glGetUniformLocation(gr_gl_2d->program, "u_corner_radius");
     gr_gl_2d->uni_noise = glGetUniformLocation(gr_gl_2d->program, "u_noise");
+	gr_gl_2d->uni_glow_color = glGetUniformLocation(gr_gl_2d->program, "u_glow_color");
+	gr_gl_2d->uni_glow_radius = glGetUniformLocation(gr_gl_2d->program, "u_glow_radius");
+	gr_gl_2d->uni_glow_strength = glGetUniformLocation(gr_gl_2d->program, "u_glow_strength");
     gr_gl_2d->uni_texel_size = glGetUniformLocation(gr_gl_2d->program, "u_texel_size");
     gr_gl_2d->uni_texture = glGetUniformLocation(gr_gl_2d->program, "u_texture");
 	gr_gl_2d->uni_is_circle = glGetUniformLocation(gr_gl_2d->program, "u_is_circle");
@@ -895,6 +901,9 @@ void px_rs_gl_2d_frame_end(void) {
                 glUniform2f(gr_gl_2d->uni_texel_size, b->texel_size.w, b->texel_size.h);
                 glUniform1f(gr_gl_2d->uni_corner_radius, b->corner_radius);
                 glUniform1f(gr_gl_2d->uni_noise, b->noise);
+				glUniform1f(gr_gl_2d->uni_glow_radius, b->glow_radius);
+				glUniform1f(gr_gl_2d->uni_glow_strength, b->glow_strength);
+				glUniform4f(gr_gl_2d->uni_glow_color, b->glow_color.r/255.0f, b->glow_color.g/255.0f, b->glow_color.b/255.0f, b->glow_color.a/255.0f);
 				glUniform1i(gr_gl_2d->uni_is_circle, b->type == BATCH_2D_CIRCLE);
 
                 glActiveTexture(GL_TEXTURE0);

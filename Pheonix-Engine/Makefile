@@ -30,7 +30,9 @@ AR := ar
 # === Host Detection ===
 OS := $(shell uname -s | tr '[:upper:]' '[:lower:]')
 ARCH := $(shell uname -m)
-LIB_DIR := $(BIN_DIR)/$(OS)/$(ARCH)/libs
+
+LIB_SUBDIR := libs
+LIB_DIR := $(BIN_DIR)/$(OS)/$(ARCH)/$(LIB_SUBDIR)
 
 # Normalize arch names a bit
 ifeq ($(ARCH),x86_64)
