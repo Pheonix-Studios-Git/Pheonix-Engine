@@ -539,7 +539,7 @@ t_err_codes px_rs_gl_init_2d(PX_AnchorRect viewport) {
     gr_gl_2d->text_attr_color = glGetAttribLocation(gr_gl_2d->text_program, "a_color");
 
     // Textures Pre-made
-    u8 white_pixel[4] = {0xFF, 0xFF, 0xFF, 0xFF};
+    u8 black_pixel[4] = {0x0, 0x0, 0x0, 0xFF};
     glGenTextures(1, &gr_gl_2d->blank_tex);
     glBindTexture(GL_TEXTURE_2D, gr_gl_2d->blank_tex);
     glTexImage2D(
@@ -550,7 +550,7 @@ t_err_codes px_rs_gl_init_2d(PX_AnchorRect viewport) {
         0,
         GL_RGBA,
         GL_UNSIGNED_BYTE,
-        white_pixel
+        black_pixel
     );
 
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
@@ -667,10 +667,10 @@ t_err_codes px_rs_gl_init_3d(PX_AnchorRect viewport) {
     gr_gl_3d->uni_texture = glGetUniformLocation(gr_gl_3d->program, "u_texture");
 
     // Textures Pre-made
-	if (!gr_gl_2d->blank_tex) {
+	if (!gr_gl_3d->blank_tex) {
 		u8 white_pixel[4] = {0xFF, 0xFF, 0xFF, 0xFF};
-		glGenTextures(1, &gr_gl_2d->blank_tex);
-		glBindTexture(GL_TEXTURE_2D, gr_gl_2d->blank_tex);
+		glGenTextures(1, &gr_gl_3d->blank_tex);
+		glBindTexture(GL_TEXTURE_2D, gr_gl_3d->blank_tex);
 		glTexImage2D(
 			GL_TEXTURE_2D,
 			0,
@@ -800,6 +800,7 @@ void px_rs_gl_shutdown_3d(void) {
     if (gr_gl_3d->ebo) glDeleteBuffers(1, &gr_gl_3d->ebo);
     if (gr_gl_3d->program) glDeleteProgram(gr_gl_3d->program);
 
+	if (gr_gl_3d->blank_tex) glDeleteTextures(1, &gr_gl_3d->blank_tex);
     if (gr_gl_3d->flatFBO) glDeleteFramebuffers(1, &gr_gl_3d->flatFBO);
     if (gr_gl_3d->flatColorTex) glDeleteTextures(1, &gr_gl_3d->flatColorTex);
     if (gr_gl_3d->flatDepthRBO) glDeleteRenderbuffers(1, &gr_gl_3d->flatDepthRBO);
@@ -1143,7 +1144,7 @@ void px_rs_gl_3d_frame_end(void) {
                 glUniform4f(gr_gl_3d->uni_color, b->color.r / 255.0f, b->color.g / 255.0f, b->color.b / 255.0f, b->color.a / 255.0f);
 
                 glActiveTexture(GL_TEXTURE0);
-                glBindTexture(GL_TEXTURE_2D, gr_gl_2d->blank_tex);
+                glBindTexture(GL_TEXTURE_2D, gr_gl_3d->blank_tex);
                 glUniform1i(gr_gl_3d->uni_texture, 0);
 
                 attr_pos = gr_gl_3d->attr_pos;

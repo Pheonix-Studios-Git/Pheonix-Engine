@@ -51,7 +51,7 @@ void main() {
 	vec3 base = v_color.rgb + u_glow_color.rgb * inner_glow * 0.06;
 
 	vec2 tex_uv = p / u_size + 0.5;
-    base = base * 0.98 + texture2D(u_texture, tex_uv).rgb * 0.02;
+    base = base * 0.98 + texture2D(u_texture, tex_uv).rgb;
 
     float panel_alpha = alpha * v_color.a;
     float glow_alpha = glow * v_color.a * (1.0 - panel_alpha);
