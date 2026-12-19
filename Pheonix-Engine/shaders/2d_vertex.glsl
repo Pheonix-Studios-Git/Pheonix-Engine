@@ -6,11 +6,13 @@ attribute vec4 a_color;
 
 uniform mat4 u_projection;
 
+varying vec2 v_pos;
 varying vec2 v_uv;
 varying vec4 v_color;
 
 void main() {
     gl_Position = u_projection * vec4(a_pos, 0.0, 1.0);
+	v_pos = a_pos;
     v_uv = a_uv;
     v_color = a_color;
 }

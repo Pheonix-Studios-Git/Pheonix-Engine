@@ -44,6 +44,8 @@ struct ui_renderer {
 	int uni_glow_color;
 	int uni_glow_radius;
 	int uni_glow_strength;
+	int uni_clip_start;
+	int uni_clip_end;
     int uni_corner_radius;
     int uni_texel_size;
     int uni_texture;
@@ -51,6 +53,8 @@ struct ui_renderer {
     // Text Programs
     int text_uni_projection;
     int text_uni_texture;
+	int text_uni_clip_start;
+	int text_uni_clip_end;
     int text_uni_sdf_width;
     int text_uni_pixel_height;
     int text_uni_outline_width;
@@ -521,6 +525,8 @@ t_err_codes px_rs_gl_init_2d(PX_AnchorRect viewport) {
 	gr_gl_2d->uni_glow_color = glGetUniformLocation(gr_gl_2d->program, "u_glow_color");
 	gr_gl_2d->uni_glow_radius = glGetUniformLocation(gr_gl_2d->program, "u_glow_radius");
 	gr_gl_2d->uni_glow_strength = glGetUniformLocation(gr_gl_2d->program, "u_glow_strength");
+	gr_gl_2d->uni_clip_start = glGetUniformLocation(gr_gl_2d->program, "u_clip_start");
+	gr_gl_2d->uni_clip_end = glGetUniformLocation(gr_gl_2d->program, "u_clip_end");
     gr_gl_2d->uni_texel_size = glGetUniformLocation(gr_gl_2d->program, "u_texel_size");
     gr_gl_2d->uni_texture = glGetUniformLocation(gr_gl_2d->program, "u_texture");
 	gr_gl_2d->uni_is_circle = glGetUniformLocation(gr_gl_2d->program, "u_is_circle");
@@ -534,6 +540,8 @@ t_err_codes px_rs_gl_init_2d(PX_AnchorRect viewport) {
     gr_gl_2d->text_uni_pixel_height = glGetUniformLocation(gr_gl_2d->text_program, "u_pixel_height");
     gr_gl_2d->text_uni_outline_width = glGetUniformLocation(gr_gl_2d->text_program, "u_outline_width");
     gr_gl_2d->text_uni_outline_color = glGetUniformLocation(gr_gl_2d->text_program, "u_outline_color");
+	gr_gl_2d->text_uni_clip_start = glGetUniformLocation(gr_gl_2d->text_program, "u_clip_start");
+	gr_gl_2d->text_uni_clip_end = glGetUniformLocation(gr_gl_2d->text_program, "u_clip_end");
     gr_gl_2d->text_attr_pos = glGetAttribLocation(gr_gl_2d->text_program, "a_pos");
     gr_gl_2d->text_attr_uv = glGetAttribLocation(gr_gl_2d->text_program, "a_uv");
     gr_gl_2d->text_attr_color = glGetAttribLocation(gr_gl_2d->text_program, "a_color");
@@ -902,6 +910,8 @@ void px_rs_gl_2d_frame_end(void) {
                 glUniform2f(gr_gl_2d->uni_texel_size, b->texel_size.w, b->texel_size.h);
                 glUniform1f(gr_gl_2d->uni_corner_radius, b->corner_radius);
                 glUniform1f(gr_gl_2d->uni_noise, b->noise);
+				glUniform2f(gr_gl_2d->uni_clip_start, b->clip_start.x, b->clip_start.y);
+				glUniform2f(gr_gl_2d->uni_clip_end, b->clip_end.x, b->clip_end.y);
 				glUniform1f(gr_gl_2d->uni_glow_radius, b->glow_radius);
 				glUniform1f(gr_gl_2d->uni_glow_strength, b->glow_strength);
 				glUniform4f(gr_gl_2d->uni_glow_color, b->glow_color.r/255.0f, b->glow_color.g/255.0f, b->glow_color.b/255.0f, b->glow_color.a/255.0f);
@@ -923,6 +933,8 @@ void px_rs_gl_2d_frame_end(void) {
                 glUniform1f(gr_gl_2d->text_uni_pixel_height, b->text_pixel_height);
                 glUniform1f(gr_gl_2d->text_uni_outline_width, b->text_outline_width);
                 glUniform4f(gr_gl_2d->text_uni_outline_color, (float)b->text_outline_color.r, (float)b->text_outline_color.g, (float)b->text_outline_color.b, (float)b->text_outline_color.a);
+				glUniform2f(gr_gl_2d->text_uni_clip_start, b->clip_start.x, b->clip_start.y);
+				glUniform2f(gr_gl_2d->text_uni_clip_end, b->clip_end.x, b->clip_end.y);
 
                 glActiveTexture(GL_TEXTURE0);
                 glBindTexture(GL_TEXTURE_2D, (GLuint)b->texture);
@@ -936,10 +948,16 @@ void px_rs_gl_2d_frame_end(void) {
             }
             case BATCH_2D_LINE: {
                 glUniformMatrix4fv(gr_gl_2d->uni_projection, 1, GL_FALSE, proj);
-                glUniform2f(gr_gl_2d->uni_size, 0, 0);
-                glUniform2f(gr_gl_2d->uni_texel_size, 1, 1);
+                glUniform2f(gr_gl_2d->uni_size, 0.0f, 0.0f);
+                glUniform2f(gr_gl_2d->uni_texel_size, b->texel_size.w, b->texel_size.h);
                 glUniform1f(gr_gl_2d->uni_corner_radius, 0.0f);
-                glUniform1f(gr_gl_2d->uni_noise, 0.0f);
+                glUniform1f(gr_gl_2d->uni_noise, b->noise);
+				glUniform2f(gr_gl_2d->uni_clip_start, b->clip_start.x, b->clip_start.y);
+				glUniform2f(gr_gl_2d->uni_clip_end, b->clip_end.x, b->clip_end.y);
+				glUniform1f(gr_gl_2d->uni_glow_radius, b->glow_radius);
+				glUniform1f(gr_gl_2d->uni_glow_strength, b->glow_strength);
+				glUniform4f(gr_gl_2d->uni_glow_color, b->glow_color.r/255.0f, b->glow_color.g/255.0f, b->glow_color.b/255.0f, b->glow_color.a/255.0f);
+				glUniform1i(gr_gl_2d->uni_is_circle, GL_FALSE);
 
                 glActiveTexture(GL_TEXTURE0);
                 glBindTexture(GL_TEXTURE_2D, (GLuint)b->texture);

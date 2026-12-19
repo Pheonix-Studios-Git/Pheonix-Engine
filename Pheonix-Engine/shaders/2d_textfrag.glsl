@@ -6,6 +6,10 @@ uniform float u_outline_width;
 uniform float u_pixel_height;
 uniform vec4 u_outline_color;
 
+uniform vec2 u_clip_start;
+uniform vec2 u_clip_end;
+
+varying vec2 v_pos;
 varying vec2 v_uv;
 varying vec4 v_color;
 

@@ -64,6 +64,9 @@ struct batch_2d {
 
     struct vertex_2d* vertices;
 
+	PX_Vector2 clip_start;
+	PX_Vector2 clip_end;
+
     PX_Scale2 size;
     PX_Scale2 texel_size;
 

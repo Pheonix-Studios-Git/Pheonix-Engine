@@ -6,12 +6,16 @@ uniform vec2 u_size;
 uniform float u_corner_radius;
 uniform float u_noise;
 
+uniform vec2 u_clip_start;
+uniform vec2 u_clip_end;
+
 uniform vec4 u_glow_color;
 uniform float u_glow_strength;
 uniform float u_glow_radius;
 
 uniform bool u_is_circle;
 
+varying vec2 v_pos;
 varying vec2 v_uv;
 varying vec4 v_color;
 
@@ -25,6 +29,10 @@ float hash(vec2 p) {
 }
 
 void main() {
+	vec2 dc = min(v_pos - u_clip_start, u_clip_end - v_pos);
+    float clip_a = clamp(min(dc.x, dc.y) + 0.5, 0.0, 1.0);
+    if (clip_a <= 0.0) discard;
+
 	float glow_enabled = step(0.001, u_glow_strength) * step(0.001, u_glow_color.a) * step(0.001, u_glow_radius);
     
 	float pad = u_glow_radius * glow_enabled;
@@ -60,5 +68,5 @@ void main() {
 
 	vec3 color = (base * panel_alpha + u_glow_color.rgb * glow_alpha) / final_alpha;
     color += (hash(gl_FragCoord.xy) - 0.5) * u_noise;
-    gl_FragColor = vec4(color, final_alpha);
+    gl_FragColor = vec4(color * clip_a, final_alpha * clip_a);
 }
