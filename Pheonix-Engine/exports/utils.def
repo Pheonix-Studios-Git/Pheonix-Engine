@@ -10,5 +10,9 @@ EXPORTS
 	px_util_dropdown_destroy
 	px_util_property_add
 	px_util_destroy_properties
+	px_util_destroy_2d_object
+	px_util_destroy_3d_object
+	px_util_remove_2d_object
+	px_util_remove_3d_object
 	px_util_ekeycode_to_char
 	px_util_get_exec_path
