@@ -411,67 +411,25 @@ static void push_2d_glyph(PX_Transform2 container, float x0, float y0, float x1,
     gr_batch_2d->vertex_count += 4;
 }
 
-static void push_2d_line(PX_Transform2 container, PX_Color4 color, PX_Vector2 startpos, PX_Vector2 endpos, float width, struct batch_2d* b) {
-	if (!b || width < 1.0f) return;
-	if (gr_batch_2d->vertex_count + 2 >= gr_batch_2d->vertex_capacity) return;
-
-    fillbuf(b, 0, sizeof(struct batch_2d));
-	b->type = BATCH_2D_LINE;
-	b->visible = true;
-	b->line_width = width;
-	b->vertex_offset = gr_batch_2d->vertex_count;
-
-	b->clip_start = container.pos;
-	b->clip_end = (PX_Vector2){.x=container.pos.x+container.scale.w, .y=container.pos.y+container.scale.h};
-
-    struct vertex_2d v0 = {
-        .x = startpos.x,
-        .y = startpos.y,
-        .u = 0.0f,
-        .v = 0.0f,
-        .r = color.r / 255.0f,
-        .g = color.g / 255.0f,
-        .b = color.b / 255.0f,
-        .a = color.a / 255.0f
-    };
-
-    struct vertex_2d v1 = {
-        .x = endpos.x,
-        .y = endpos.y,
-        .u = 0.0f,
-        .v = 0.0f,
-        .r = color.r / 255.0f,
-        .g = color.g / 255.0f,
-        .b = color.b / 255.0f,
-        .a = color.a / 255.0f
-    };
-
-    gr_batch_2d->vertices[gr_batch_2d->vertex_count++] = v0;
-    gr_batch_2d->vertices[gr_batch_2d->vertex_count++] = v1;
-
-    b->vertex_count = gr_batch_2d->vertex_count - b->vertex_offset;
-}
-
 static void push_2d_grid(PX_EditorGrid_2D* grid, PX_Transform2 container, struct batch_2d* b) {
     if (!grid || !b) return;
     fillbuf(b, 0, sizeof(struct batch_2d));
 
-    b->type = BATCH_2D_LINE;
+    b->type = BATCH_2D_PANEL;
 	b->visible = true;
 	
-	b->line_width = 1.0f;
     b->vertex_offset = gr_batch_2d->vertex_count;
 
 	b->clip_start = container.pos;
 	b->clip_end = (PX_Vector2){.x=container.pos.x+container.scale.w, .y=container.pos.y+container.scale.h};
 
-	const float container_center_x = container.pos.x + container.scale.w * 0.5f;
-	const float container_center_y = container.pos.y + container.scale.h * 0.5f;
+	const float cx = container.pos.x + container.scale.w * 0.5f;
+    const float cy = container.pos.y + container.scale.h * 0.5f;
 
-	const float container_left = container.pos.x;
-	const float container_top = container.pos.y;
-	const float container_right = container.pos.x + container.scale.w;
-	const float container_bottom = container.pos.y + container.scale.h;
+	const float left = container.pos.x;
+    const float top = container.pos.y;
+    const float right = container.pos.x + container.scale.w;
+    const float bottom = container.pos.y + container.scale.h;
 
     const float spacing = grid->spacing;
 
@@ -482,71 +440,71 @@ static void push_2d_grid(PX_EditorGrid_2D* grid, PX_Transform2 container, struct
     float cam_x = floorf(gscene_cam_2d.position[0] / spacing) * spacing;
     float cam_y = floorf(gscene_cam_2d.position[1] / spacing) * spacing;
 
-    for (float i = -half_view; i <= half_view; i++) {
-        if (gr_batch_2d->vertex_count + 4 >= gr_batch_2d->vertex_capacity) break;
+	const float r = grid->color.r / 255.0f;
+    const float g = grid->color.g / 255.0f;
+    const float bl = grid->color.b / 255.0f;
+    const float a = grid->color.a / 255.0f;
 
+   	for (float i = -half_view; i <= half_view; i++) {
         float p = i * spacing;
-		float world_x = cam_x + p;
-		float world_y = cam_y + p;
-		float screen_x = (world_x - gscene_cam_2d.position[0]) * gscene_cam_2d.zoom + container_center_x;
-		float screen_y = (world_y - gscene_cam_2d.position[1]) * gscene_cam_2d.zoom + container_center_y;
+        float screen_x = (cam_x + p - gscene_cam_2d.position[0]) * gscene_cam_2d.zoom + cx;
+        float screen_y = (cam_y + p - gscene_cam_2d.position[1]) * gscene_cam_2d.zoom + cy;
 
-		if (screen_x >= container_left && screen_x <= container_right) {
-			struct vertex_2d v0 = {
-				.x = screen_x,
-				.y = container_top,
-				.u = 0.0f,
-				.v = 0.0f,
-				.r = grid->color.r / 255.0f,
-				.g = grid->color.g / 255.0f,
-				.b = grid->color.b / 255.0f,
-				.a = grid->color.a / 255.0f
-			};
+        if (screen_x >= left && screen_x <= right) {
+            if (gr_batch_2d->vertex_count + 4 > gr_batch_2d->vertex_capacity) break;
 
-			struct vertex_2d v1 = {
-				.x = screen_x,
-				.y = container_bottom,
-				.u = 0.0f,
-				.v = 0.0f,
-				.r = grid->color.r / 255.0f,
-				.g = grid->color.g / 255.0f,
-				.b = grid->color.b / 255.0f,
-				.a = grid->color.a / 255.0f
-			};
+            float x0 = screen_x - 0.5f;
+            float x1 = screen_x + 0.5f;
+            struct vertex_2d v[4] = {
+                {.x=x0, .y=top, .u=0, .v=0, .r=r, .g=g, .b=bl, .a=a},
+                {.x=x1, .y=top, .u=1, .v=0, .r=r, .g=g, .b=bl, .a=a},
+                {.x=x1, .y=bottom, .u=1, .v=1, .r=r, .g=g, .b=bl, .a=a},
+                {.x=x0, .y=bottom, .u=0, .v=1, .r=r, .g=g, .b=bl, .a=a}
+            };
 
-			gr_batch_2d->vertices[gr_batch_2d->vertex_count++] = v0;
-			gr_batch_2d->vertices[gr_batch_2d->vertex_count++] = v1;
-		}
+            copybuf(&gr_batch_2d->vertices[gr_batch_2d->vertex_count], v, sizeof(v));
+            gr_batch_2d->vertex_count += 4;
+        }
 
-		if (screen_y >= container_top && screen_y <= container_bottom) {
-			struct vertex_2d v2 = {
-				.x = container_left,
-				.y = screen_y,
-				.u = 0.0f,
-				.v = 0.0f,
-				.r = grid->color.r / 255.0f,
-				.g = grid->color.g / 255.0f,
-				.b = grid->color.b / 255.0f,
-				.a = grid->color.a / 255.0f
-			};
+        if (screen_y >= top && screen_y <= bottom) {
+            if (gr_batch_2d->vertex_count + 4 > gr_batch_2d->vertex_capacity) break;
 
-			struct vertex_2d v3 = {
-				.x = container_right,
-				.y = screen_y,
-				.u = 0.0f,
-				.v = 0.0f,
-				.r = grid->color.r / 255.0f,
-				.g = grid->color.g / 255.0f,
-				.b = grid->color.b / 255.0f,
-				.a = grid->color.a / 255.0f
-			};
+            float y0 = screen_y - 0.5f;
+            float y1 = screen_y + 0.5f;
+            struct vertex_2d v[4] = {
+                {.x=left, .y=y0, .u=0, .v=0, .r=r, .g=g, .b=bl, .a=a},
+                {.x=right, .y=y0, .u=1, .v=0, .r=r, .g=g, .b=bl, .a=a},
+                {.x=right, .y=y1, .u=1, .v=1, .r=r, .g=g, .b=bl, .a=a},
+                {.x=left, .y=y1, .u=0, .v=1, .r=r, .g=g, .b=bl, .a=a}
+            };
 
-			gr_batch_2d->vertices[gr_batch_2d->vertex_count++] = v2;
-			gr_batch_2d->vertices[gr_batch_2d->vertex_count++] = v3;
-		}
-	}
+            copybuf(&gr_batch_2d->vertices[gr_batch_2d->vertex_count], v, sizeof(v));
+            gr_batch_2d->vertex_count += 4;
+        }
+    }
 
     b->vertex_count = gr_batch_2d->vertex_count - b->vertex_offset;
+}
+
+static void push_2d_line_quad(PX_Transform2 container, PX_Color4 color, PX_Vector2 start, PX_Vector2 end, float thickness, struct batch_2d* batch, bool fixed_on_screen) {
+    PX_Vector2 delta = {.x=end.x-start.x, .y=end.y-start.y};
+
+    float length = sqrtf(delta.x * delta.x + delta.y * delta.y);
+    if (length < 0.001f) return;
+
+    PX_Transform2 t = (PX_Transform2){
+        .pos = (PX_Vector2){
+            .x = (start.x + end.x) * 0.5f - length * 0.5f,
+            .y = (start.y + end.y) * 0.5f - thickness * 0.5f
+        },
+        .scale = (PX_Scale2){
+            .w = length,
+            .h = thickness
+        },
+        .rot = atan2f(delta.y, delta.x)
+    };
+
+    push_2d_quad(container, t, color, batch, fixed_on_screen);
 }
 
 static void push_2d_batch(struct batch_2d* b) {
@@ -1025,28 +983,14 @@ __PFUNC t_err_codes px_rs_render_text(const char* text, float pixel_height, PX_A
     return ERR_SUCCESS;
 }
 
-__PFUNC t_err_codes px_rs_draw_line(PX_AnchorRect local_viewport, PX_Vector2 start, PX_Vector2 end, float thickness, PX_Color4 color) {
+__PFUNC t_err_codes px_rs_draw_line(PX_AnchorRect local_viewport, PX_Vector2 start, PX_Vector2 end, float thickness, PX_Panel visual, bool fixed_on_screen) {
 	if (thickness < 1.0f) return ERR_INVALID_ARGUMENTS;
 
-	PX_Transform2 lvt = px_util_convert_anchor_to_transform(local_viewport);
-	PX_Vector2 fspos = (combine_transform2_as_container(lvt, (PX_Transform2){.pos=start, .scale=(PX_Scale2){1,1}, .rot=0})).pos;
-	PX_Vector2 fepos = (combine_transform2_as_container(lvt, (PX_Transform2){.pos=end, .scale=(PX_Scale2){1,1}, .rot=0})).pos;
+	PX_Vector2 delta = (PX_Vector2){.x=end.x-start.x, .y=end.y-start.y};
+	float length = sqrtf(delta.x * delta.x + delta.y * delta.y);
+	float angle = atan2f(delta.y, delta.x);
 
-	struct batch_2d b = {0};
-    push_2d_line(lvt, color, fspos, fepos, thickness, &b);
-
-    b.type = BATCH_2D_LINE;
-    b.size = (PX_Scale2){0,0};
-    b.texel_size = (PX_Scale2){1,1};
-    b.texture = (PX_GPU_Handle)get_blank_tex();
-    b.noise = 0.0f;
-    b.corner_radius = 0.0f;
-	b.pure_color = false;
-	b.switch_fbo = false;
-	b.line_width = thickness;
-
-    push_2d_batch(&b);
-    return ERR_SUCCESS;
+	return px_rs_draw_panel(local_viewport, (PX_Transform2){.pos=start, .scale=(PX_Scale2){.w=length, .h=thickness}, .rot=angle}, visual, fixed_on_screen);
 }
 
 static t_err_codes px_rs_draw_dropdown_node(PX_AnchorRect local_viewport, PX_DropdownNode* node, PX_Transform2 menu_transform, PX_Vector2 text_start_off, PX_Dropdown* dd, bool vertical) {
@@ -1300,9 +1244,9 @@ __PFUNC t_err_codes px_rs_draw_editor_objects_2d(PX_AnchorRect local_viewport, P
 				PX_Transform2 gizmoXT = gizmoT;
 				
 				if (obj->ex_data && *(bool*)obj->ex_data)
-                    push_2d_line(lvt, (PX_Color4){(float)0x75,(float)0x0,(float)0x0,(float)0xFF}, gizmoXT.pos, GXep, 4.0f, &batch);
+                    push_2d_line_quad(lvt, (PX_Color4){(float)0x75,(float)0x0,(float)0x0,(float)0xFF}, gizmoXT.pos, GXep, 4.0f, &batch, false);
                 else
-                    push_2d_line(lvt, (PX_Color4){(float)0xFF,(float)0x0,(float)0x0,(float)0xFF}, gizmoXT.pos, GXep, 4.0f, &batch);
+                    push_2d_line_quad(lvt, (PX_Color4){(float)0xFF,(float)0x0,(float)0x0,(float)0xFF}, gizmoXT.pos, GXep, 4.0f, &batch, false);
                 
                 push_2d_batch(&batch);
 
@@ -1315,9 +1259,9 @@ __PFUNC t_err_codes px_rs_draw_editor_objects_2d(PX_AnchorRect local_viewport, P
 				PX_Transform2 gizmoYT = gizmoT;
 
                 if (obj->ex_data && *(bool*)obj->ex_data)
-                    push_2d_line(lvt, (PX_Color4){(float)0x0,(float)0x75,(float)0x0,(float)0xFF}, gizmoYT.pos, GYep, 4.0f, &batch);
+                    push_2d_line_quad(lvt, (PX_Color4){(float)0x0,(float)0x75,(float)0x0,(float)0xFF}, gizmoYT.pos, GYep, 4.0f, &batch, false);
                 else
-                    push_2d_line(lvt, (PX_Color4){(float)0x0,(float)0xFF,(float)0x0,(float)0xFF}, gizmoYT.pos, GYep, 4.0f, &batch);
+                    push_2d_line_quad(lvt, (PX_Color4){(float)0x0,(float)0xFF,(float)0x0,(float)0xFF}, gizmoYT.pos, GYep, 4.0f, &batch, false);
                 
                 push_2d_batch(&batch);
                 
@@ -1328,7 +1272,7 @@ __PFUNC t_err_codes px_rs_draw_editor_objects_2d(PX_AnchorRect local_viewport, P
                     .b = (float)(u8)obj->type
                 };
 
-				push_2d_line(lvt, (PX_Color4){main_color.r, main_color.g, main_color.b, (float)0xFF}, gizmoXT.pos, GXep, 4.0f, &batch);
+				push_2d_line_quad(lvt, (PX_Color4){main_color.r, main_color.g, main_color.b, (float)0xFF}, gizmoXT.pos, GXep, 4.0f, &batch, false);
                 batch.fbo = (PX_GPU_Handle)get_flat_fbo(true);
                 batch.switch_fbo = true;
                 batch.pure_color = true;
@@ -1338,7 +1282,7 @@ __PFUNC t_err_codes px_rs_draw_editor_objects_2d(PX_AnchorRect local_viewport, P
                 batch.fbo_h = sscale.h;
                 push_2d_batch(&batch);
 
-				push_2d_line(lvt, (PX_Color4){main_color.r, main_color.g, main_color.b, (float)0xFF}, gizmoYT.pos, GYep, 4.0f, &batch);
+				push_2d_line_quad(lvt, (PX_Color4){main_color.r, main_color.g, main_color.b, (float)0xFF}, gizmoYT.pos, GYep, 4.0f, &batch, false);
                 batch.fbo = (PX_GPU_Handle)get_flat_fbo(true);
                 batch.switch_fbo = true;
                 batch.pure_color = true;

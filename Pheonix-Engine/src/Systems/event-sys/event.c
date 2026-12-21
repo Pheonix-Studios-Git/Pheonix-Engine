@@ -210,10 +210,24 @@ __PFUNC void event_click_text_input(PX_AnchorRect local_viewport, PX_Event_TextF
 	PX_Transform2 lvt = px_util_convert_anchor_to_transform(local_viewport);
 	PX_Transform2 final = combine_transform2_as_container(lvt, transform);
 
-	field->is_typing = is_mouse_on(final);
-	if (field->is_typing) {
+	if (!is_mouse_on(final)) return;
+	if (field->text) goto focus;
+
+    u64 len = field->base_text ? strlen(field->base_text) : 0;
+    u64 cap = len + TEXT_INPUT_CAP;
+    field->text = (char*)zalloc(cap);
+	if (!field->text) return;
+
+    if (len > 0) copybuf(field->text, field->base_text, len);
+    field->text_cap = cap;
+	field->text_size = len;
+	field->text_cursor = len;
+
+	focus: {
 		field->interacted = true;
-		field->text_cursor = field->text_size;
+		field->is_typing = true;
+
+		if (active_text_field && active_text_field != field) active_text_field->is_typing = false;
 		active_text_field = field;
 	}
 }
@@ -324,15 +338,16 @@ __PFUNC void event_unregister_widget(usize_t widget_identifier) {
 
 	switch (widget->type) {
 		case PX_EVENT_WIDGET_TYPE_TEXT_FIELD: {
+			if (active_text_field == widget->text_field.tfield) active_text_field = NULL;
+
 			// Release all event side allocations
 			if (!widget->text_field.tfield) goto remove;
-
 			if (widget->text_field.tfield->text) dealloc(widget->text_field.tfield->text);
 
 			widget->text_field.tfield->text = NULL;
 			widget->text_field.tfield->text_cap = 0;
 			widget->text_field.tfield->text_size = 0;
-
+			widget->text_field.tfield->is_typing = false;
 			break;
 		}
 
@@ -356,6 +371,8 @@ static bool handle_active_text_input_key_press(PX_EKeycodes key, bool pressed) {
 			case PX_EVENT_TEXTFIELD_TYPE_NUMERIC: { if (!c_is_digit(c)) { return true; } break; }
 			case PX_EVENT_TEXTFIELD_TYPE_ALPHA: { if (!c_is_alpha(c)) { return true; } break; }
 			case PX_EVENT_TEXTFIELD_TYPE_FLOATING: {
+				if (!active_text_field->text || active_text_field->text_cap < 1) break;
+
 				if (!c_is_digit(c)) {
 					if (c == '.' && !strfindc(active_text_field->text, '.', 0)) break;
 					return true;
@@ -432,7 +449,7 @@ static bool handle_active_text_input_key_press(PX_EKeycodes key, bool pressed) {
 				if (active_text_field->text_cursor == active_text_field->text_size-1) {
 					active_text_field->text[active_text_field->text_cursor] = '\0';
 				} else {
-					movebuf(active_text_field->text + active_text_field->text_cursor, active_text_field->text + active_text_field->text_cursor + 1, active_text_field->text_size + 2 - active_text_field->text_cursor);
+					movebuf(active_text_field->text + active_text_field->text_cursor, active_text_field->text + active_text_field->text_cursor + 1, active_text_field->text_size - active_text_field->text_cursor);
 				}
 				
 				active_text_field->text_size--;
@@ -491,7 +508,10 @@ __PFUNC bool event_key_update(PX_EKeycodes key, bool pressed) { // Returns a boo
 		default: break;
 	}
 
-	if (active_text_field) {
+	if (key == EKeycode_MouseLButton) {
+		if (active_text_field) active_text_field->is_typing = false;
+		active_text_field = NULL;
+	} else if (active_text_field) {
 		return handle_active_text_input_key_press(key, pressed);
 	}
 

@@ -855,10 +855,6 @@ void px_rs_gl_2d_frame_end(void) {
     glGetIntegerv(GL_FRAMEBUFFER_BINDING, (GLint*)&curFBO);
     bool pure_color_enabled = false;
 
-	float oldWidth = 1.0f;
-    glLineWidth(oldWidth);
-	GL_CHECK("Setting Line Width");
-
     for (usize_t i = 0; i < gr_batch_2d->batch_count; i++) {
         struct batch_2d* b = &gr_batch_2d->batches[i];
         if (b->vertex_count <= 0) continue;
@@ -947,29 +943,6 @@ void px_rs_gl_2d_frame_end(void) {
                 attr_color = gr_gl_2d->text_attr_color;
                 break;
             }
-            case BATCH_2D_LINE: {
-                glUniformMatrix4fv(gr_gl_2d->uni_projection, 1, GL_FALSE, proj);
-                glUniform2f(gr_gl_2d->uni_size, 0.0f, 0.0f);
-                glUniform2f(gr_gl_2d->uni_texel_size, b->texel_size.w, b->texel_size.h);
-                glUniform1f(gr_gl_2d->uni_corner_radius, 0.0f);
-                glUniform1f(gr_gl_2d->uni_noise, b->noise);
-				glUniform2f(gr_gl_2d->uni_clip_start, b->clip_start.x, b->clip_start.y);
-				glUniform2f(gr_gl_2d->uni_clip_end, b->clip_end.x, b->clip_end.y);
-				glUniform1f(gr_gl_2d->uni_glow_radius, b->glow_radius);
-				glUniform1f(gr_gl_2d->uni_glow_strength, b->glow_strength);
-				glUniform4f(gr_gl_2d->uni_glow_color, b->glow_color.r/255.0f, b->glow_color.g/255.0f, b->glow_color.b/255.0f, b->glow_color.a/255.0f);
-				glUniform1i(gr_gl_2d->uni_is_circle, GL_FALSE);
-
-                glActiveTexture(GL_TEXTURE0);
-                glBindTexture(GL_TEXTURE_2D, (GLuint)b->texture);
-				if (b->sampler != PX_RS_GPU_INVALID_HANDLE) glBindSampler(0, (GLuint)b->sampler);
-                glUniform1i(gr_gl_2d->uni_texture, 0);
-
-                attr_pos = gr_gl_2d->attr_pos;
-                attr_uv = gr_gl_2d->attr_uv;
-                attr_color = gr_gl_2d->attr_color;
-                break;
-            }
             default: continue;
         }
 		GL_CHECK("Setting Uniforms");
@@ -985,19 +958,9 @@ void px_rs_gl_2d_frame_end(void) {
         glVertexAttribPointer(attr_uv, 2, GL_FLOAT, GL_FALSE, stride, (void*)(base_offset + offsetof(struct vertex_2d, u)));
         glVertexAttribPointer(attr_color, 4, GL_FLOAT, GL_FALSE, stride, (void*)(base_offset + offsetof(struct vertex_2d, r)));
 
-        if (b->type == BATCH_2D_LINE) {
-			if (b->line_width != oldWidth) {
-				oldWidth = b->line_width;
-				glLineWidth(b->line_width);
-				GL_CHECK("Setting Batch's Line Width");
-			}
-			glDrawArrays(GL_LINES, b->vertex_offset, b->vertex_count);
-			GL_CHECK("Drawing Lines");
-		} else {
-			int index_count = (b->vertex_count / 4) * 6;
-			glDrawElements(GL_TRIANGLES, index_count, GL_UNSIGNED_SHORT, (void*)0);
-			GL_CHECK("Drawing Elements");
-		}
+		int index_count = (b->vertex_count / 4) * 6;
+		glDrawElements(GL_TRIANGLES, index_count, GL_UNSIGNED_SHORT, (void*)0);
+		GL_CHECK("Drawing Elements");
 
         glDisableVertexAttribArray(attr_pos);
         glDisableVertexAttribArray(attr_uv);

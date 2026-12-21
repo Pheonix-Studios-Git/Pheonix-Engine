@@ -166,7 +166,7 @@ __PFUNC void px_util_destroy_properties(PX_Property* start, PX_Property** field)
 __PFUNC void px_util_destroy_2d_object(PX_2D_Object* obj) {
 	if (!obj) return;
 
-	if (obj->has_children && obj->children_count > 0) {
+	if (obj->has_children && obj->children_count > 0 && obj->children) {
 		for (usize_t i = 0; i < obj->children_count; i++) {
 			px_util_destroy_2d_object(obj->children[i]);
 		}
@@ -193,7 +193,7 @@ __PFUNC void px_util_destroy_2d_object(PX_2D_Object* obj) {
 __PFUNC void px_util_destroy_3d_object(PX_3D_Object* obj) {
 	if (!obj) return;
 
-	if (obj->has_children && obj->children_count > 0) {
+	if (obj->has_children && obj->children_count > 0 && obj->children) {
 		for (usize_t i = 0; i < obj->children_count; i++) {
 			px_util_destroy_3d_object(obj->children[i]);
 		}

@@ -18,6 +18,7 @@
 #include <Systems/rendering-sys.h>
 #include <Systems/window-sys.h>
 
+extern PX_Font* engine_font_ui;
 extern const PX_Color4 engine_2d_theme_dark_text_color;
 extern const PX_Color4 engine_2d_theme_dark_text_hover_color;
 extern const PX_Color4 engine_2d_theme_dark_panel_color1;

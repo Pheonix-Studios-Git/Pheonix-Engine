@@ -5,6 +5,8 @@
 
 #include <Engine/pheonix-engine.h>
 #include <Engine/editor.h>
+#include <Engine/editor/themes.h>
+#include <Engine/editor/themes/theme_dark.h>
 
 #include <Systems/rendering-sys.h>
 #include <Systems/font.h>
@@ -17,6 +19,9 @@ struct PX_Event_TextField_WIdentifier {
 	usize_t identifier;
 
 	PX_Property* link;
+
+	// Special
+	char display[30];
 };
 
 static PX_EditorState state_raw = {0};
@@ -28,7 +33,11 @@ PX_3D_Object* property_cur_3d_object = NULL;
 struct PX_Event_TextField_WIdentifier property_text_fields[64]; // 64 fields
 usize_t property_text_field_ptr;
 
+static PX_EditorTheme editor_theme = {0};
+
 static t_err_codes editor_init_state(char* proj_name, PX_EditorMode base_mode) {
+	editor_theme = editor_theme_get_dark();
+
     state->editor_version = PX_EDITOR_CUR_VERSION;
 
 	PX_2D_Object* root_obj2d = &engine_2drenderer_main_scene.objects[engine_2drenderer_main_scene.object_count++];
@@ -97,357 +106,224 @@ PX_EditorState* editor_get_state(void) {
     return state;
 }
 
-static int editor_render_object_3d(PX_AnchorRect lv, PX_Vector2 mpos, PX_3D_Object* object, PX_Transform2 transform, PX_Color4 iline_color, PX_Color4 color, PX_Color4 Hcolor, PX_Font* font, float font_size, int xspacing, int yspacing, bool render_name, bool draw_vertical) {
-    if (!object) return transform.pos.y;
+static int editor_render_object_3d(PX_AnchorRect lv, PX_Vector2 mpos, PX_3D_Object* object, PX_Transform2 transform, int rows_used, int* out_rows_used, bool render_name, bool draw_vertical) {
+    if (!object || !rows_used) return transform.pos.y;
     PX_3D_Object* obj = object;
 
     int x = transform.pos.x;
     int y = transform.pos.y;
 
-    const int line_offset_x = 2;
-    const int text_offset_x = 12;
-
-    int branch_x = x - line_offset_x;
-
-    if (draw_vertical) {
-        px_rs_draw_line(
-			lv,
-            (PX_Vector2){branch_x, y - (yspacing / 2)},
-            (PX_Vector2){branch_x, y + (yspacing / 2)},
-            1.0f,
-            iline_color
-        );
-    }
-
-    px_rs_draw_line(
-		lv,
-        (PX_Vector2){branch_x, y},
-        (PX_Vector2){x + 4, y},
-        2.0f,
-        iline_color
-    );
-
-    if (render_name) {
-        PX_Vector2 box = {x + text_offset_x, y - (font_size * 0.35f)};
-        int w = px_rs_text_width(font, object->name, font_size);
-
-        PX_Color4 Xcolor = color;
-        if (
-            mpos.x >= box.x &&
-            mpos.y >= box.y &&
-            mpos.x <= box.x + w &&
-            mpos.y <= (int)(box.y + font_size)
-        ) {
-            Xcolor = Hcolor;
-        }
-
-        px_rs_render_text(
-            obj->name,
-            font_size,
-			lv,
-            box,
-            Xcolor,
-            font
-        );
-    }
-
-    int current_y = y;
-
-    if (obj->has_children && obj->children_count > 0) {
-        int child_start_y = current_y + yspacing;
-        int child_end_y = child_start_y;
-
-        for (usize_t i = 0; i < obj->children_count; i++) {
-            PX_3D_Object* child = obj->children[i];
-
-            if (!child) continue;
-
-            PX_Transform2 child_transform = {
-                .pos = {
-                    x + xspacing,
-                    child_end_y
-                },
-                .scale = transform.scale
-            };
-
-            child_end_y = editor_render_object_3d(
-				lv,
-                mpos,
-                child,
-                child_transform,
-                iline_color,
-                color,
-                Hcolor,
-                font,
-                font_size,
-                xspacing,
-                yspacing,
-                true,
-                true
-            );
-
-            child_end_y += yspacing;
-        }
-
-        px_rs_draw_line(
-			lv,
-            (PX_Vector2){branch_x, child_start_y},
-            (PX_Vector2){branch_x, child_end_y - yspacing},
-            2.0f,
-            iline_color
-        );
-
-        current_y = child_end_y - yspacing;
-    }
-
-    return current_y;
-}
-
-static int editor_render_object_2d(PX_AnchorRect lv, PX_Vector2 mpos, PX_2D_Object* object, PX_Transform2 transform, PX_Color4 iline_color, PX_Color4 color, PX_Color4 Hcolor, PX_Font* font, float font_size, int xspacing, int yspacing, bool render_name, bool draw_vertical) {
-    if (!object) return transform.pos.y;
-    PX_2D_Object* obj = object;
-
-    int x = transform.pos.x;
-    int y = transform.pos.y;
+	PX_Panel line_visual = (PX_Panel){0};
+	line_visual.color = editor_theme.scene_tree_line_color;
 
     const int line_offset_x = 8;
     const int text_offset_x = 12;
 
-    int branch_x = x - line_offset_x;
+	const float row_padding = editor_theme.scene_tree_row_padding + editor_theme.font_size;
+
+	const int child_x = x + editor_theme.scene_tree_indent;
+    const int branch_x = x - line_offset_x;
 
     if (draw_vertical) {
-        px_rs_draw_line(
-			lv,
-            (PX_Vector2){branch_x, y - (yspacing / 2)},
-            (PX_Vector2){branch_x, y + (yspacing / 2)},
-            1.0f,
-            iline_color
-        );
+        px_rs_draw_line(lv, (PX_Vector2){branch_x-line_offset_x, y-((row_padding*rows_used)/2)}, (PX_Vector2){branch_x-line_offset_x, y + (row_padding / 2)}, 1.0f, line_visual, true);
     }
-
-    px_rs_draw_line(
-		lv,
-        (PX_Vector2){branch_x, y},
-        (PX_Vector2){x + 4, y},
-        1.0f,
-        iline_color
-    );
+    px_rs_draw_line(lv, (PX_Vector2){branch_x, y}, (PX_Vector2){x+8, y}, 1.0f, line_visual, true);
 
     if (render_name) {
-        PX_Vector2 box = {x + text_offset_x, y - (font_size * 0.35f)};
-        int w = px_rs_text_width(font, object->name, font_size);
+        PX_Vector2 box = (PX_Vector2){.x=x+text_offset_x, .y=y-(editor_theme.font_size * 0.35f)};
+        int w = px_rs_text_width(editor_theme.font, object->name, editor_theme.font_size);
 
-        PX_Color4 Xcolor = color;
+        PX_Color4 Xcolor = editor_theme.gcolor_text;
         if (
             mpos.x >= box.x &&
             mpos.y >= box.y &&
             mpos.x <= box.x + w &&
-            mpos.y <= (int)(box.y + font_size)
-        ) {
-            Xcolor = Hcolor;
-        }
-
-        px_rs_render_text(
-            obj->name,
-            font_size,
-			lv,
-            box,
-            Xcolor,
-            font
-        );
+            mpos.y <= (int)(box.y + editor_theme.font_size)
+        ) Xcolor = editor_theme.gcolor_dim_text;
+        px_rs_render_text(obj->name, editor_theme.font_size, lv, box, Xcolor, editor_theme.font);
     }
 
-    int current_y = y;
+	*out_rows_used = 1;
 
-    if (obj->has_children && obj->children_count > 0) {
-        int child_start_y = current_y + yspacing;
-        int child_end_y = child_start_y;
+    int child_end_y = y;
+    if (obj->has_children && obj->children_count > 0 && obj->children) {
+		int child_rows_used = 1;
+	    child_end_y = y + row_padding;
+
+        for (usize_t i = 0; i < obj->children_count; i++) {
+            PX_3D_Object* child = obj->children[i];
+            if (!child) {continue;}
+
+			int current_rows_used = 1;
+
+            PX_Transform2 child_transform = {.pos=(PX_Vector2){.x=child_x, .y=child_end_y}, .scale=transform.scale, .rot=0.0f};
+            child_end_y = editor_render_object_3d(lv, mpos, child, child_transform, child_rows_used, &current_rows_used, true, true);
+            child_end_y += row_padding;
+
+			child_rows_used = current_rows_used;
+			*out_rows_used += current_rows_used;
+        }
+    }
+
+    return child_end_y;
+}
+
+static int editor_render_object_2d(PX_AnchorRect lv, PX_Vector2 mpos, PX_2D_Object* object, PX_Transform2 transform, int rows_used, int* out_rows_used, bool render_name, bool draw_vertical) {
+    if (!object || !out_rows_used) return transform.pos.y;
+    PX_2D_Object* obj = object;
+
+    int x = transform.pos.x;
+    int y = transform.pos.y;
+
+	PX_Panel line_visual = (PX_Panel){0};
+	line_visual.color = editor_theme.scene_tree_line_color;
+
+    const int line_offset_x = 8;
+    const int text_offset_x = 12;
+
+	const float row_padding = editor_theme.scene_tree_row_padding + editor_theme.font_size;
+
+	const int child_x = x + editor_theme.scene_tree_indent;
+    const int branch_x = x - line_offset_x;
+	
+    if (draw_vertical) {
+        px_rs_draw_line(lv, (PX_Vector2){branch_x-line_offset_x, y-((row_padding*rows_used)/2)}, (PX_Vector2){branch_x-line_offset_x, y + (row_padding / 2)}, 1.0f, line_visual, true);
+    }
+    px_rs_draw_line(lv, (PX_Vector2){branch_x, y}, (PX_Vector2){x+8, y}, 1.0f, line_visual, true);
+
+    if (render_name) {
+        PX_Vector2 box = (PX_Vector2){.x=x+text_offset_x, .y=y-(editor_theme.font_size * 0.35f)};
+        int w = px_rs_text_width(editor_theme.font, object->name, editor_theme.font_size);
+
+        PX_Color4 Xcolor = editor_theme.gcolor_text;
+        if (
+            mpos.x >= box.x &&
+            mpos.y >= box.y &&
+            mpos.x <= box.x + w &&
+            mpos.y <= (int)(box.y + editor_theme.font_size)
+        ) Xcolor = editor_theme.gcolor_dim_text;
+        px_rs_render_text(obj->name, editor_theme.font_size, lv, box, Xcolor, editor_theme.font);
+    }
+
+	*out_rows_used = 1;
+
+    int child_end_y = y;
+    if (obj->has_children && obj->children_count > 0 && obj->children) {
+		int child_rows_used = 1;
+	    child_end_y = y + row_padding;
 
         for (usize_t i = 0; i < obj->children_count; i++) {
             PX_2D_Object* child = obj->children[i];
+            if (!child) {continue;}
 
-            if (!child) continue;
+			int current_rows_used = 1;
 
-            PX_Transform2 child_transform = {
-                .pos = {
-                    x + xspacing,
-                    child_end_y
-                },
-                .scale = transform.scale
-            };
+            PX_Transform2 child_transform = {.pos=(PX_Vector2){.x=child_x, .y=child_end_y}, .scale=transform.scale, .rot=0.0f};
+            child_end_y = editor_render_object_2d(lv, mpos, child, child_transform, child_rows_used, &current_rows_used, true, true);
+            child_end_y += row_padding;
 
-            child_end_y = editor_render_object_2d(
-				lv,
-                mpos,
-                child,
-                child_transform,
-                iline_color,
-                color,
-                Hcolor,
-                font,
-                font_size,
-                xspacing,
-                yspacing,
-                true,
-                true
-            );
-
-            child_end_y += yspacing;
+			child_rows_used = current_rows_used;
+			*out_rows_used += current_rows_used;
         }
-
-        px_rs_draw_line(
-			lv,
-            (PX_Vector2){branch_x, child_start_y},
-            (PX_Vector2){branch_x, child_end_y - yspacing},
-            2.0f,
-            iline_color
-        );
-
-        current_y = child_end_y - yspacing;
     }
 
-    return current_y;
+    return child_end_y;
 }
 
-static int editor_click_object_3d(PX_Scene_3D* scene, PX_Vector2 mpos, PX_3D_Object* object, PX_Transform2 transform, PX_Font* font, float font_size, int xspacing, int yspacing, bool render_name) {
-    if (!object) return transform.pos.y;
+static int editor_click_object_3d(PX_Scene_3D* scene, PX_Vector2 mpos, PX_3D_Object* object, PX_Transform2 transform, bool render_name) {
+   	if (!object) return transform.pos.y;
     PX_3D_Object* obj = object;
 
     int x = transform.pos.x;
     int y = transform.pos.y;
 
+	const float row_padding = editor_theme.scene_tree_row_padding + editor_theme.font_size;
     const int text_offset_x = 12;
+	const int child_x = x + editor_theme.scene_tree_indent;
 
     if (render_name) {
-        PX_Vector2 box = {x + text_offset_x, y - (font_size * 0.35f)};
+        PX_Vector2 box = (PX_Vector2){.x=x+text_offset_x, .y=y-(editor_theme.font_size * 0.35f)};
+        int w = px_rs_text_width(editor_theme.font, object->name, editor_theme.font_size);
 
-        int w = px_rs_text_width(font, object->name, font_size);
         if (
             mpos.x >= box.x &&
             mpos.y >= box.y &&
             mpos.x <= box.x + w &&
-            mpos.y <= (int)(box.y + font_size)
+            mpos.y <= (int)(box.y + editor_theme.font_size)
         ) {
-            scene->active_object = obj;
-            return y;
-        }
+			scene->active_object = obj;
+			return y;
+		}
     }
 
     int current_y = y;
-
-    if (obj->has_children && obj->children_count > 0) {
-        int child_start_y = current_y + yspacing;
+    if (obj->has_children && obj->children_count > 0 && obj->children) {
+        int child_start_y = current_y + row_padding;
         int child_end_y = child_start_y;
 
         for (usize_t i = 0; i < obj->children_count; i++) {
             PX_3D_Object* child = obj->children[i];
-
             if (!child) continue;
 
-            PX_Transform2 child_transform = {
-                .pos = {
-                    x + xspacing,
-                    child_end_y
-                },
-                .scale = transform.scale
-            };
-
-            child_end_y = editor_click_object_3d(
-                scene,
-                mpos,
-                child,
-                child_transform,
-                font,
-                font_size,
-                xspacing,
-                yspacing,
-                true
-            );
-
-            child_end_y += yspacing;
+            PX_Transform2 child_transform = {.pos=(PX_Vector2){.x=child_x, .y=child_end_y}, .scale=transform.scale, .rot=0.0f};
+            child_end_y = editor_click_object_3d(scene, mpos, child, child_transform, true);
+            child_end_y += row_padding;
         }
 
-        current_y = child_end_y - yspacing;
+        current_y = child_end_y - row_padding;
     }
 
     return current_y;
 }
 
-static int editor_click_object_2d(PX_Scene_2D* scene, PX_Vector2 mpos, PX_2D_Object* object, PX_Transform2 transform, PX_Font* font, float font_size, int xspacing, int yspacing, bool render_name) {
+static int editor_click_object_2d(PX_Scene_2D* scene, PX_Vector2 mpos, PX_2D_Object* object, PX_Transform2 transform, bool render_name) {
     if (!object) return transform.pos.y;
     PX_2D_Object* obj = object;
 
     int x = transform.pos.x;
     int y = transform.pos.y;
 
+	const float row_padding = editor_theme.scene_tree_row_padding + editor_theme.font_size;
     const int text_offset_x = 12;
+	const int child_x = x + editor_theme.scene_tree_indent;
 
     if (render_name) {
-        PX_Vector2 box = {x + text_offset_x, y - (font_size * 0.35f)};
+        PX_Vector2 box = (PX_Vector2){.x=x+text_offset_x, .y=y-(editor_theme.font_size * 0.35f)};
+        int w = px_rs_text_width(editor_theme.font, object->name, editor_theme.font_size);
 
-        int w = px_rs_text_width(font, object->name, font_size);
         if (
             mpos.x >= box.x &&
             mpos.y >= box.y &&
             mpos.x <= box.x + w &&
-            mpos.y <= (int)(box.y + font_size)
+            mpos.y <= (int)(box.y + editor_theme.font_size)
         ) {
-            scene->active_object = obj;
-            return y;
-        }
+			scene->active_object = obj;
+			return y;
+		}
     }
 
     int current_y = y;
-
-    if (obj->has_children && obj->children_count > 0) {
-        int child_start_y = current_y + yspacing;
+    if (obj->has_children && obj->children_count > 0 && obj->children) {
+        int child_start_y = current_y + row_padding;
         int child_end_y = child_start_y;
 
         for (usize_t i = 0; i < obj->children_count; i++) {
             PX_2D_Object* child = obj->children[i];
-
             if (!child) continue;
 
-            PX_Transform2 child_transform = {
-                .pos = {
-                    x + xspacing,
-                    child_end_y
-                },
-                .scale = transform.scale
-            };
-
-            child_end_y = editor_click_object_2d(
-                scene,
-                mpos,
-                child,
-                child_transform,
-                font,
-                font_size,
-                xspacing,
-                yspacing,
-                true
-            );
-
-            child_end_y += yspacing;
+            PX_Transform2 child_transform = {.pos=(PX_Vector2){.x=child_x, .y=child_end_y}, .scale=transform.scale, .rot=0.0f};
+            child_end_y = editor_click_object_2d(scene, mpos, child, child_transform, true);
+            child_end_y += row_padding;
         }
 
-        current_y = child_end_y - yspacing;
+        current_y = child_end_y - row_padding;
     }
 
     return current_y;
 }
 
-void editor_draw_scene_panel(PX_AnchorRect local_viewport, PX_Vector2 mpos, PX_Transform2 transform, PX_Color4 iline_color, PX_Color4 text_color, PX_Color4 color, PX_Color4 Hcolor, float noise, float cradius, PX_Font* font, float font_size, int xspacing, int yspacing) {
-	PX_Panel panel = {
-		.color = color,
-		.noise = noise,
-		.cradius = cradius,
-		.glow_strength = 0.0f,
-		.glow_radius = 0.0f,
-		.blur = 0.0f,
-		.texture = NULL
-	};
-	px_rs_draw_panel(local_viewport, transform, panel, true);
+void editor_draw_scene_panel(PX_AnchorRect local_viewport, PX_Vector2 mpos, PX_Transform2 transform) {
+	px_rs_draw_panel(local_viewport, transform, editor_theme.scene_panel, true);
 
     int x = transform.pos.x + 16;
     int y = transform.pos.y + 24;
@@ -459,50 +335,20 @@ void editor_draw_scene_panel(PX_AnchorRect local_viewport, PX_Vector2 mpos, PX_T
 
 	switch (state->current_mode) {
 		case PX_EDITOR_MODE_3D: {
+			int rows_used = 0;
 			for (usize_t i = 0; i < state->scene_3d->object_count; i++) {
-				y = editor_render_object_3d(
-					local_viewport,
-					mpos,
-					&state->scene_3d->objects[i],
-					tran,
-					iline_color,
-					text_color,
-					Hcolor,
-					font,
-					font_size,
-					xspacing,
-					yspacing,
-					true,
-					true
-				);
-
-				y += yspacing;
-
+				y = editor_render_object_3d(local_viewport, mpos, &state->scene_3d->objects[i], tran, rows_used, &rows_used, true, !(i == 0));
+				y += (editor_theme.scene_tree_row_padding+editor_theme.font_size);
 				tran.pos.y = y;
 			}
 			break;
 		}
 
 		case PX_EDITOR_MODE_2D: {
+			int rows_used = 0;
 			for (usize_t i = 0; i < state->scene_2d->object_count; i++) {
-				y = editor_render_object_2d(
-					local_viewport,
-					mpos,
-					&state->scene_2d->objects[i],
-					tran,
-					iline_color,
-					text_color,
-					Hcolor,
-					font,
-					font_size,
-					xspacing,
-					yspacing,
-					true,
-					true
-				);
-
-				y += yspacing;
-
+				y = editor_render_object_2d(local_viewport, mpos, &state->scene_2d->objects[i], tran, rows_used, &rows_used, true, !(i == 0));
+				y += (editor_theme.scene_tree_row_padding+editor_theme.font_size);
 				tran.pos.y = y;
 			}
 			break;
@@ -512,7 +358,7 @@ void editor_draw_scene_panel(PX_AnchorRect local_viewport, PX_Vector2 mpos, PX_T
 	}
 }
 
-void editor_click_scene_panel(PX_Vector2 mpos, PX_Transform2 transform, PX_Font* font, float font_size, int xspacing, int yspacing) {
+void editor_click_scene_panel(PX_Vector2 mpos, PX_Transform2 transform) {
     int x = transform.pos.x + 16;
     int y = transform.pos.y + 24;
 
@@ -529,15 +375,10 @@ void editor_click_scene_panel(PX_Vector2 mpos, PX_Transform2 transform, PX_Font*
 					mpos,
 					&state->scene_3d->objects[i],
 					tran,
-					font,
-					font_size,
-					xspacing,
-					yspacing,
 					true
 				);
 
-				y += yspacing;
-
+				y += (editor_theme.scene_tree_row_padding+editor_theme.font_size);
 				tran.pos.y = y;
 			}
 			break;
@@ -549,15 +390,10 @@ void editor_click_scene_panel(PX_Vector2 mpos, PX_Transform2 transform, PX_Font*
 					mpos,
 					&state->scene_2d->objects[i],
 					tran,
-					font,
-					font_size,
-					xspacing,
-					yspacing,
 					true
 				);
 
-				y += yspacing;
-
+				y += (editor_theme.scene_tree_row_padding+editor_theme.font_size);
 				tran.pos.y = y;
 			}
 			break;
@@ -603,6 +439,55 @@ static struct PX_Event_TextField_WIdentifier* editor_find_text_field(PX_Property
 	return NULL;
 }
 
+static struct PX_Event_TextField_WIdentifier* editor_get_field(PX_Property* p, PX_AnchorRect lvt, PX_Transform2 transform, PX_Font* font, float font_size, int type, void (*on_enter)(PX_Event_TextField*, char*, void*), const char* placeholder){
+    struct PX_Event_TextField_WIdentifier* w = editor_find_text_field(p);
+    if (w) return w;
+
+    if (property_text_field_ptr >= (sizeof(property_text_fields)/sizeof(property_text_fields[0]))) return NULL;
+    w = &property_text_fields[property_text_field_ptr++];
+
+    w->text_field = (PX_Event_TextField){
+		.type = type,
+		.on_enter = on_enter,
+		.fixed_on_screen = true,
+
+		.placeholder_text = placeholder,
+		.placeholder_color = editor_theme.gcolor_dim_text,
+
+		.text = NULL,
+		.text_size = 0,
+		.text_cap = 0,
+		.text_color = editor_theme.gcolor_text,
+		.base_color = editor_theme.gcolor_text,
+		.pixel_height = font_size,
+		.font = font,
+
+		.callback_data = p,
+		.panel = (PX_Panel){
+			.blur = 0.0f,
+			.glow_strength = 0.0f,
+			.glow_radius = 0.0f,
+			.color = editor_theme.gcolor_input_field_bg,
+			.cradius = 5.0f,
+			.noise = 0.0f,
+			.texture = NULL
+		}
+	};
+
+    PX_Event_Widget widget = (PX_Event_Widget){
+		.type = PX_EVENT_WIDGET_TYPE_TEXT_FIELD,
+        .text_field = {
+			.lvt = lvt,
+			.transform = transform,
+			.tfield = &w->text_field
+		}
+	};
+
+    w->identifier = event_register_widget(&widget);
+    w->link = p;
+    return w;
+}
+
 static void editor_onclick_string_property(PX_Event_TextField* self, char* text, void* callback_data) {
 	if (!self || !text || !callback_data) return;
 
@@ -610,10 +495,30 @@ static void editor_onclick_string_property(PX_Event_TextField* self, char* text,
 	if (p->size != sizeof(char*)) return;
 
 	if (*(char**)p->data && *(char**)p->data != text) {
-		if (p->data_allocated) dealloc(*(char**)p->data);
-		
-		p->data_not_owned = true; // Also useful in this case, where we don't know if text is allocated or not
-		*(char**)p->data = text;
+		ulen_t tlen = strlen(text);
+		if (tlen < 1) return; // Don't Save, keep old copy. Empty strings not allowed
+
+		if (p->data_allocated) {
+			if (strlen(*(char**)p->data) < tlen) {
+				char* nptr = (char*)rzalloc(*(char**)p->data, tlen+1);
+				if (!nptr) return;
+
+				*(char**)p->data = nptr;
+			}
+
+			goto copy_data_over;
+		}
+
+		char* nptr = (char*)zalloc(tlen+1);
+		if (!nptr) return;
+
+		*(char**)p->data = nptr;
+		p->data_allocated = true;
+
+		copy_data_over: {
+			copybuf(*(char**)p->data, text, tlen);
+			(*(char**)p->data)[tlen] = '\0';
+		}
 	}
 }
 
@@ -626,168 +531,71 @@ static void editor_onclick_float_property(PX_Event_TextField* self, char* text, 
 	*(float*)p->data = str_to_float(text, NULL);
 }
 
-static void editor_draw_properties(PX_Property* p, PX_AnchorRect lvt, PX_Transform2 container, PX_Vector2 mpos, PX_Vector2 cpos, PX_Font* font, float font_size, PX_Color4 text_color) {
-	if (!p || !font || font_size < 1.0f) return;
-	PX_Scale2 rendered_scale = (PX_Scale2){0};
+static void editor_draw_properties(PX_Property* p, PX_AnchorRect lvt, PX_Transform2 container, PX_Vector2 cpos) {
+	if (!p || !editor_theme.font || editor_theme.font_size < 1.0f) return;
 
-	// Check Special Types
-	switch (p->type) {
-		case PX_RS_PROPERTY_SPECIAL_LINEBREAK: {
-			px_rs_draw_line(lvt, cpos, (PX_Vector2){.x=container.scale.w, .y=cpos.y}, 2.0f, text_color);
-			
-			rendered_scale.w = container.scale.w;
-			rendered_scale.h = 2;
-			goto next_property;
-		}
-
-		default: break;
-	}
-
-	if (!p->label) goto next_property;
-	int label_w = px_rs_text_width(font, p->label, font_size);
+    const float right = container.pos.x + container.scale.w - editor_theme.properties_padding;
+    const float vx = container.pos.x + container.scale.w * editor_theme.properties_label_fraction;
 	
-	rendered_scale = (PX_Scale2){.w=label_w + 110, .h=font_size + 16};
-	if (cpos.x + rendered_scale.w > container.pos.x + container.scale.w || cpos.x < container.pos.x) goto next_property;
-	if (cpos.y + rendered_scale.h > container.pos.y + container.scale.h || cpos.y < container.pos.y) goto next_property;
+	for (; p; p = p->next) {
+		// Special Cases
+		switch (p->type) {
+			case PX_RS_PROPERTY_SPECIAL_LINEBREAK: {
+				PX_Panel line_visual = (PX_Panel){0};
+				line_visual.color = editor_theme.gcolor_seperator;
 
-	PX_Vector2 rpos = (PX_Vector2){.x=cpos.x, .y=cpos.y + 8}; // Padding
-	px_rs_render_text(p->label, font_size, lvt, rpos, text_color, font);
-
-	if (!p->data) goto next_property;
-	rpos.x += label_w + 10;
-
-	switch (p->type) {
-		case PX_RS_PROPERTY_STRING: {
-			if (p->size != sizeof(char*)) break;
-
-			PX_Transform2 tfield_trans = (PX_Transform2){.pos=rpos, .scale=(PX_Scale2){100, font_size + 6}, .rot=0.0f};
-			
-			struct PX_Event_TextField_WIdentifier* tfield_widen = editor_find_text_field(p);
-			PX_Event_TextField* tfield = NULL;
-
-			if (!tfield_widen) {
-				if (property_text_field_ptr >= (sizeof(property_text_fields)/sizeof(struct PX_Event_TextField_WIdentifier))) break;
-				tfield_widen = &property_text_fields[property_text_field_ptr++];
-
-				tfield = &tfield_widen->text_field;
-				*tfield = (PX_Event_TextField){
-					.type = PX_EVENT_TEXTFIELD_TYPE_NORMAL,
-					.on_enter = editor_onclick_string_property,
-					.fixed_on_screen = true,
-					.placeholder_text = "Name of Object",
-					.placeholder_color = text_color,
-					.base_text = *(const char**)p->data,
-					.base_color = text_color,
-					.pixel_height = font_size,
-					.font = font,
-					.text = NULL,
-					.text_size = 0,
-					.text_cap = 0,
-					.text_color = text_color,
-					.callback_data = p,
-					.panel = (PX_Panel){
-						.blur = 0.0f,
-						.glow_strength = 0.0f,
-						.glow_radius = 0.0f,
-						.color = (PX_Color4){(float)0x0, (float)0x0, (float)0x0, (float)0xFF},
-						.cradius = 5.0f,
-						.noise = 0.0f,
-						.texture = NULL
-					}
-				};
-			
-				PX_Event_Widget widget = {
-					.type = PX_EVENT_WIDGET_TYPE_TEXT_FIELD,
-					.text_field.lvt = lvt,
-					.text_field.transform = tfield_trans,
-					.text_field.tfield = tfield
-				};
-
-				tfield_widen->identifier = event_register_widget(&widget);
-				tfield_widen->link = p;
-			} else {
-				tfield = &tfield_widen->text_field;
+				const float y = cpos.y + 4;
+				px_rs_draw_line(lvt, (PX_Vector2){.x=container.pos.x+editor_theme.properties_padding, .y=y}, (PX_Vector2){.x=right, .y=y}, 1.0f, line_visual, true);
+				
+				cpos.y += 9;
+				continue;
 			}
 
-			event_text_input(lvt, tfield, tfield_trans);
-			break;
+			default: break;
 		}
-		case PX_RS_PROPERTY_FLOAT: {
-			if (p->size != sizeof(float)) break;
 
-			PX_Transform2 tfield_trans = (PX_Transform2){.pos=rpos, .scale=(PX_Scale2){100, font_size + 6}, .rot=0.0f};
-			
-			struct PX_Event_TextField_WIdentifier* tfield_widen = editor_find_text_field(p);
-			PX_Event_TextField* tfield = NULL;
+		if (cpos.y + editor_theme.properties_row_height > container.pos.y + container.scale.h) break;
+		if (p->label) px_rs_render_text(p->label, editor_theme.font_size, lvt, (PX_Vector2){.x=container.pos.x+editor_theme.properties_padding, .y=cpos.y+(editor_theme.properties_row_height-editor_theme.font_size)*0.5f}, editor_theme.gcolor_text, editor_theme.font);
 
-			if (!tfield_widen) {
-				if (property_text_field_ptr >= (sizeof(property_text_fields)/sizeof(struct PX_Event_TextField_WIdentifier))) break;
-				tfield_widen = &property_text_fields[property_text_field_ptr++];
+		if (p->data) {
+			PX_Transform2 ftrans = {.pos=(PX_Vector2){.x=vx, .y=cpos.y+1}, .scale=(PX_Scale2){.w=right-vx, .h=editor_theme.properties_row_height-2}, .rot=0.0f};
+            struct PX_Event_TextField_WIdentifier* w = NULL;
 
-				tfield = &tfield_widen->text_field;
-				*tfield = (PX_Event_TextField){
-					.type = PX_EVENT_TEXTFIELD_TYPE_FLOATING,
-					.on_enter = editor_onclick_float_property,
-					.fixed_on_screen = true,
-					.placeholder_text = "Floating Value",
-					.placeholder_color = text_color,
-					.base_text = NULL,
-					.base_color = text_color,
-					.pixel_height = font_size,
-					.font = font,
-					.text = NULL,
-					.text_size = 0,
-					.text_cap = 0,
-					.text_color = text_color,
-					.callback_data = p,
-					.panel = (PX_Panel){
-						.blur = 0.0f,
-						.glow_strength = 0.0f,
-						.glow_radius = 0.0f,
-						.color = (PX_Color4){(float)0x0, (float)0x0, (float)0x0, (float)0xFF},
-						.cradius = 5.0f,
-						.noise = 0.0f,
-						.texture = NULL
-					}
-				};
-			
-				PX_Event_Widget widget = {
-					.type = PX_EVENT_WIDGET_TYPE_TEXT_FIELD,
-					.text_field.lvt = lvt,
-					.text_field.transform = tfield_trans,
-					.text_field.tfield = tfield
-				};
+			switch (p->type) {
+				case PX_RS_PROPERTY_STRING: {
+					if (p->size != sizeof(char*)) break;
+					
+					w = editor_get_field(p, lvt, ftrans, editor_theme.font, editor_theme.font_size, PX_EVENT_TEXTFIELD_TYPE_NORMAL, editor_onclick_string_property, "None");
+					if (w && !w->text_field.is_typing) w->text_field.base_text = *(const char**)p->data;
+                    break;
+				}
 
-				tfield_widen->identifier = event_register_widget(&widget);
-				tfield_widen->link = p;
-			} else {
-				tfield = &tfield_widen->text_field;
+				case PX_RS_PROPERTY_FLOAT: {
+					if (p->size != sizeof(float)) break;
+					
+					w = editor_get_field(p, lvt, ftrans, editor_theme.font, editor_theme.font_size, PX_EVENT_TEXTFIELD_TYPE_FLOATING, editor_onclick_float_property, "0");
+					if (w && !w->text_field.is_typing) {
+                        fmsprint(w->display, sizeof(w->display), "%f", *(float*)p->data);
+                        w->text_field.base_text = w->display;
+                    }
+                    break;
+				}
+
+				default: break;
 			}
 
-			event_text_input(lvt, tfield, tfield_trans);
-			break;
+			if (w) {
+                PX_Event_TextField* tf = &w->text_field;
+                event_text_input(lvt, tf, ftrans);
+            }
 		}
 
-		default: break;
+		cpos.y += editor_theme.properties_row_height + editor_theme.properties_row_gap;
 	}
-
-	next_property: {}
-	cpos.y += rendered_scale.h;
-	if (p->next) editor_draw_properties(p->next, lvt, container, mpos, cpos, font, font_size, text_color);
 }
 
-void editor_draw_properties_panel(PX_AnchorRect local_viewport, PX_Vector2 mpos, PX_Transform2 transform, PX_Color4 text_color, PX_Color4 color, PX_Color4 Hcolor, float noise, float cradius, PX_Font* font, float font_size) {
-	(void)Hcolor;
-	PX_Panel panel = {
-		.color = color,
-		.blur = 0.0f,
-		.glow_strength = 0.0f,
-		.glow_radius = 0.0f,
-		.cradius = cradius,
-		.noise = noise,
-		.texture = NULL
-	};
-	px_rs_draw_panel(local_viewport, transform, panel, true);
+void editor_draw_properties_panel(PX_AnchorRect local_viewport, PX_Transform2 transform) {
+	px_rs_draw_panel(local_viewport, transform, editor_theme.properties_panel, true);
 
 	switch (state->current_mode) {
 		case PX_EDITOR_MODE_3D: {
@@ -807,7 +615,7 @@ void editor_draw_properties_panel(PX_AnchorRect local_viewport, PX_Vector2 mpos,
 				property_cur_3d_object = obj;
 			}
 
-			editor_draw_properties(obj->properties, local_viewport, transform, mpos, (PX_Vector2){transform.pos.x+6, transform.pos.y+2}, font, font_size, text_color);
+			editor_draw_properties(obj->properties, local_viewport, transform, (PX_Vector2){transform.pos.x+6, transform.pos.y+2});
 			break;
 		}
 		case PX_EDITOR_MODE_2D: {
@@ -827,7 +635,7 @@ void editor_draw_properties_panel(PX_AnchorRect local_viewport, PX_Vector2 mpos,
 				property_cur_2d_object = obj;
 			}
 
-			editor_draw_properties(obj->properties, local_viewport, transform, mpos, (PX_Vector2){transform.pos.x+6, transform.pos.y+2}, font, font_size, text_color);
+			editor_draw_properties(obj->properties, local_viewport, transform, (PX_Vector2){transform.pos.x+6, transform.pos.y+2});
 			break;
 		}
 		default: break;

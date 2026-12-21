@@ -39,7 +39,6 @@ struct vertex_3d {
 enum batch_2d_type {
     BATCH_2D_PANEL,
 	BATCH_2D_CIRCLE,
-    BATCH_2D_LINE,
     BATCH_2D_TEXT
 };
 
@@ -57,8 +56,6 @@ struct batch_2d {
     int fbo_h;
     bool switch_fbo;
     bool pure_color;
-
-	float line_width;
 	
     int vertex_offset;
     int vertex_count;

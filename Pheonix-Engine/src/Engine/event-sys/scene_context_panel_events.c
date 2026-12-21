@@ -102,7 +102,39 @@ static void handle_create_2d_panel(void) {
 	};
 
 	PX_2D_Object* final_obj = NULL;
-	append_to_scene_2d(&new_panel, &final_obj);
+	if (!engine_2drenderer_main_scene.active_object) append_to_scene_2d(&new_panel, &final_obj);
+	else {
+		PX_2D_Object* aobj = engine_2drenderer_main_scene.active_object;
+
+		if (aobj->children_capacity > 0 && aobj->children && aobj->children_capacity < aobj->children_count+1) {
+			PX_2D_Object** list = aobj->children;
+			PX_2D_Object** nlist = rzalloc(list, sizeof(PX_2D_Object*)*(aobj->children_capacity+16));
+
+			if (!nlist) {
+				px_util_destroy_properties(p_name, NULL); dealloc(panel); return;
+			}
+
+			aobj->children = nlist;
+			aobj->children_capacity += 16;
+		} else if (aobj->children_capacity < 1 || !aobj->children) {
+			PX_2D_Object** list = zalloc(sizeof(PX_2D_Object*)*16);
+			if (!list) {
+				px_util_destroy_properties(p_name, NULL); dealloc(panel); return;
+			}
+
+			aobj->children = list;
+			aobj->children_capacity = 16;
+		}
+
+		final_obj = (PX_2D_Object*)zalloc(sizeof(PX_2D_Object));
+		if (!final_obj) {
+			px_util_destroy_properties(p_name, NULL); dealloc(panel); return;
+		}
+
+		*final_obj = new_panel;
+		aobj->children[aobj->children_count++] = final_obj;
+		aobj->has_children = true;
+	}
 
 	if (final_obj) p_name->data = &final_obj->name;
 }

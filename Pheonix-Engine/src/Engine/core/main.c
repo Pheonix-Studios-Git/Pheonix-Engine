@@ -78,7 +78,7 @@ PX_Window engine_window_main = (PX_Window){
 };
 
 // Fonts
-static PX_Font* engine_font_ui = NULL;
+PX_Font* engine_font_ui = NULL;
 
 // Themes
 // Dark Theme
@@ -475,13 +475,7 @@ static void enginef_init_ui_panels(void) {
 
 static void enginef_event_mouse_click(void) {
     // Scene Panel
-    editor_click_scene_panel(
-        (PX_Vector2){engine_mouse_x, engine_mouse_y},
-        px_util_convert_anchor_to_transform(engine_anchor_scene_panel),
-        engine_font_ui, 16.0f,
-        8, 16
-    );
-
+    editor_click_scene_panel((PX_Vector2){engine_mouse_x, engine_mouse_y}, px_util_convert_anchor_to_transform(engine_anchor_scene_panel));
 	return;
 
 	// Resize Check
@@ -532,30 +526,10 @@ static void enginef_event_mouse_right_click(void) {
 
 static void enginef_core_render(void) {
     // Scene Panel
-    editor_draw_scene_panel(
-		engine_anchor_all,
-        (PX_Vector2){engine_mouse_x, engine_mouse_y},
-        px_util_convert_anchor_to_transform(engine_anchor_scene_panel),
-        (PX_Color4){(float)0xFF, (float)0xFF, (float)0xFF, (float)0xFF},
-        engine_2d_theme_dark_text_color,
-        engine_2d_theme_dark_panel_color1,
-        engine_2d_theme_dark_text_hover_color,
-        engine_2d_theme_dark_noise, engine_2d_theme_dark_cradius,
-        engine_font_ui, 16.0f,
-        8, 16
-    );
+    editor_draw_scene_panel(engine_anchor_all, (PX_Vector2){engine_mouse_x, engine_mouse_y}, px_util_convert_anchor_to_transform(engine_anchor_scene_panel));
 
 	// Scene Properties Panel
-    editor_draw_properties_panel(
-		engine_anchor_all,
-        (PX_Vector2){engine_mouse_x, engine_mouse_y},
-        px_util_convert_anchor_to_transform(engine_anchor_scene_properties_panel),
-        engine_2d_theme_dark_text_color,
-        engine_2d_theme_dark_panel_color1,
-        engine_2d_theme_dark_text_hover_color,
-        engine_2d_theme_dark_noise, engine_2d_theme_dark_cradius,
-        engine_font_ui, 16.0f
-    );
+    editor_draw_properties_panel(engine_anchor_all, px_util_convert_anchor_to_transform(engine_anchor_scene_properties_panel));
 
     // Dropdowns
     PX_Transform2 menubar_t = px_util_convert_anchor_to_transform(engine_anchor_menubar);

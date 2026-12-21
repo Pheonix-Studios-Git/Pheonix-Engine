@@ -332,8 +332,9 @@ typedef struct PX_3D_Object {
     PX_Transform3 world_transform;
     PX_Transform3 local_transform;
 
-    struct PX_3D_Object* children[10]; // 10 MAX Children for now
+    struct PX_3D_Object** children;
 	usize_t children_count;
+	usize_t children_capacity;
     bool has_children;
 
     void* ex_data; // for meshes, its batch_3d struct
@@ -361,8 +362,9 @@ typedef struct PX_2D_Object {
     PX_Transform2 world_transform;
     PX_Transform2 local_transform;
 
-    struct PX_2D_Object* children[10]; // 10 MAX Children for now
+    struct PX_2D_Object** children;
 	usize_t children_count;
+	usize_t children_capacity;
     bool has_children;
 
 	bool screen_pos_fixed;
@@ -535,7 +537,7 @@ __PFUNC t_err_codes px_rs_draw_panel(PX_AnchorRect local_viewport, PX_Transform2
 __PFUNC t_err_codes px_rs_draw_circle(PX_AnchorRect local_viewport, PX_Transform2 transform, PX_Circle circle, bool fixed_on_screen); // Draw a UI Circle (If the scale w/h differ, circle+rectangle shapes will be allowed to form)
 __PFUNC int px_rs_text_width(struct PX_Font* font, const char* text, float pixel_height); // Get Final Width of UI Text on Screen without Drawing it
 __PFUNC t_err_codes px_rs_render_text(const char* text, float pixel_height, PX_AnchorRect local_viewport, PX_Vector2 pos, PX_Color4 color, struct PX_Font* font); // Render UI Text on Screen
-__PFUNC t_err_codes px_rs_draw_line(PX_AnchorRect local_viewport, PX_Vector2 start, PX_Vector2 end, float thickness, PX_Color4 color); // Draw a UI Line on Screen
+__PFUNC t_err_codes px_rs_draw_line(PX_AnchorRect local_viewport, PX_Vector2 start, PX_Vector2 end, float thickness, PX_Panel visual, bool fixed_on_screen); // Draw a UI Line on Screen
 __PFUNC t_err_codes px_rs_draw_dropdown(PX_AnchorRect local_viewport, PX_Dropdown* dd); // Draw a UI Dropdown on Screen
 __PFUNC t_err_codes px_rs_draw_editor_objects_3d(PX_Scene_3D* scene); // Draw 3D Editor Objects in Viewport
 __PFUNC t_err_codes px_rs_draw_scene_3d(PX_Scene_3D* scene); // Draw all 3D Objects in Viewport
