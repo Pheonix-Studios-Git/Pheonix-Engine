@@ -136,8 +136,8 @@ COMMON_CFLAGS := $(BASE_CFLAGS) -fPIC -D$(COMMON_BUILD_MACRO) -D__PX_APPLICATION
 
 # --- Linker Vars and stuff ---
 
-SYSTEMS_LIBS ?= -lpstdlib -lm -lassimp -lltdl
-ENGINE_LIBS ?= -lpstdlib -lm -lassimp -lltdl
+SYSTEMS_LIBS ?= -lm -lassimp -lltdl -lpstdlib
+ENGINE_LIBS ?= -lm -lassimp -lltdl -lpstdlib
 
 ifeq ($(OS),windows)
     SYSTEMS_LDFLAGS := \
@@ -148,7 +148,6 @@ ifeq ($(OS),windows)
 
     ENGINE_LDFLAGS := \
         -e _start \
-        -nostdlib \
         -L$(OUT_DIR) \
         -Wl,--no-as-needed \
         $(EXTRA_LDFLAGS)
