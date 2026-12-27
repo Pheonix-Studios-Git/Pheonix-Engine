@@ -136,18 +136,23 @@ COMMON_CFLAGS := $(BASE_CFLAGS) -fPIC -D$(COMMON_BUILD_MACRO) -D__PX_APPLICATION
 
 # --- Linker Vars and stuff ---
 
-SYSTEMS_LIBS ?= -lm -lassimp -lltdl -lpstdlib
-ENGINE_LIBS ?= -lm -lassimp -lltdl -lpstdlib
+SYSTEMS_LIBS ?= -lassimp -lltdl -lpstdlib
+ENGINE_LIBS ?= -lassimp -lltdl -lpstdlib
 
 ifeq ($(OS),windows)
     SYSTEMS_LDFLAGS := \
         -shared \
+		-fno-builtin \
+        -nostdlib \
+		-e 0 \
         -L$(PSTDLIB_BIN_DIR)/$(OS)/$(ARCH) \
         -Wl,--out-implib,$(IMPORT_LIB) \
         $(EXTRA_LDFLAGS)
 
     ENGINE_LDFLAGS := \
         -e _start \
+		-fno-builtin \
+        -nostdlib \
         -L$(OUT_DIR) \
         -Wl,--no-as-needed \
         $(EXTRA_LDFLAGS)

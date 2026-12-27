@@ -1,5 +1,6 @@
 #include <pstdlib.h>
 #include <pio.h>
+#include <pmaths.h>
 
 #ifdef _WIN32
 	#include <windows.h>
@@ -8,6 +9,17 @@
 int abs(int x) {
 	if (x < 0) return x * -1;
 	return x;
+}
+
+float sqrtf(float x) {
+	return (float)sqrt((double)x);
+}
+float tanf(float x) {
+	return (float)tan((double)x);
+}
+
+void ___chkstk_ms(void) {
+	return;
 }
 
 // Internal

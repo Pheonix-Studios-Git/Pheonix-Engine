@@ -1,5 +1,6 @@
 #include <pstdlib.h>
 #include <pio.h>
+#include <pmaths.h>
 
 #include <cglm/cglm.h>
 
@@ -90,14 +91,14 @@ static PX_Transform2 combine_transform2(PX_Transform2 parent, PX_Transform2 loca
     float x = local.pos.x * (float)parent.scale.w;
     float y = local.pos.y * (float)parent.scale.h;
 
-    float c = cosf(parent.rot);
-    float s = sinf(parent.rot);
+    float c = (float)cos((double)parent.rot);
+    float s = (float)sin((double)parent.rot);
 
     float rotated_x = x * c - y * s;
     float rotated_y = x * s + y * c;
 
-    out.pos.x = parent.pos.x + (int)roundf(rotated_x);
-    out.pos.y = parent.pos.y + (int)roundf(rotated_y);
+    out.pos.x = parent.pos.x + (int)round((double)rotated_x);
+    out.pos.y = parent.pos.y + (int)round((double)rotated_y);
 
     return out;
 }
@@ -109,8 +110,8 @@ static PX_Transform2 combine_transform2_as_container(PX_Transform2 parent, PX_Tr
     out.scale.h = local.scale.h;
 	out.rot = parent.rot + local.rot;
 
-	float c = cosf(parent.rot);
-    float s = sinf(parent.rot);
+	float c = (float)cos((double)parent.rot);
+    float s = (float)sin((double)parent.rot);
 
 	float rotated_x = local.pos.x * c - local.pos.y * s;
     float rotated_y = local.pos.x * s + local.pos.y * c;
@@ -121,7 +122,7 @@ static PX_Transform2 combine_transform2_as_container(PX_Transform2 parent, PX_Tr
 }
 
 static PX_Transform2 rotated_aabb(PX_Transform2 t) {
-    float c = fabsf(cosf(t.rot)), s = fabsf(sinf(t.rot));
+    float c = (float)fabs(cos((double)t.rot)), s = (float)fabs(sin((double)t.rot));
 
     float hw = t.scale.w * 0.5f, hh = t.scale.h * 0.5f;
     float ex = hw * c + hh * s;
@@ -234,8 +235,8 @@ static void push_3d_grid(PX_EditorGrid_3D* grid, PX_Transform3 transform, struct
     const float spacing = grid->spacing;
     const float half = grid->half_size;
 
-    float cam_x = floorf(gscene_cam_3d.position[0] / spacing) * spacing;
-    float cam_z = floorf(gscene_cam_3d.position[2] / spacing) * spacing;
+    float cam_x = (float)floor((double)(gscene_cam_3d.position[0] / spacing)) * spacing;
+    float cam_z = (float)floor((double)(gscene_cam_3d.position[2] / spacing)) * spacing;
 
     float extent = half * spacing;
 
@@ -355,8 +356,8 @@ static void push_2d_quad(PX_Transform2 container, PX_Transform2 t, PX_Color4 c, 
 	b->clip_start = container.pos;
 	b->clip_end = (PX_Vector2){.x=container.pos.x+container.scale.w, .y=container.pos.y+container.scale.h};
 
-    float c_rot = cosf(transform.rot);
-    float s_rot = sinf(transform.rot);
+    float c_rot = (float)cos((double)transform.rot);
+    float s_rot = (float)sin((double)transform.rot);
 
 	const float cx = transform.scale.w * 0.5f;
     const float cy = transform.scale.h * 0.5f;
@@ -397,7 +398,7 @@ static void push_2d_glyph(PX_Transform2 container, float x0, float y0, float x1,
 
 	PX_Transform2 glyph = {
 		.pos = {min(x0, x1), min(y0, y1)},
-		.scale = {.w = fabsf(x1 - x0), .h = fabsf(y1 - y0)},
+		.scale = {.w = (float)fabs((double)(x1 - x0)), .h = (float)fabs((double)(y1 - y0))},
 		.rot = 0.0f
 	};
 	if (!is_transform_visible(glyph, container)) return;
@@ -433,12 +434,12 @@ static void push_2d_grid(PX_EditorGrid_2D* grid, PX_Transform2 container, struct
 
     const float spacing = grid->spacing;
 
-	float half_view_x = ceilf((container.scale.w / gscene_cam_2d.zoom) / spacing);
-	float half_view_y = ceilf((container.scale.h / gscene_cam_2d.zoom) / spacing);
+	float half_view_x = (float)ceil((double)((container.scale.w / gscene_cam_2d.zoom) / spacing));
+	float half_view_y = (float)ceil((double)((container.scale.h / gscene_cam_2d.zoom) / spacing));
 	float half_view = max(half_view_x, half_view_y);
 
-    float cam_x = floorf(gscene_cam_2d.position[0] / spacing) * spacing;
-    float cam_y = floorf(gscene_cam_2d.position[1] / spacing) * spacing;
+    float cam_x = (float)floor((double)(gscene_cam_2d.position[0] / spacing)) * spacing;
+    float cam_y = (float)floor((double)(gscene_cam_2d.position[1] / spacing)) * spacing;
 
 	const float r = grid->color.r / 255.0f;
     const float g = grid->color.g / 255.0f;
@@ -489,7 +490,7 @@ static void push_2d_grid(PX_EditorGrid_2D* grid, PX_Transform2 container, struct
 static void push_2d_line_quad(PX_Transform2 container, PX_Color4 color, PX_Vector2 start, PX_Vector2 end, float thickness, struct batch_2d* batch, bool fixed_on_screen) {
     PX_Vector2 delta = {.x=end.x-start.x, .y=end.y-start.y};
 
-    float length = sqrtf(delta.x * delta.x + delta.y * delta.y);
+    float length = (float)sqrt((double)(delta.x * delta.x + delta.y * delta.y));
     if (length < 0.001f) return;
 
     PX_Transform2 t = (PX_Transform2){
@@ -501,7 +502,7 @@ static void push_2d_line_quad(PX_Transform2 container, PX_Color4 color, PX_Vecto
             .w = length,
             .h = thickness
         },
-        .rot = atan2f(delta.y, delta.x)
+        .rot = (float)atan2((double)delta.y, (double)delta.x)
     };
 
     push_2d_quad(container, t, color, batch, fixed_on_screen);
@@ -987,8 +988,8 @@ __PFUNC t_err_codes px_rs_draw_line(PX_AnchorRect local_viewport, PX_Vector2 sta
 	if (thickness < 1.0f) return ERR_INVALID_ARGUMENTS;
 
 	PX_Vector2 delta = (PX_Vector2){.x=end.x-start.x, .y=end.y-start.y};
-	float length = sqrtf(delta.x * delta.x + delta.y * delta.y);
-	float angle = atan2f(delta.y, delta.x);
+	float length = (float)sqrt((double)(delta.x * delta.x + delta.y * delta.y));
+	float angle = (float)atan2((double)delta.y, (double)delta.x);
 
 	return px_rs_draw_panel(local_viewport, (PX_Transform2){.pos=start, .scale=(PX_Scale2){.w=length, .h=thickness}, .rot=angle}, visual, fixed_on_screen);
 }

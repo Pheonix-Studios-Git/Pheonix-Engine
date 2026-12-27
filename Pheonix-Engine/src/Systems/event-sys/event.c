@@ -1,5 +1,6 @@
 #include <pstdlib.h>
 #include <pio.h>
+#include <pmaths.h>
 
 #include <Common/event-sys/keycodes.h>
 
@@ -36,8 +37,8 @@ static PX_Transform2 combine_transform2_as_container(PX_Transform2 parent, PX_Tr
     out.scale.h = local.scale.h;
 	out.rot = parent.rot + local.rot;
 
-	float c = cosf(parent.rot);
-    float s = sinf(parent.rot);
+	float c = (float)cos((double)parent.rot);
+    float s = (float)sin((double)parent.rot);
 
 	float rotated_x = local.pos.x * c - local.pos.y * s;
     float rotated_y = local.pos.x * s + local.pos.y * c;
