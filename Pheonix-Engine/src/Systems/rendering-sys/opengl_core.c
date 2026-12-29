@@ -1258,7 +1258,7 @@ void px_rs_gl_3d_resize(PX_AnchorRect viewport) {
     glViewport((GLint)0, (GLint)0, (GLsizei)t.scale.w, (GLsizei)t.scale.h);
 }
 
-void px_rs_gl_handle_mouse_move(PX_Vector2 mpos, bool _2d) {
+u32 px_rs_gl_handle_mouse_move(PX_Vector2 mpos, bool _2d) {
 	double vx = _2d ? gr_gl_2d->screen_x : gr_gl_3d->screen_x;
     double vy = _2d ? gr_gl_2d->screen_y : gr_gl_3d->screen_y;
     double vw = _2d ? gr_gl_2d->screen_w : gr_gl_3d->screen_w;
@@ -1266,15 +1266,7 @@ void px_rs_gl_handle_mouse_move(PX_Vector2 mpos, bool _2d) {
 
     double local_x = (double)mpos.x - vx;
     double local_y = (double)mpos.y - vy;
-
-	if (
-		local_x < 0.0f ||
-		local_y < 0.0f ||
-		local_x >= (double)(_2d ? gr_gl_2d->screen_w : gr_gl_3d->screen_w) ||
-		local_y >= (double)(_2d ? gr_gl_2d->screen_h : gr_gl_3d->screen_h)
-	) {
-		return;
-	}
+	if (local_x < 0.0f || local_y < 0.0f || local_x >= vw || local_y >= vh) return 0x0;
 
 	GLint px = (GLint)local_x;
     GLint py = (GLint)vh - 1 - (GLint)local_y;
@@ -1294,12 +1286,11 @@ void px_rs_gl_handle_mouse_move(PX_Vector2 mpos, bool _2d) {
     );
 
     u16 id = (pixel[1] << 8) | pixel[0];
-    u8 objType = pixel[2];
-    u8 subId = pixel[3];
+    u8 subID = pixel[2];
+    if (pixel[3] <= 0) return 0x0; // Nothing there
 
-    if (subId <= 0) return; // Nothing there
-
-	fprint("Hover deteced on FlatFBO!\n");
+	// ID : 16 bits, SubID : 8 bits, 0xFF : 8 bits -> Total 4 bytes / 32-bits
+	return ((u32)id << 16) | ((u16)subID << 8) | 0xFF;
 }
 
 t_err_codes px_rs_gl_create_texture(PX_Texture* texture) {

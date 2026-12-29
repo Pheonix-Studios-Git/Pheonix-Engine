@@ -543,7 +543,7 @@ __PFUNC t_err_codes px_rs_draw_editor_objects_3d(PX_Scene_3D* scene); // Draw 3D
 __PFUNC t_err_codes px_rs_draw_scene_3d(PX_Scene_3D* scene); // Draw all 3D Objects in Viewport
 __PFUNC t_err_codes px_rs_draw_editor_objects_2d(PX_AnchorRect local_viewport, PX_Scene_2D* scene); // Draw 2D Editor Objects on Screen
 __PFUNC t_err_codes px_rs_draw_scene_2d(PX_AnchorRect local_viewport, PX_Scene_2D* scene); // Draw all 2D Objects on Screen
-__PFUNC void px_rs_handle_mouse_move(PX_Vector2 mpos, bool _2d); // Handle Mouse Movement for Events and more
+__PFUNC u32 px_rs_handle_mouse_move(PX_Vector2 mpos, bool _2d); // Handle Mouse Movement for Events and more and returns an encoded xID refering to the object (id:16bits | subId:8bits | 0xFF:8bits) or 0x0 if nothing found
 __PFUNC t_err_codes px_rs_change_backend(PX_GPU_Backend new_backend); // Change GPU API Backend
 
 // Extra

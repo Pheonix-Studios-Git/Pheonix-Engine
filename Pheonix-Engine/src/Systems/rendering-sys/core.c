@@ -168,56 +168,6 @@ static bool is_transform_visible(PX_Transform2 transform, PX_Transform2 containe
     return true;
 }
 
-static bool clip_line_to_container(PX_Vector2* start, PX_Vector2* end, PX_Transform2 container) {
-    if (!start || !end) return false;
-
-    const float left = container.pos.x;
-    const float top = container.pos.y;
-    const float right = container.pos.x + container.scale.w;
-    const float bottom = container.pos.y + container.scale.h;
-
-    float x0 = start->x;
-    float y0 = start->y;
-    float x1 = end->x;
-    float y1 = end->y;
-
-    float dx = x1 - x0;
-    float dy = y1 - y0;
-
-    float t0 = 0.0f;
-    float t1 = 1.0f;
-
-    #define CLIP_LINE(p, q) if ((p) == 0.0f) { \
-		if ((q) < 0.0f) \
-			return false; \
-	} else { \
-		float r = (q) / (p); \
-		if ((p) < 0.0f) { \
-			if (r > t1) return false; \
-			if (r > t0) t0 = r; \
-		} else { \
-			if (r < t0) return false; \
-			if (r < t1) t1 = r; \
-		} \
-	}
-
-    CLIP_LINE(-dx, x0 - left);
-    CLIP_LINE( dx, right - x0);
-    CLIP_LINE(-dy, y0 - top);
-    CLIP_LINE( dy, bottom - y0);
-
-    #undef CLIP_LINE
-
-    if (t1 < t0) return false;
-
-    start->x = x0 + t0 * dx;
-    start->y = y0 + t0 * dy;
-
-    end->x = x0 + t1 * dx;
-    end->y = y0 + t1 * dy;
-    return true;
-}
-
 static void push_3d_grid(PX_EditorGrid_3D* grid, PX_Transform3 transform, struct batch_3d* b) {
 	if (!b) return;
 
@@ -511,29 +461,6 @@ static void push_2d_line_quad(PX_Transform2 container, PX_Color4 color, PX_Vecto
 static void push_2d_batch(struct batch_2d* b) {
 	if (!b) return;
 	if (!b->visible) return; // Don't Push
-
-    if (gr_batch_2d->batch_count > 0) {
-        struct batch_2d* last_b = &gr_batch_2d->batches[gr_batch_2d->batch_count - 1];
-
-        if (last_b->type == b->type && last_b->texture == b->texture) {
-            if (b->type == BATCH_2D_PANEL) {
-                if (b->corner_radius == last_b->corner_radius && b->noise == last_b->noise) {
-                    last_b->vertex_count += b->vertex_count;
-                    return;
-                }
-            } else if (b->type == BATCH_2D_TEXT) {
-                if (b->text_sdf_width == last_b->text_sdf_width && b->text_outline_width == last_b->text_outline_width &&
-                    (b->text_outline_color.r == last_b->text_outline_color.r &&
-                    b->text_outline_color.g == last_b->text_outline_color.g &&
-                    b->text_outline_color.b == last_b->text_outline_color.b &&
-                    b->text_outline_color.a == last_b->text_outline_color.a)
-                ){
-                    last_b->vertex_count += b->vertex_count;
-                    return;
-                }
-            }
-        }
-    }
 
     if (gr_batch_2d->batch_count < MAX_BATCHES) {
         copybuf(&gr_batch_2d->batches[gr_batch_2d->batch_count++], b, sizeof(struct batch_2d));
@@ -1167,9 +1094,9 @@ __PFUNC t_err_codes px_rs_draw_editor_objects_3d(PX_Scene_3D* scene) {
                 PX_Color3 main_color = {
                     .r = (float)(u8)(obj->id & 0xFF),
                     .g = (float)(u8)((obj->id >> 8) & 0xFF),
-                    .b = (float)(u8)obj->type
+                    .b = (float)(u8)0x0 // SubID -> 0=X, 1=Y, 2=Z
                 };
-                push_3d_line((PX_Color4){main_color.r, main_color.g, main_color.b, (float)0xFF}, finalT, GXep, 4.0f, &batch);
+                push_3d_line((PX_Color4){main_color.r, main_color.g, (float)0x0, (float)0xFF}, finalT, GXep, 4.0f, &batch);
                 batch.depth_override = true;
                 batch.fbo = (PX_GPU_Handle)get_flat_fbo(false);
                 batch.switch_fbo = true;
@@ -1179,7 +1106,7 @@ __PFUNC t_err_codes px_rs_draw_editor_objects_3d(PX_Scene_3D* scene) {
                 batch.fbo_w = sscale.w;
                 batch.fbo_h = sscale.h;
                 push_3d_batch(&batch);
-                push_3d_line((PX_Color4){main_color.r, main_color.g, main_color.b, (float)0xFF}, finalT, GYep, 4.0f, &batch);
+                push_3d_line((PX_Color4){main_color.r, main_color.g, (float)0x1, (float)0xFF}, finalT, GYep, 4.0f, &batch);
                 batch.depth_override = true;
                 batch.fbo = (PX_GPU_Handle)get_flat_fbo(false);
                 batch.switch_fbo = true;
@@ -1189,7 +1116,7 @@ __PFUNC t_err_codes px_rs_draw_editor_objects_3d(PX_Scene_3D* scene) {
                 batch.fbo_w = sscale.w;
                 batch.fbo_h = sscale.h;
                 push_3d_batch(&batch);
-                push_3d_line((PX_Color4){main_color.r, main_color.g, main_color.b, (float)0xFF}, finalT, GZep, 4.0f, &batch);
+                push_3d_line((PX_Color4){main_color.r, main_color.g, (float)0x2, (float)0xFF}, finalT, GZep, 4.0f, &batch);
                 batch.depth_override = true;
                 batch.fbo = (PX_GPU_Handle)get_flat_fbo(false);
                 batch.switch_fbo = true;
@@ -1234,46 +1161,25 @@ __PFUNC t_err_codes px_rs_draw_editor_objects_2d(PX_AnchorRect local_viewport, P
             }
             case PX_RS_OBJECT_2D_EDITOR_GIZMO: {
 				if (!obj->ex_data) continue;
-
-				PX_Transform2 gizmoT_true = apply_camera_2d(finalT, lvt);
-				PX_Transform2 gizmoT = gizmoT_true;
-                PX_Vector2 GXep = (PX_Vector2){gizmoT.pos.x + 50, gizmoT.pos.y};
-
-				if (!clip_line_to_container(&gizmoT.pos, &GXep, lvt)) continue;
-				if (!is_transform_visible(gizmoT, lvt)) continue;
-
-				PX_Transform2 gizmoXT = gizmoT;
+                PX_Vector2 GXep = (PX_Vector2){finalT.pos.x - 25, finalT.pos.y};
 				
-				if (obj->ex_data && *(bool*)obj->ex_data)
-                    push_2d_line_quad(lvt, (PX_Color4){(float)0x75,(float)0x0,(float)0x0,(float)0xFF}, gizmoXT.pos, GXep, 4.0f, &batch, false);
-                else
-                    push_2d_line_quad(lvt, (PX_Color4){(float)0xFF,(float)0x0,(float)0x0,(float)0xFF}, gizmoXT.pos, GXep, 4.0f, &batch, false);
-                
+				PX_Color4 xcolor = (obj->ex_data && *(bool*)obj->ex_data) ? (PX_Color4){(float)0x75,(float)0x0,(float)0x0,(float)0xFF} : (PX_Color4){(float)0xFF,(float)0x0,(float)0x0,(float)0xFF};
+				push_2d_line_quad(lvt, xcolor, finalT.pos, GXep, 1.0f, &batch, false);
                 push_2d_batch(&batch);
 
-				gizmoT = gizmoT_true;
-				PX_Vector2 GYep = (PX_Vector2){gizmoT.pos.x, gizmoT.pos.y - 50}; // Upwards
-
-				if (!clip_line_to_container(&gizmoT.pos, &GYep, lvt)) continue;
-				if (!is_transform_visible(gizmoT, lvt)) continue;
-
-				PX_Transform2 gizmoYT = gizmoT;
-
-                if (obj->ex_data && *(bool*)obj->ex_data)
-                    push_2d_line_quad(lvt, (PX_Color4){(float)0x0,(float)0x75,(float)0x0,(float)0xFF}, gizmoYT.pos, GYep, 4.0f, &batch, false);
-                else
-                    push_2d_line_quad(lvt, (PX_Color4){(float)0x0,(float)0xFF,(float)0x0,(float)0xFF}, gizmoYT.pos, GYep, 4.0f, &batch, false);
-                
+				PX_Vector2 GYep = (PX_Vector2){finalT.pos.x, finalT.pos.y - 25}; // Upwards
+				PX_Color4 ycolor = (obj->ex_data && *(bool*)obj->ex_data) ? (PX_Color4){(float)0x00,(float)0x75,(float)0x0,(float)0xFF} : (PX_Color4){(float)0x00,(float)0xFF,(float)0x0,(float)0xFF};
+				push_2d_line_quad(lvt, ycolor, finalT.pos, GYep, 1.0f, &batch, false);
                 push_2d_batch(&batch);
                 
                 // Picker
                 PX_Color3 main_color = {
-                    .r = 0xFF, // (float)(u8)(obj->id & 0xFF),
+                    .r = (float)(u8)(obj->id & 0xFF),
                     .g = (float)(u8)((obj->id >> 8) & 0xFF),
-                    .b = (float)(u8)obj->type
+                    .b = (float)(u8)0x0 // SubID -> 0=X, 1=Y
                 };
 
-				push_2d_line_quad(lvt, (PX_Color4){main_color.r, main_color.g, main_color.b, (float)0xFF}, gizmoXT.pos, GXep, 4.0f, &batch, false);
+				push_2d_line_quad(lvt, (PX_Color4){main_color.r, main_color.g, (float)0x0, (float)0xFF}, finalT.pos, GXep, 1.0f, &batch, false);
                 batch.fbo = (PX_GPU_Handle)get_flat_fbo(true);
                 batch.switch_fbo = true;
                 batch.pure_color = true;
@@ -1283,7 +1189,7 @@ __PFUNC t_err_codes px_rs_draw_editor_objects_2d(PX_AnchorRect local_viewport, P
                 batch.fbo_h = sscale.h;
                 push_2d_batch(&batch);
 
-				push_2d_line_quad(lvt, (PX_Color4){main_color.r, main_color.g, main_color.b, (float)0xFF}, gizmoYT.pos, GYep, 4.0f, &batch, false);
+				push_2d_line_quad(lvt, (PX_Color4){main_color.r, main_color.g, (float)0x1, (float)0xFF}, finalT.pos, GYep, 1.0f, &batch, false);
                 batch.fbo = (PX_GPU_Handle)get_flat_fbo(true);
                 batch.switch_fbo = true;
                 batch.pure_color = true;
@@ -1375,11 +1281,11 @@ __PFUNC t_err_codes px_rs_draw_scene_2d(PX_AnchorRect local_viewport, PX_Scene_2
     return ERR_SUCCESS;
 }
 
-__PFUNC void px_rs_handle_mouse_move(PX_Vector2 mpos, bool _2d) {
+__PFUNC u32 px_rs_handle_mouse_move(PX_Vector2 mpos, bool _2d) {
 	switch (current_backend) {
-		case PX_RS_GPU_BACKEND_OPENGL: px_rs_gl_handle_mouse_move(mpos, _2d); break;
-		case PX_RS_GPU_BACKEND_VULKAN: px_rs_vk_handle_mouse_move(mpos, _2d); break;
-		default: return;
+		case PX_RS_GPU_BACKEND_OPENGL: return px_rs_gl_handle_mouse_move(mpos, _2d);
+		case PX_RS_GPU_BACKEND_VULKAN: return px_rs_vk_handle_mouse_move(mpos, _2d);
+		default: return 0x0;
 	}
 }
 

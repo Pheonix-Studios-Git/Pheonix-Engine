@@ -17,6 +17,7 @@
 #include <Systems/window-sys.h>
 #include <Systems/event-sys.h>
 #include <Systems/rendering-sys.h>
+#include <Systems/rendering-sys/internal.h>
 #include <Systems/font.h>
 #include <Systems/rendering-sys/loader.h>
 #include <Systems/core/initializer.h>
@@ -92,10 +93,14 @@ const float engine_2d_theme_dark_noise = 0.0f;
 // Mouse Info
 static int engine_mouse_x = 0;
 static int engine_mouse_y = 0;
+static int engine_mouse_last_x = 0;
+static int engine_mouse_last_y = 0;
 static int engine_mouse_saved_x = 0;
 static int engine_mouse_saved_y = 0;
 static bool engine_mouse_locked = false;
 static bool engine_mouse_ignore1 = false;
+static bool engine_mouse_down = false;
+static PX_EKeycodes engine_mouse_down_keycode = EKeycode_Unknown;
 
 // Dropdowns
 static usize_t engine_menu_dropdown_widget_identifier = 0;
@@ -209,6 +214,10 @@ static bool engine_flag_panel_resize_y = false;
 static bool engine_flag_panel_resize_x = false;
 static t_engine_ui_panel* engine_flag_panel_resize_panel = NULL;
 static PX_Vector2 engine_flag_panel_resize_og_mouse_pos = (PX_Vector2){0};
+
+// Picker and Gizmo
+static u32 engine_picker_last_hover_id = 0x0;
+static u32 engine_picker_dragging_gizmo = 0x0;
 
 static void print_help(void) {
     fprint("Usage: pheonix-engine [--COMMANDS]\n");
@@ -507,6 +516,41 @@ static void enginef_event_mouse_click(void) {
 	}
 }
 
+static void enginef_event_mouse_down(void) {
+	// Gizmos
+	if ((engine_3drenderer_hover_on_gizmo || engine_picker_dragging_gizmo != 0x0) && engine_3drenderer_main_scene.active_object) {
+		// TODO: Implement proper 3D Gizmo handling
+
+		// if (engine_picker_dragging_gizmo == 0x0) engine_picker_dragging_gizmo = engine_picker_last_hover_id;
+		// engine_3drenderer_hover_on_gizmo = true;
+
+		// PX_Vector2 delta = (PX_Vector2){engine_mouse_x - engine_mouse_last_x, engine_mouse_y - engine_mouse_last_y};
+		
+		// u8 subID = (engine_picker_dragging_gizmo >> 8) & 0xFF;
+		// switch (subID) {
+		// 	case 0: engine_3drenderer_main_scene.active_object->local_transform.pos.x += delta.x; // X
+		// 	case 1: engine_3drenderer_main_scene.active_object->local_transform.pos.y += delta.y; // Y
+		// 	case 2: engine_3drenderer_main_scene.active_object->local_transform.pos.z += delta.z; // Z
+		// }
+	} else if ((engine_2drenderer_hover_on_gizmo || engine_picker_dragging_gizmo != 0x0) && engine_2drenderer_main_scene.active_object) {
+		if (engine_picker_dragging_gizmo == 0x0) engine_picker_dragging_gizmo = engine_picker_last_hover_id;
+		engine_2drenderer_hover_on_gizmo = true;
+
+		PX_Vector2 delta = (PX_Vector2){engine_mouse_x - engine_mouse_last_x, engine_mouse_y - engine_mouse_last_y};
+		u8 subID = (engine_picker_dragging_gizmo >> 8) & 0xFF;
+
+		switch (subID) {
+			case 0: engine_2drenderer_main_scene.active_object->local_transform.pos.x += delta.x / gscene_cam_2d.zoom; break; // X
+			case 1: engine_2drenderer_main_scene.active_object->local_transform.pos.y += delta.y / gscene_cam_2d.zoom; break; // Y
+			default: break;
+		}
+	}
+}
+
+static void enginef_event_mouse_up(void) {
+	engine_picker_dragging_gizmo = false;
+}
+
 static void enginef_event_mouse_right_click(void) {
 	if (is_mouse_on_anchor(engine_anchor_scene_panel)) {
 		// Show Context Dropdown
@@ -599,14 +643,40 @@ static void enginef_core_render(void) {
 }
 
 static void enginef_core_handle_core_signals(PX_Event_GSignal* core_signal, bool core_signal_active) {
-    if (!core_signal || !core_signal_active) return;
+    if (!core_signal || !core_signal_active) goto non_gsignal_checks;
 
     switch (core_signal->type) {
-        case EVENT_GSIGNAL_CORE_QUIT:
-            engine_running = false;
-            break;
+        case EVENT_GSIGNAL_CORE_QUIT: engine_running = false; break;
         default: break;
     }
+
+	non_gsignal_checks: {}
+
+	// Picker FBO
+	if (engine_picker_last_hover_id != 0x0) {
+		// ID: 16 bits, SubID: 8 bits, 0xFF: 8 bits
+		u16 id = (engine_picker_last_hover_id >> 16) & 0xFFFF;
+		
+		switch (id) {
+			case 1: { // 3D Gizmo
+				engine_3drenderer_hover_on_gizmo = true;
+				engine_2drenderer_hover_on_gizmo = false;
+				break;
+			}
+			case 3: { // 2D Gizmo
+				engine_2drenderer_hover_on_gizmo = true;
+				engine_3drenderer_hover_on_gizmo = false;
+				break;
+			}
+
+			default: goto gizmo_hover_reset;
+		}
+	} else {
+		gizmo_hover_reset: {
+			engine_3drenderer_hover_on_gizmo = false;
+			engine_2drenderer_hover_on_gizmo = false;
+		}
+	}
 }
 
 void enginef_init_3drenderer_main_scene(void) {
@@ -625,7 +695,7 @@ void enginef_init_3drenderer_main_scene(void) {
     engine_3drenderer_main_scene.editor_objects[engine_3drenderer_main_scene.editor_object_count++] = gridlines;
     PX_3D_Editor_Object gizmo = {
         .active = false,
-        .name = "Test Gizmo",
+        .name = "3D Position Gizmo",
         .type = PX_RS_OBJECT_3D_EDITOR_GIZMO,
         .has_children = false,
         .static_object = true,
@@ -650,12 +720,12 @@ void enginef_init_2drenderer_main_scene(void) {
         .world_transform = (PX_Transform2){.pos=(PX_Vector2){0, 0}, .scale=(PX_Scale2){1, 1}, .rot=0},
         .ex_data_type = PX_RS_OBJECT_2D_EDITOR_GRID,
         .ex_data = &engine_2drenderer_editor_grid,
-        .id = 0
+        .id = 2
     };
     engine_2drenderer_main_scene.editor_objects[engine_2drenderer_main_scene.editor_object_count++] = gridlines;
     PX_2D_Editor_Object gizmo = {
         .active = false,
-        .name = "Test Gizmo",
+        .name = "2D Position Gizmo",
         .type = PX_RS_OBJECT_2D_EDITOR_GIZMO,
         .has_children = false,
         .static_object = true,
@@ -663,15 +733,14 @@ void enginef_init_2drenderer_main_scene(void) {
         .world_transform = (PX_Transform2){.pos=(PX_Vector2){0, 0}, .scale=(PX_Scale2){1, 1}, .rot=0},
         .ex_data_type = PX_RS_OBJECT_2D_EDITOR_GIZMO,
         .ex_data = &engine_2drenderer_hover_on_gizmo,
-        .id = 1
+        .id = 3
     };
     engine_2drenderer_gizmo_idx = engine_2drenderer_main_scene.editor_object_count;
     engine_2drenderer_main_scene.editor_objects[engine_2drenderer_main_scene.editor_object_count++] = gizmo;
 }
 
 static double enginef_core_get_time(void) {
-    stime_t ts = time_s();
-    return (double)ts;
+	return (double)time_ns() / 1000000000.0;
 }
 
 int main(int argc, char** argv) {
@@ -892,7 +961,16 @@ int main(int argc, char** argv) {
             fps_timer = 0.0;
         }
 
-        engine_3drenderer_hover_on_gizmo = false;
+		if (engine_mouse_down) {
+			switch (engine_mouse_down_keycode) {
+				case EKeycode_MouseLButton: {
+					enginef_event_mouse_down();
+					break;
+				}
+
+				default: break;
+			}
+		}
 
         px_rs_frame_start();
         px_rs_frame_update();
@@ -910,18 +988,6 @@ int main(int argc, char** argv) {
 		}
         enginef_core_render();
 
-		switch (editor_state->current_mode) {
-			case PX_EDITOR_MODE_3D: {
-				px_rs_handle_mouse_move((PX_Vector2){engine_mouse_x, engine_mouse_y}, true);
-				break;
-			}
-			case PX_EDITOR_MODE_2D: {
-				px_rs_handle_mouse_move((PX_Vector2){engine_mouse_x, engine_mouse_y}, false);
-				break;
-			}
-			default: break;
-		}
-
         // Global Signals
         PX_Event_GSignal core_signal = {0};
         bool core_signal_active = false;
@@ -936,6 +1002,8 @@ int main(int argc, char** argv) {
         }
 
         PX_WEvent ev;
+		engine_mouse_last_x = engine_mouse_x;
+		engine_mouse_last_y = engine_mouse_y;
         while (px_ws_pop_event(&engine_window_main, &ev)) {
             switch (ev.type) {
                 case PX_WE_CLOSE: {
@@ -979,6 +1047,9 @@ int main(int argc, char** argv) {
                     break;
 				}
                 case PX_WE_MOUSE_DOWN: {
+					engine_mouse_down = true;
+					engine_mouse_down_keycode = ev.keycode;
+
 					event_key_update(ev.keycode, true);
                     switch (ev.keycode) {
                         case EKeycode_MouseLButton: {
@@ -1000,6 +1071,10 @@ int main(int argc, char** argv) {
                     break;
 				}
                 case PX_WE_MOUSE_UP: {
+					engine_mouse_down = false;
+					engine_mouse_down_keycode = EKeycode_Unknown;
+					enginef_event_mouse_up(); // MOUSE_UP Event only sent once by window-sys
+
 					event_key_update(ev.keycode, false);
                     switch (ev.keycode) {
                         case EKeycode_MouseRButton: {
@@ -1080,9 +1155,22 @@ int main(int argc, char** argv) {
 				}
                 default: break;
             }
-        } 
+        }
 
         px_rs_frame_end();
+
+		switch (editor_state->current_mode) {
+			case PX_EDITOR_MODE_3D: {
+				engine_picker_last_hover_id = px_rs_handle_mouse_move((PX_Vector2){engine_mouse_x, engine_mouse_y}, false);
+				break;
+			}
+			case PX_EDITOR_MODE_2D: {
+				engine_picker_last_hover_id = px_rs_handle_mouse_move((PX_Vector2){engine_mouse_x, engine_mouse_y}, true);
+				break;
+			}
+			default: break;
+		}
+
         px_ws_swap_buffers(&engine_window_main);
     }
     fprint("\n");

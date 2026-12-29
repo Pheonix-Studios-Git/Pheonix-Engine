@@ -115,7 +115,8 @@ struct x11_lib {
 
     // GLX Extensions
     GLXContext (*glXCreateContextAttribsARB)(Display*, GLXFBConfig, GLXContext, Bool, const int*);
-    void (*glXSwapIntervalEXT)(Display*, GLXDrawable, int);
+	void (*glXSwapIntervalEXT)(Display*, GLXDrawable, int);
+    int (*glXSwapIntervalMESA)(unsigned int);
 
     // XRender
     XRenderPictFormat* (*XRenderFindVisualFormat)(Display*, _Xconst Visual*);
@@ -250,20 +251,25 @@ static const char* g_vk_instance_extensions[] = {
 	VK_KHR_XLIB_SURFACE_EXTENSION_NAME
 };
 
-static int glx_is_ext_supported(Display* dpy, int screen, const char* extName) {
-	if (!g_xlib.gl || !g_xlib.glXQueryExtensionsString) return -1;
+static bool glx_is_ext_supported(Display* dpy, int screen, const char* extName) {
+	if (!g_xlib.gl || !g_xlib.glXQueryExtensionsString) return false;
 
     const char* exts = g_xlib.glXQueryExtensionsString(dpy, screen);
-	if (!exts) return -1;
+	if (!exts) return false;
 	
+	size_t len = strlen(extName);
 	char* exts_p = (char*)exts;
+
 	for (; *exts_p; exts_p++) {
-		if (strcmp((const char*)exts_p, extName) == 0) return 1;
+		while (*exts_p == ' ') exts_p++;
+		if (!*exts_p) break;
+
+		if (strscmp((const char*)exts_p, extName, len) == 0 && (exts_p[len] == ' ' || exts_p[len] == '\0')) return true;
 		
 		while (*exts_p && *exts_p != ' ') exts_p++;
 	}
 
-    return -1;
+    return false;
 }
 
 static int append_window(struct window* win) {
@@ -530,6 +536,7 @@ static t_err_codes x11_init(void) {
 
 	GLX_LOAD_SYM(xlib.glXCreateContextAttribsARB, "glXCreateContextAttribsARB");
 	GLX_LOAD_SYM_NERROR(xlib.glXSwapIntervalEXT, "glXSwapIntervalEXT");
+	GLX_LOAD_SYM_NERROR(xlib.glXSwapIntervalMESA, "glXSwapIntervalMESA");
 
 	// XRender
 	LOAD_SYM(xlib.xrender, xlib.XRenderFindVisualFormat, "XRenderFindVisualFormat");
@@ -952,6 +959,8 @@ static t_err_codes x11_create_ctx(PX_Window* win) {
 
 			if (glx_is_ext_supported(iwin->display, g_screen, "GLX_EXT_swap_control") > 0) {
 				if (g_xlib.glXSwapIntervalEXT) g_xlib.glXSwapIntervalEXT(iwin->display, g_xlib.glXGetCurrentDrawable(), win->vsync_off ? 0 : 1);
+			} else if (glx_is_ext_supported(iwin->display, g_screen, "GLX_MESA_swap_control") > 0) {
+				if (g_xlib.glXSwapIntervalMESA) g_xlib.glXSwapIntervalMESA(win->vsync_off ? 0 : 1);
 			}
 
 			ctx->opengl.ictx = (void*)(&iwin->gl_ctx);
