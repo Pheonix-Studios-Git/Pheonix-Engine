@@ -783,6 +783,8 @@ __PFUNC void px_rs_config_scene_cam_2d(float speed) {
 }
 
 __PFUNC int px_rs_text_width(PX_Font* font, const char* text, float pixel_height) {
+	if (!text || !font) return 0;
+
     float scale = pixel_height / (px_sdf_ascent(font) - px_sdf_descent(font));
     float pen_x = 0.0f;
 
@@ -1254,29 +1256,48 @@ __PFUNC t_err_codes px_rs_draw_scene_3d(PX_Scene_3D* scene) {
     return ERR_SUCCESS;
 }
 
+static t_err_codes draw_scene_2d_recursive(PX_AnchorRect local_viewport, PX_2D_Object* obj, PX_Transform2* parent_finalT) {
+	if (!obj) return ERR_INVALID_ARGUMENTS;
+
+	if (!obj->active) return ERR_SUCCESS;
+	PX_Transform2 localT = obj->local_transform;
+	PX_Transform2 worldT = obj->world_transform;
+	PX_Transform2 finalT = combine_transform2(worldT, localT);
+	if (parent_finalT) finalT = combine_transform2(finalT, *parent_finalT);
+
+	switch (obj->type){
+		case PX_RS_OBJECT_2D_TYPE_PANEL: {
+			if (!obj->ex_data || obj->ex_data_type != PX_RS_OBJECT_2D_TYPE_PANEL) return ERR_SUCCESS; // Insufficient rendering requirements doesn't mean invalid object
+			px_rs_draw_panel(local_viewport, finalT, *((PX_Panel*)obj->ex_data), obj->screen_pos_fixed);
+			break;
+		}
+		case PX_RS_OBJECT_2D_TYPE_CIRCLE: {
+			if (!obj->ex_data || obj->ex_data_type != PX_RS_OBJECT_2D_TYPE_CIRCLE) return ERR_SUCCESS; // Insufficient rendering requirements doesn't mean invalid object
+			px_rs_draw_circle(local_viewport, finalT, *((PX_Circle*)obj->ex_data), obj->screen_pos_fixed);
+			break;
+		}
+		default: return ERR_SUCCESS;
+	}
+
+	if (obj->has_children && obj->children && obj->children_count > 0 && obj->children_capacity > 0) {
+		for (usize_t i = 0; i < obj->children_count; i++) {
+			PX_2D_Object* cobj = obj->children[i];
+			
+			t_err_codes err = draw_scene_2d_recursive(local_viewport, cobj, &finalT);
+			if (err != ERR_SUCCESS) return err;
+    	}
+	}
+    return ERR_SUCCESS;
+}
+
 __PFUNC t_err_codes px_rs_draw_scene_2d(PX_AnchorRect local_viewport, PX_Scene_2D* scene) {
 	if (!scene) return ERR_INVALID_ARGUMENTS;
 
     for (usize_t i = 0; i < scene->object_count; i++) {
         PX_2D_Object* obj = &scene->objects[i];
-        if (!obj->active) continue;
-        PX_Transform2 localT = obj->local_transform;
-        PX_Transform2 worldT = obj->world_transform;
-        PX_Transform2 finalT = combine_transform2(worldT, localT);
-
-        switch (obj->type){
-            case PX_RS_OBJECT_2D_TYPE_PANEL: {
-				if (!obj->ex_data || obj->ex_data_type != PX_RS_OBJECT_2D_TYPE_PANEL) continue;
-                px_rs_draw_panel(local_viewport, finalT, *((PX_Panel*)obj->ex_data), obj->screen_pos_fixed);
-                break;
-            }
-			case PX_RS_OBJECT_2D_TYPE_CIRCLE: {
-				if (!obj->ex_data || obj->ex_data_type != PX_RS_OBJECT_2D_TYPE_CIRCLE) continue;
-                px_rs_draw_circle(local_viewport, finalT, *((PX_Circle*)obj->ex_data), obj->screen_pos_fixed);
-                break;
-            }
-            default: continue;
-        }
+        
+		t_err_codes err = draw_scene_2d_recursive(local_viewport, obj, NULL);
+		if (err != ERR_SUCCESS) return err;
     }
     return ERR_SUCCESS;
 }

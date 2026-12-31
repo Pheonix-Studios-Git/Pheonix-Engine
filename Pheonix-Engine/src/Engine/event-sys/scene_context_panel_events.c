@@ -14,14 +14,52 @@
 
 static const PX_Color4 white_color = {(float)0xFF, (float)0xFF, (float)0xFF, (float)0xFF};
 
-static void append_to_scene_2d(PX_2D_Object* obj, PX_2D_Object** out_ptr) {
-	if (!obj) return;
-	if (engine_2drenderer_main_scene.object_count >= PX_RS_MAX_OBJECTS_PER_SCENE) return;
+static bool append_to_scene_2d(PX_2D_Object* obj, PX_2D_Object** out_ptr) {
+	if (!obj) return false;
+	if (engine_2drenderer_main_scene.object_count >= PX_RS_MAX_OBJECTS_PER_SCENE) return false;
 
 	engine_2drenderer_main_scene.objects[engine_2drenderer_main_scene.object_count] = *obj;
 	if (out_ptr) *out_ptr = &engine_2drenderer_main_scene.objects[engine_2drenderer_main_scene.object_count];
-
 	engine_2drenderer_main_scene.object_count++;
+
+	return true;
+}
+
+static bool append_to_scene_or_active_obj_2d(PX_2D_Object* obj, PX_2D_Object** out_ptr) {
+	if (!obj) return false;
+	
+	if (!engine_2drenderer_main_scene.active_object) return append_to_scene_2d(obj, out_ptr);
+	else {
+		PX_2D_Object* aobj = engine_2drenderer_main_scene.active_object;
+
+		if (aobj->children_capacity > 0 && aobj->children && aobj->children_capacity < aobj->children_count+1) {
+			PX_2D_Object** list = aobj->children;
+			PX_2D_Object** nlist = rzalloc(list, sizeof(PX_2D_Object*)*(aobj->children_capacity+16));
+			if (!nlist) return false;
+
+			aobj->children = nlist;
+			aobj->children_capacity += 16;
+		} else if (aobj->children_capacity < 1 || !aobj->children) {
+			PX_2D_Object** list = zalloc(sizeof(PX_2D_Object*)*16);
+			if (!list) return false;
+
+			aobj->children = list;
+			aobj->children_capacity = 16;
+		}
+
+		PX_2D_Object* out_obj = (PX_2D_Object*)zalloc(sizeof(PX_2D_Object));
+		if (!out_obj) return false;
+
+		obj->parent = aobj;
+		*out_obj = *obj;
+
+		aobj->children[aobj->children_count++] = out_obj;
+		aobj->has_children = true;
+
+		if (out_ptr) *out_ptr = out_obj;
+	}
+
+	return true;
 }
 
 // FILE Options
@@ -44,47 +82,68 @@ static void handle_create_2d_panel(void) {
 
 	// Connect Properties
 	PX_Property* p_name = px_util_property_add("Name", PX_RS_PROPERTY_STRING, NULL);
-	if (!p_name) {dealloc(panel); return;}
-	p_name->data = NULL; p_name->size = sizeof(char*);
+	if (!p_name) {
+		dealloc(panel);
+		return;
+	}
+	p_name->data = NULL;
+	p_name->size = sizeof(char*);
 
 	PX_Property* p_namebr = px_util_property_add(NULL, PX_RS_PROPERTY_SPECIAL_LINEBREAK, p_name);
-	if (!p_namebr) {px_util_destroy_properties(p_name, NULL); dealloc(panel); return;}
+	if (!p_namebr) goto cleanup_n_return;
 
 	PX_Property* p_color = px_util_property_add("Color", PX_RS_PROPERTY_COLOR4, p_namebr);
-	if (!p_color) {px_util_destroy_properties(p_name, NULL); dealloc(panel); return;}
-	p_color->data = &panel->color; p_color->size = sizeof(PX_Color4);
+	if (!p_color) goto cleanup_n_return;
+	p_color->data = &panel->color;
+	p_color->size = sizeof(PX_Color4);
 
 	PX_Property* p_glow_color = px_util_property_add("Glow Color", PX_RS_PROPERTY_COLOR4, p_color);
-	if (!p_glow_color) {px_util_destroy_properties(p_name, NULL); dealloc(panel); return;}
-	p_glow_color->data = &panel->glow_color; p_glow_color->size = sizeof(PX_Color4);
+	if (!p_glow_color) goto cleanup_n_return;
+	p_glow_color->data = &panel->glow_color;
+	p_glow_color->size = sizeof(PX_Color4);
 	
 	PX_Property* p_colorbr = px_util_property_add(NULL, PX_RS_PROPERTY_SPECIAL_LINEBREAK, p_glow_color);
-	if (!p_colorbr) {px_util_destroy_properties(p_name, NULL); dealloc(panel); return;}
+	if (!p_colorbr) goto cleanup_n_return;
 
 	PX_Property* p_blur = px_util_property_add("Blur", PX_RS_PROPERTY_FLOAT, p_colorbr);
-	if (!p_blur) {px_util_destroy_properties(p_name, NULL); dealloc(panel); return;}
-	p_blur->data = &panel->blur; p_blur->size = sizeof(float);
-	p_blur->min = 0.0f; p_blur->max = 1.0f; p_blur->step = 0.05f;
+	if (!p_blur) goto cleanup_n_return;
+	p_blur->data = &panel->blur;
+	p_blur->size = sizeof(float);
+	p_blur->min = 0.0f;
+	p_blur->max = 1.0f;
+	p_blur->step = 0.05f;
 
 	PX_Property* p_glow_strength = px_util_property_add("Glow Strength", PX_RS_PROPERTY_FLOAT, p_blur);
-	if (!p_glow_strength) {px_util_destroy_properties(p_name, NULL); dealloc(panel); return;}
-	p_glow_strength->data = &panel->glow_strength; p_glow_strength->size = sizeof(float);
-	p_glow_strength->min = 0.0f; p_glow_strength->max = 1.0f; p_glow_strength->step = 0.05f;
+	if (!p_glow_strength) goto cleanup_n_return;
+	p_glow_strength->data = &panel->glow_strength;
+	p_glow_strength->size = sizeof(float);
+	p_glow_strength->min = 0.0f;
+	p_glow_strength->max = 1.0f;
+	p_glow_strength->step = 0.05f;
 
 	PX_Property* p_glow_radius = px_util_property_add("Glow Radius", PX_RS_PROPERTY_FLOAT, p_glow_strength);
-	if (!p_glow_radius) {px_util_destroy_properties(p_name, NULL); dealloc(panel); return;}
-	p_glow_radius->data = &panel->glow_radius; p_glow_radius->size = sizeof(float);
-	p_glow_radius->min = 0.0f; p_glow_radius->max = 1.0f; p_glow_radius->step = 0.05f;
+	if (!p_glow_radius) goto cleanup_n_return;
+	p_glow_radius->data = &panel->glow_radius;
+	p_glow_radius->size = sizeof(float);
+	p_glow_radius->min = 0.0f;
+	p_glow_radius->max = 1.0f;
+	p_glow_radius->step = 0.05f;
 
 	PX_Property* p_cradius = px_util_property_add("Corner Radius", PX_RS_PROPERTY_FLOAT, p_glow_radius);
-	if (!p_cradius) {px_util_destroy_properties(p_name, NULL); dealloc(panel); return;}
-	p_cradius->data = &panel->cradius; p_cradius->size = sizeof(float);
-	p_cradius->min = 0.0f; p_cradius->max = 100.0f; p_cradius->step = 0.1f;
+	if (!p_cradius) goto cleanup_n_return;
+	p_cradius->data = &panel->cradius;
+	p_cradius->size = sizeof(float);
+	p_cradius->min = 0.0f;
+	p_cradius->max = 100.0f;
+	p_cradius->step = 0.1f;
 
 	PX_Property* p_noise = px_util_property_add("Noise", PX_RS_PROPERTY_FLOAT, p_cradius);
-	if (!p_noise) {px_util_destroy_properties(p_name, NULL); dealloc(panel); return;}
-	p_noise->data = &panel->noise; p_noise->size = sizeof(float);
-	p_noise->min = 0.0f; p_noise->max = 1.0f; p_noise->step = 0.05f;
+	if (!p_noise) goto cleanup_n_return;
+	p_noise->data = &panel->noise;
+	p_noise->size = sizeof(float);
+	p_noise->min = 0.0f;
+	p_noise->max = 1.0f;
+	p_noise->step = 0.05f;
 
 	PX_2D_Object new_panel = (PX_2D_Object){
 		.name = "Untitled Panel",
@@ -94,7 +153,7 @@ static void handle_create_2d_panel(void) {
 		.properties = p_name, // Start property
 		.static_object = false,
 		.world_transform = (PX_Transform2){.pos=(PX_Vector2){0}, .scale=(PX_Scale2){1,1}, .rot=0},
-		.local_transform = (PX_Transform2){.pos=(PX_Vector2){0}, .scale=(PX_Scale2){100,100}, .rot=0},
+		.local_transform = (PX_Transform2){.pos=(PX_Vector2){0}, .scale=(PX_Scale2){1,1}, .rot=0},
 		.has_children = false,
 		.screen_pos_fixed = false,
 		.ex_data = (void*)panel,
@@ -102,40 +161,14 @@ static void handle_create_2d_panel(void) {
 	};
 
 	PX_2D_Object* final_obj = NULL;
-	if (!engine_2drenderer_main_scene.active_object) append_to_scene_2d(&new_panel, &final_obj);
-	else {
-		PX_2D_Object* aobj = engine_2drenderer_main_scene.active_object;
-
-		if (aobj->children_capacity > 0 && aobj->children && aobj->children_capacity < aobj->children_count+1) {
-			PX_2D_Object** list = aobj->children;
-			PX_2D_Object** nlist = rzalloc(list, sizeof(PX_2D_Object*)*(aobj->children_capacity+16));
-
-			if (!nlist) {
-				px_util_destroy_properties(p_name, NULL); dealloc(panel); return;
-			}
-
-			aobj->children = nlist;
-			aobj->children_capacity += 16;
-		} else if (aobj->children_capacity < 1 || !aobj->children) {
-			PX_2D_Object** list = zalloc(sizeof(PX_2D_Object*)*16);
-			if (!list) {
-				px_util_destroy_properties(p_name, NULL); dealloc(panel); return;
-			}
-
-			aobj->children = list;
-			aobj->children_capacity = 16;
+	if (!append_to_scene_or_active_obj_2d(&new_panel, &final_obj)) {
+		cleanup_n_return: {
+			px_util_destroy_properties(p_name, NULL);
+			dealloc(panel);
+			return;
 		}
-
-		final_obj = (PX_2D_Object*)zalloc(sizeof(PX_2D_Object));
-		if (!final_obj) {
-			px_util_destroy_properties(p_name, NULL); dealloc(panel); return;
-		}
-
-		*final_obj = new_panel;
-		aobj->children[aobj->children_count++] = final_obj;
-		aobj->has_children = true;
 	}
-
+	
 	if (final_obj) p_name->data = &final_obj->name;
 }
 
@@ -157,42 +190,60 @@ static void handle_create_2d_circle(void) {
 
 	// Connect Properties
 	PX_Property* p_name = px_util_property_add("Name", PX_RS_PROPERTY_STRING, NULL);
-	if (!p_name) {dealloc(circle); return;}
-	p_name->data = NULL; p_name->size = sizeof(char*);
+	if (!p_name) {
+		dealloc(circle);
+		return;
+	}
+	p_name->data = NULL;
+	p_name->size = sizeof(char*);
 
 	PX_Property* p_namebr = px_util_property_add(NULL, PX_RS_PROPERTY_SPECIAL_LINEBREAK, p_name);
-	if (!p_namebr) {px_util_destroy_properties(p_name, NULL); dealloc(circle); return;}
+	if (!p_namebr) goto cleanup_n_return;
 
 	PX_Property* p_color = px_util_property_add("Color", PX_RS_PROPERTY_COLOR4, p_namebr);
-	if (!p_color) {px_util_destroy_properties(p_name, NULL); dealloc(circle); return;}
-	p_color->data = &circle->color; p_color->size = sizeof(PX_Color4);
+	if (!p_color) goto cleanup_n_return;
+	p_color->data = &circle->color;
+	p_color->size = sizeof(PX_Color4);
 
 	PX_Property* p_glow_color = px_util_property_add("Glow Color", PX_RS_PROPERTY_COLOR4, p_color);
-	if (!p_glow_color) {px_util_destroy_properties(p_name, NULL); dealloc(circle); return;}
-	p_glow_color->data = &circle->glow_color; p_glow_color->size = sizeof(PX_Color4);
+	if (!p_glow_color) goto cleanup_n_return;
+	p_glow_color->data = &circle->glow_color;
+	p_glow_color->size = sizeof(PX_Color4);
 	
 	PX_Property* p_colorbr = px_util_property_add(NULL, PX_RS_PROPERTY_SPECIAL_LINEBREAK, p_glow_color);
-	if (!p_colorbr) {px_util_destroy_properties(p_name, NULL); dealloc(circle); return;}
+	if (!p_colorbr) goto cleanup_n_return;
 
 	PX_Property* p_blur = px_util_property_add("Blur", PX_RS_PROPERTY_FLOAT, p_colorbr);
-	if (!p_blur) {px_util_destroy_properties(p_name, NULL); dealloc(circle); return;}
-	p_blur->data = &circle->blur; p_blur->size = sizeof(float);
-	p_blur->min = 0.0f; p_blur->max = 1.0f; p_blur->step = 0.05f;
+	if (!p_blur) goto cleanup_n_return;
+	p_blur->data = &circle->blur;
+	p_blur->size = sizeof(float);
+	p_blur->min = 0.0f;
+	p_blur->max = 1.0f;
+	p_blur->step = 0.05f;
 
 	PX_Property* p_glow_strength = px_util_property_add("Glow Strength", PX_RS_PROPERTY_FLOAT, p_blur);
-	if (!p_glow_strength) {px_util_destroy_properties(p_name, NULL); dealloc(circle); return;}
-	p_glow_strength->data = &circle->glow_strength; p_glow_strength->size = sizeof(float);
-	p_glow_strength->min = 0.0f; p_glow_strength->max = 1.0f; p_glow_strength->step = 0.05f;
+	if (!p_glow_strength) goto cleanup_n_return;
+	p_glow_strength->data = &circle->glow_strength;
+	p_glow_strength->size = sizeof(float);
+	p_glow_strength->min = 0.0f;
+	p_glow_strength->max = 1.0f;
+	p_glow_strength->step = 0.05f;
 
 	PX_Property* p_glow_radius = px_util_property_add("Glow Radius", PX_RS_PROPERTY_FLOAT, p_glow_strength);
-	if (!p_glow_radius) {px_util_destroy_properties(p_name, NULL); dealloc(circle); return;}
-	p_glow_radius->data = &circle->glow_radius; p_glow_radius->size = sizeof(float);
-	p_glow_radius->min = 0.0f; p_glow_radius->max = 1.0f; p_glow_radius->step = 0.05f;
+	if (!p_glow_radius) goto cleanup_n_return;
+	p_glow_radius->data = &circle->glow_radius;
+	p_glow_radius->size = sizeof(float);
+	p_glow_radius->min = 0.0f;
+	p_glow_radius->max = 1.0f;
+	p_glow_radius->step = 0.05f;
 
 	PX_Property* p_noise = px_util_property_add("Noise", PX_RS_PROPERTY_FLOAT, p_glow_radius);
-	if (!p_noise) {px_util_destroy_properties(p_name, NULL); dealloc(circle); return;}
-	p_noise->data = &circle->noise; p_noise->size = sizeof(float);
-	p_noise->min = 0.0f; p_noise->max = 1.0f; p_noise->step = 0.05f;
+	if (!p_noise) goto cleanup_n_return;
+	p_noise->data = &circle->noise;
+	p_noise->size = sizeof(float);
+	p_noise->min = 0.0f;
+	p_noise->max = 1.0f;
+	p_noise->step = 0.05f;
 
 	PX_2D_Object new_circle = (PX_2D_Object){
 		.name = "Untitled Circle",
@@ -202,7 +253,7 @@ static void handle_create_2d_circle(void) {
 		.properties = p_name, // Start property
 		.static_object = false,
 		.world_transform = (PX_Transform2){.pos=(PX_Vector2){0}, .scale=(PX_Scale2){1,1}, .rot=0},
-		.local_transform = (PX_Transform2){.pos=(PX_Vector2){0}, .scale=(PX_Scale2){100,100}, .rot=0},
+		.local_transform = (PX_Transform2){.pos=(PX_Vector2){0}, .scale=(PX_Scale2){1,1}, .rot=0},
 		.has_children = false,
 		.screen_pos_fixed = false,
 		.ex_data = (void*)circle,
@@ -210,7 +261,13 @@ static void handle_create_2d_circle(void) {
 	};
 
 	PX_2D_Object* final_obj = NULL;
-	append_to_scene_2d(&new_circle, &final_obj);
+	if (!append_to_scene_or_active_obj_2d(&new_circle, &final_obj)) {
+		cleanup_n_return: {
+			px_util_destroy_properties(p_name, NULL);
+			dealloc(circle);
+			return;
+		}
+	}
 
 	if (final_obj) p_name->data = &final_obj->name;
 }

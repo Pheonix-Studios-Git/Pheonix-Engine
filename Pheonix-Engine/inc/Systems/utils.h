@@ -7,7 +7,7 @@
 
 #include <Common/event-sys/keycodes.h>
 
-__PFUNC char* px_util_strdup(const char* s);
+__PFUNC char* px_util_strdup(const char* s, void* link);
 __PFUNC PX_Transform2 px_util_convert_anchor_to_transform(PX_AnchorRect r);
 __PFUNC PX_AnchorRect px_util_convert_transform_to_anchor(PX_Transform2 t, PX_Window* win);
 __PFUNC PX_DropdownNode* px_util_dropdown_node_create(const char* label, PX_DropdownNode* parent, usize_t iden, PX_Font* font, float font_size, void (*on_select)(PX_DropdownNode* node, void* identifier));

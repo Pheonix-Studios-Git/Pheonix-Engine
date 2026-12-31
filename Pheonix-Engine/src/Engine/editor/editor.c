@@ -493,31 +493,38 @@ static void editor_onclick_string_property(PX_Event_TextField* self, char* text,
 
 	PX_Property* p = (PX_Property*)callback_data;
 	if (p->size != sizeof(char*)) return;
+	if (!p->data) return;
 
-	if (*(char**)p->data && *(char**)p->data != text) {
+	char* pdata = *(char**)p->data;
+	if (pdata && pdata != text) {
 		ulen_t tlen = strlen(text);
 		if (tlen < 1) return; // Don't Save, keep old copy. Empty strings not allowed
 
 		if (p->data_allocated) {
-			if (strlen(*(char**)p->data) < tlen) {
-				char* nptr = (char*)rzalloc(*(char**)p->data, tlen+1);
+			usize_t dlen = strlen(pdata);
+			if (dlen < tlen) {
+				char* nptr = (char*)exalloc(tlen+1, ALLOC_MEMTYPE_READ | ALLOC_MEMTYPE_WRITE, p, true);
 				if (!nptr) return;
+				if (!copybuf(nptr, pdata, dlen)) { dealloc(nptr); return; }
 
+				dealloc(pdata);
 				*(char**)p->data = nptr;
+				pdata = nptr;
 			}
 
 			goto copy_data_over;
 		}
 
-		char* nptr = (char*)zalloc(tlen+1);
+		char* nptr = (char*)exalloc(tlen+1, ALLOC_MEMTYPE_READ | ALLOC_MEMTYPE_WRITE, p, true);
 		if (!nptr) return;
 
 		*(char**)p->data = nptr;
+		pdata = nptr;
 		p->data_allocated = true;
 
 		copy_data_over: {
-			copybuf(*(char**)p->data, text, tlen);
-			(*(char**)p->data)[tlen] = '\0';
+			copybuf(pdata, text, tlen);
+			(pdata)[tlen] = '\0';
 		}
 	}
 }

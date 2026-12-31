@@ -339,6 +339,8 @@ typedef struct PX_3D_Object {
 
     void* ex_data; // for meshes, its batch_3d struct
     PX_3D_Object_Type ex_data_type;
+
+	struct PX_3D_Object* parent;
 } PX_3D_Object;
 
 /*
@@ -371,6 +373,8 @@ typedef struct PX_2D_Object {
 
     void* ex_data;
     PX_2D_Object_Type ex_data_type;
+
+	struct PX_2D_Object* parent;
 } PX_2D_Object;
 
 typedef enum {

@@ -13,12 +13,12 @@
 	#include <windows.h>
 #endif
 
-__PFUNC char* px_util_strdup(const char* s) {
+__PFUNC char* px_util_strdup(const char* s, void* link) {
 	if (!s) return NULL;
 
 	usize_t len = strlen(s);
 
-    char* out = (char*)alloc(len + 1);
+    char* out = (char*)exalloc(len + 1, ALLOC_MEMTYPE_READ | ALLOC_MEMTYPE_WRITE, link, true);
     if (!out) return NULL;
 
     copybuf(out, s, len);
@@ -57,11 +57,8 @@ __PFUNC PX_AnchorRect px_util_convert_transform_to_anchor(PX_Transform2 t, PX_Wi
 
 // Auto sets callback data as identifier
 __PFUNC PX_DropdownNode* px_util_dropdown_node_create(const char* label, PX_DropdownNode* parent, usize_t iden, PX_Font* font, float font_size, void (*on_select)(PX_DropdownNode* node, void* identifier)) {
-    PX_DropdownNode* node = zalloc(sizeof(*node));
-    if (!node) return NULL;
-
-    *node = (PX_DropdownNode){
-        .label = label ? px_util_strdup(label) : NULL,
+	PX_DropdownNode raw_node = (PX_DropdownNode){
+        .label = NULL,
 		.identifier = iden,
         .on_select = on_select,
         .callback_data = NULL,
@@ -75,14 +72,24 @@ __PFUNC PX_DropdownNode* px_util_dropdown_node_create(const char* label, PX_Drop
         .scale = label ? (PX_Scale2){px_rs_text_width(font, label, font_size) + 5, font_size + 5} : (PX_Scale2){0},
         .rot = 0.0f
     };
+	
+    PX_DropdownNode* node = alloc(sizeof(*node));
+    if (!node) return NULL;
+
+    *node = raw_node;
+	if (label) {
+		node->label = px_util_strdup(label, node);
+		if (!node->label) {
+			dealloc(node);
+			return NULL;
+		}
+	}
+    
+	
 	node->callback_data = (void*)&node->identifier;
-
-    if (!node->label && label) {
-        dealloc(node);
-        return NULL;
-    }
-
 	if (!parent) return node;
+
+	linkalloc(node, parent);
 
 	PX_DropdownNode** children = rzalloc(parent->children, sizeof(PX_DropdownNode*)*(parent->children_count + 1));
     if (!children) {
@@ -91,9 +98,7 @@ __PFUNC PX_DropdownNode* px_util_dropdown_node_create(const char* label, PX_Drop
 	}
 
     parent->children = children;
-    parent->children[parent->children_count] = node;
-    parent->children_count++;
-
+    parent->children[parent->children_count++] = node;
     if (parent->children_count > 1) {
         PX_DropdownNode* previous = parent->children[parent->children_count - 2];
         previous->next = node;
@@ -104,12 +109,7 @@ __PFUNC PX_DropdownNode* px_util_dropdown_node_create(const char* label, PX_Drop
 
 __PFUNC void px_util_dropdown_node_destroy(PX_DropdownNode* node) {
     if (!node) return;
-
-    for (usize_t i = 0; i < node->children_count; i++) px_util_dropdown_node_destroy(node->children[i]);
-	if (node->children) dealloc(node->children);
-    if (node->label) dealloc((void*)node->label);
-
-	dealloc(node);
+	dealloc(node); // Should deallocate everything since everything is linked
 }
 
 __PFUNC void px_util_dropdown_destroy(PX_Dropdown* dd) {
@@ -119,11 +119,11 @@ __PFUNC void px_util_dropdown_destroy(PX_Dropdown* dd) {
 }
 
 __PFUNC PX_Property* px_util_property_add(const char* label, PX_PropertyType type, PX_Property* parent) {
-	PX_Property* pnode = (PX_Property*)alloc(sizeof(PX_Property));
+	PX_Property* pnode = (PX_Property*)exalloc(sizeof(PX_Property), ALLOC_MEMTYPE_READ | ALLOC_MEMTYPE_WRITE, parent, true);
 	if (!pnode) return NULL;
 	*pnode = (PX_Property){0};
 
-	pnode->label = label ? px_util_strdup(label) : NULL;
+	pnode->label = label ? px_util_strdup(label, pnode) : NULL;
 	pnode->type = type;
 	pnode->data_not_owned = false;
 	pnode->data_allocated = false;
@@ -136,30 +136,7 @@ __PFUNC PX_Property* px_util_property_add(const char* label, PX_PropertyType typ
 }
 
 __PFUNC void px_util_destroy_properties(PX_Property* start, PX_Property** field) {
-	PX_Property* cur = start;
-	while (cur) {
-		if (cur->label) dealloc((void*)cur->label);
-
-		if (cur->data_not_owned) goto next;
-		switch (cur->type) {
-			case PX_RS_PROPERTY_STRING: {
-				if (cur->size != sizeof(char**) || !cur->data) break;
-				
-				if (cur->data_allocated) dealloc(*(char**)cur->data);
-				*(char**)cur->data = NULL;
-			}
-
-			default: break;
-		}
-
-		next: {
-			PX_Property* to_free = cur;
-			cur = cur->next;
-
-			dealloc(to_free);
-		}
-	}
-
+	if (start) dealloc(start); // Since everything is linked, this should deallocate everything
 	if (field) *field = NULL;
 }
 
@@ -219,6 +196,27 @@ __PFUNC void px_util_destroy_3d_object(PX_3D_Object* obj) {
 
 __PFUNC void px_util_remove_2d_object(PX_Scene_2D* scene, PX_2D_Object* obj) {
 	if (!obj || !scene) return;
+	
+	if (obj->parent && obj->parent->has_children && obj->parent->children && obj->parent->children_count > 0 && obj->parent->children_capacity > 0) {
+		bool shift_left = false;
+		for (u32 i = 0; i < obj->parent->children_count; i++) {
+			PX_2D_Object* c = obj->parent->children[i];
+			
+			if (c == obj) {
+				obj->parent->children[i] = NULL;
+				shift_left = true;
+				continue;
+			} else if (shift_left) {
+				obj->parent->children[i-1] = c;
+				obj->parent->children[i] = NULL;
+			}
+		}
+		if (shift_left) obj->parent->children_count--;
+
+		px_util_destroy_2d_object(obj);
+		return;
+	}
+
 	px_util_destroy_2d_object(obj);
 
     bool found = false;
@@ -234,6 +232,27 @@ __PFUNC void px_util_remove_2d_object(PX_Scene_2D* scene, PX_2D_Object* obj) {
 
 __PFUNC void px_util_remove_3d_object(PX_Scene_3D* scene, PX_3D_Object* obj) {
 	if (!obj || !scene) return;
+
+	if (obj->parent && obj->parent->has_children && obj->parent->children && obj->parent->children_count > 0 && obj->parent->children_capacity > 0) {
+		bool shift_left = false;
+		for (u32 i = 0; i < obj->parent->children_count; i++) {
+			PX_3D_Object* c = obj->parent->children[i];
+			
+			if (c == obj) {
+				obj->parent->children[i] = NULL;
+				shift_left = true;
+				continue;
+			} else if (shift_left) {
+				obj->parent->children[i-1] = c;
+				obj->parent->children[i] = NULL;
+			}
+		}
+		if (shift_left) obj->parent->children_count--;
+
+		px_util_destroy_3d_object(obj);
+		return;
+	}
+
 	px_util_destroy_3d_object(obj);
 
     bool found = false;
