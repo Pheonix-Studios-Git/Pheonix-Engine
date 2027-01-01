@@ -503,24 +503,28 @@ static void editor_onclick_string_property(PX_Event_TextField* self, char* text,
 		if (p->data_allocated) {
 			usize_t dlen = strlen(pdata);
 			if (dlen < tlen) {
-				char* nptr = (char*)exalloc(tlen+1, ALLOC_MEMTYPE_READ | ALLOC_MEMTYPE_WRITE, p, true);
+				char* nptr = (char*)alloc(tlen+1);
 				if (!nptr) return;
 				if (!copybuf(nptr, pdata, dlen)) { dealloc(nptr); return; }
 
 				dealloc(pdata);
 				*(char**)p->data = nptr;
 				pdata = nptr;
+
+				linkalloc(nptr, p);
 			}
 
 			goto copy_data_over;
 		}
 
-		char* nptr = (char*)exalloc(tlen+1, ALLOC_MEMTYPE_READ | ALLOC_MEMTYPE_WRITE, p, true);
+		char* nptr = (char*)alloc(tlen+1);
 		if (!nptr) return;
 
 		*(char**)p->data = nptr;
 		pdata = nptr;
 		p->data_allocated = true;
+
+		linkalloc(nptr, p);
 
 		copy_data_over: {
 			copybuf(pdata, text, tlen);

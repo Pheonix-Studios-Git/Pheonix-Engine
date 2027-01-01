@@ -30,24 +30,6 @@ static PX_Event_TextField* active_text_field = NULL;
 static bool is_caps = false;
 static bool is_shift = false;
 
-static PX_Transform2 combine_transform2_as_container(PX_Transform2 parent, PX_Transform2 local) {
-    PX_Transform2 out = {0};
-
-    out.scale.w = local.scale.w;
-    out.scale.h = local.scale.h;
-	out.rot = parent.rot + local.rot;
-
-	float c = (float)cos((double)parent.rot);
-    float s = (float)sin((double)parent.rot);
-
-	float rotated_x = local.pos.x * c - local.pos.y * s;
-    float rotated_y = local.pos.x * s + local.pos.y * c;
-
-    out.pos.x = parent.pos.x + rotated_x;
-    out.pos.y = parent.pos.y + rotated_y;
-    return out;
-}
-
 __PFUNC void event_sys_init(PX_Scale2 main_window_scale, PX_Vector2 mouse_position) {
     mwindow_s = main_window_scale;
     mouse_pos = mouse_position;
@@ -209,7 +191,7 @@ __PFUNC void event_click_text_input(PX_AnchorRect local_viewport, PX_Event_TextF
 	if (!field) return;
 
 	PX_Transform2 lvt = px_util_convert_anchor_to_transform(local_viewport);
-	PX_Transform2 final = combine_transform2_as_container(lvt, transform);
+	PX_Transform2 final = px_util_transform2_combine_as_container(lvt, transform);
 
 	if (!is_mouse_on(final)) return;
 	if (field->text) goto focus;
@@ -250,7 +232,7 @@ __PFUNC void event_text_input(PX_AnchorRect local_viewport, PX_Event_TextField* 
 		color = field->base_color;
 	}
 
-	if (t) px_rs_render_text((const char*)t, field->pixel_height, px_util_convert_transform_to_anchor(combine_transform2_as_container(lvt, transform), local_viewport.window), (PX_Vector2){.x=2, .y=2}, color, field->font);
+	if (t) px_rs_render_text((const char*)t, field->pixel_height, px_util_convert_transform_to_anchor(px_util_transform2_combine_as_container(lvt, transform), local_viewport.window), (PX_Vector2){.x=2, .y=2}, color, field->font);
 }
 
 __PFUNC void event_send_gsignal(PX_Event_GSignal* signal) {

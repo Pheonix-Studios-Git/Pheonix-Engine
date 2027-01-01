@@ -9,16 +9,18 @@
 #include <Systems/window-sys.h>
 #include <Systems/utils.h>
 
+#include <cglm/cglm.h>
+
 #ifdef _WIN32
 	#include <windows.h>
 #endif
 
-__PFUNC char* px_util_strdup(const char* s, void* link) {
+__PFUNC char* px_util_strdup(const char* s) {
 	if (!s) return NULL;
 
 	usize_t len = strlen(s);
 
-    char* out = (char*)exalloc(len + 1, ALLOC_MEMTYPE_READ | ALLOC_MEMTYPE_WRITE, link, true);
+    char* out = (char*)alloc(len + 1);
     if (!out) return NULL;
 
     copybuf(out, s, len);
@@ -55,10 +57,114 @@ __PFUNC PX_AnchorRect px_util_convert_transform_to_anchor(PX_Transform2 t, PX_Wi
     };
 }
 
+__PFUNC PX_Transform3 px_util_transform3_combine(PX_Transform3 parent, PX_Transform3 local) {
+    PX_Transform3 out = {0};
+
+    out.scale.w = parent.scale.w * local.scale.w;
+    out.scale.h = parent.scale.h * local.scale.h;
+    out.scale.l = parent.scale.l * local.scale.l;
+
+    versor p = {
+        parent.rot.x,
+        parent.rot.y,
+        parent.rot.z,
+        parent.rot.w
+    };
+
+    versor l = {
+        local.rot.x,
+        local.rot.y,
+        local.rot.z,
+        local.rot.w
+    };
+
+    versor r;
+    glm_quat_mul(p, l, r);
+
+    out.rot.x = r[0];
+    out.rot.y = r[1];
+    out.rot.z = r[2];
+    out.rot.w = r[3];
+
+    vec3 lp = {
+        local.pos.x,
+        local.pos.y,
+        local.pos.z
+    };
+
+    lp[0] *= parent.scale.w;
+    lp[1] *= parent.scale.h;
+    lp[2] *= parent.scale.l;
+
+    glm_quat_rotatev(p, lp, lp);
+
+    out.pos.x = parent.pos.x + lp[0];
+    out.pos.y = parent.pos.y + lp[1];
+    out.pos.z = parent.pos.z + lp[2];
+
+    return out;
+}
+
+__PFUNC PX_Transform2 px_util_transform2_combine(PX_Transform2 parent, PX_Transform2 local) {
+    PX_Transform2 out = {0};
+
+    out.scale.w = parent.scale.w * local.scale.w;
+    out.scale.h = parent.scale.h * local.scale.h;
+
+    out.rot = parent.rot + local.rot;
+
+    float x = local.pos.x * (float)parent.scale.w;
+    float y = local.pos.y * (float)parent.scale.h;
+
+    float c = (float)cos((double)parent.rot);
+    float s = (float)sin((double)parent.rot);
+
+    float rotated_x = x * c - y * s;
+    float rotated_y = x * s + y * c;
+
+    out.pos.x = parent.pos.x + (int)round((double)rotated_x);
+    out.pos.y = parent.pos.y + (int)round((double)rotated_y);
+
+    return out;
+}
+
+__PFUNC PX_Transform2 px_util_transform2_combine_as_container(PX_Transform2 parent, PX_Transform2 local) {
+    PX_Transform2 out = {0};
+
+    out.scale.w = local.scale.w;
+    out.scale.h = local.scale.h;
+	out.rot = parent.rot + local.rot;
+
+	float c = (float)cos((double)parent.rot);
+    float s = (float)sin((double)parent.rot);
+
+	float rotated_x = local.pos.x * c - local.pos.y * s;
+    float rotated_y = local.pos.x * s + local.pos.y * c;
+
+    out.pos.x = parent.pos.x + rotated_x;
+    out.pos.y = parent.pos.y + rotated_y;
+    return out;
+}
+
+__PFUNC PX_Transform2 px_util_transform2_rotated_aabb(PX_Transform2 t) {
+    float c = (float)fabs(cos((double)t.rot)), s = (float)fabs(sin((double)t.rot));
+
+    float hw = t.scale.w * 0.5f, hh = t.scale.h * 0.5f;
+    float ex = hw * c + hh * s;
+    float ey = hw * s + hh * c;
+
+    PX_Transform2 o = {0};
+    o.pos.x = t.pos.x + hw - ex;
+    o.pos.y = t.pos.y + hh - ey;
+    o.scale.w = ex * 2.0f;
+    o.scale.h = ey * 2.0f;
+    return o;
+}
+
 // Auto sets callback data as identifier
 __PFUNC PX_DropdownNode* px_util_dropdown_node_create(const char* label, PX_DropdownNode* parent, usize_t iden, PX_Font* font, float font_size, void (*on_select)(PX_DropdownNode* node, void* identifier)) {
 	PX_DropdownNode raw_node = (PX_DropdownNode){
-        .label = NULL,
+        .label = label ? px_util_strdup(label) : NULL,
 		.identifier = iden,
         .on_select = on_select,
         .callback_data = NULL,
@@ -72,20 +178,14 @@ __PFUNC PX_DropdownNode* px_util_dropdown_node_create(const char* label, PX_Drop
         .scale = label ? (PX_Scale2){px_rs_text_width(font, label, font_size) + 5, font_size + 5} : (PX_Scale2){0},
         .rot = 0.0f
     };
+	if (label && !raw_node.label) return NULL;
 	
     PX_DropdownNode* node = alloc(sizeof(*node));
     if (!node) return NULL;
 
     *node = raw_node;
-	if (label) {
-		node->label = px_util_strdup(label, node);
-		if (!node->label) {
-			dealloc(node);
-			return NULL;
-		}
-	}
-    
-	
+	if (node->label) linkalloc((void*)node->label, node);
+
 	node->callback_data = (void*)&node->identifier;
 	if (!parent) return node;
 
@@ -119,19 +219,25 @@ __PFUNC void px_util_dropdown_destroy(PX_Dropdown* dd) {
 }
 
 __PFUNC PX_Property* px_util_property_add(const char* label, PX_PropertyType type, PX_Property* parent) {
-	PX_Property* pnode = (PX_Property*)exalloc(sizeof(PX_Property), ALLOC_MEMTYPE_READ | ALLOC_MEMTYPE_WRITE, parent, true);
+	char* pnode_label = label ? px_util_strdup(label) : NULL;
+	if (label && !pnode_label) return NULL;
+
+	PX_Property* pnode = (PX_Property*)alloc(sizeof(PX_Property));
 	if (!pnode) return NULL;
 	*pnode = (PX_Property){0};
 
-	pnode->label = label ? px_util_strdup(label, pnode) : NULL;
+	pnode->label = pnode_label;
 	pnode->type = type;
 	pnode->data_not_owned = false;
 	pnode->data_allocated = false;
+
+	if (pnode_label) linkalloc(pnode_label, pnode);
 
 	if (!parent) return pnode;
 	parent->next = pnode;
 	pnode->parent = parent;
 
+	linkalloc(pnode, parent);
 	return pnode;
 }
 

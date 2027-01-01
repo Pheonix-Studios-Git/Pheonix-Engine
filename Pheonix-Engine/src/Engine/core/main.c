@@ -17,7 +17,6 @@
 #include <Systems/window-sys.h>
 #include <Systems/event-sys.h>
 #include <Systems/rendering-sys.h>
-#include <Systems/rendering-sys/internal.h>
 #include <Systems/font.h>
 #include <Systems/rendering-sys/loader.h>
 #include <Systems/core/initializer.h>
@@ -148,7 +147,7 @@ PX_EditorGrid_2D engine_2drenderer_editor_grid = {
     .visible = true,
     .half_size = 100,
     .color = (const PX_Color4){(float)0x24, (float)0x24, (float)0x24, (float)0xFF},
-    .spacing = 5.0f
+    .spacing = 0.05f
 };
 static usize_t engine_2drenderer_gizmo_idx;
 
@@ -539,9 +538,10 @@ static void enginef_event_mouse_down(void) {
 		PX_Vector2 delta = (PX_Vector2){engine_mouse_x - engine_mouse_last_x, engine_mouse_y - engine_mouse_last_y};
 		u8 subID = (engine_picker_dragging_gizmo >> 8) & 0xFF;
 
+		float zoom = px_rs_get_scene_cam_2d_zoom();
 		switch (subID) {
-			case 0: engine_2drenderer_main_scene.active_object->local_transform.pos.x += delta.x / gscene_cam_2d.zoom; break; // X
-			case 1: engine_2drenderer_main_scene.active_object->local_transform.pos.y += delta.y / gscene_cam_2d.zoom; break; // Y
+			case 0: engine_2drenderer_main_scene.active_object->local_transform.pos.x += delta.x/zoom; break; // X
+			case 1: engine_2drenderer_main_scene.active_object->local_transform.pos.y += delta.y/zoom; break; // Y
 			default: break;
 		}
 	}
@@ -584,21 +584,51 @@ static void enginef_core_render(void) {
 
     // Gizmos
     if (engine_3drenderer_main_scene.active_object != NULL) {
-        if (engine_3drenderer_gizmo_idx > 0 && engine_3drenderer_gizmo_idx < engine_3drenderer_main_scene.editor_object_count) {
+        if (engine_3drenderer_gizmo_idx < engine_3drenderer_main_scene.editor_object_count) {
             PX_3D_Editor_Object* gizmo = &engine_3drenderer_main_scene.editor_objects[engine_3drenderer_gizmo_idx];
-            gizmo->local_transform = engine_3drenderer_main_scene.active_object->local_transform;
-            gizmo->world_transform = engine_3drenderer_main_scene.active_object->world_transform;
+            gizmo->world_transform = (PX_Transform3){.pos=(PX_Vector3){0}, .scale=(PX_Scale3){1,1,1}, .rot=(PX_Orientation3){0,0,0,1}};
+
+			PX_3D_Object* c = engine_3drenderer_main_scene.active_object;
+			PX_Transform3 finalT = px_util_transform3_combine(c->local_transform, c->world_transform);
+
+			while (c) {
+				c = c->parent;
+				if (!c) break;
+
+				PX_Transform3 finalPT = px_util_transform3_combine(c->local_transform, c->world_transform);
+				finalT = px_util_transform3_combine(finalPT, finalT);
+			}
+
+			gizmo->local_transform = finalT;
             gizmo->active = true;
         }
-    }
+    } else if (engine_3drenderer_gizmo_idx < engine_3drenderer_main_scene.editor_object_count) {
+		PX_3D_Editor_Object* gizmo = &engine_3drenderer_main_scene.editor_objects[engine_3drenderer_gizmo_idx];
+        gizmo->active = false;
+	}
 	if (engine_2drenderer_main_scene.active_object != NULL) {
-        if (engine_2drenderer_gizmo_idx > 0 && engine_2drenderer_gizmo_idx < engine_2drenderer_main_scene.editor_object_count) {
+        if (engine_2drenderer_gizmo_idx < engine_2drenderer_main_scene.editor_object_count) {
             PX_2D_Editor_Object* gizmo = &engine_2drenderer_main_scene.editor_objects[engine_2drenderer_gizmo_idx];
-            gizmo->local_transform = engine_2drenderer_main_scene.active_object->local_transform;
-            gizmo->world_transform = engine_2drenderer_main_scene.active_object->world_transform;
+            gizmo->world_transform = (PX_Transform2){.pos=(PX_Vector2){0}, .scale=(PX_Scale2){1,1}, .rot=0.0f};
+
+			PX_2D_Object* c = engine_2drenderer_main_scene.active_object;
+			PX_Transform2 finalT = px_util_transform2_combine(c->world_transform, c->local_transform);
+
+			while (c) {
+				c = c->parent;
+				if (!c) break;
+
+				PX_Transform2 finalPT = px_util_transform2_combine(c->world_transform, c->local_transform);
+				finalT = px_util_transform2_combine(finalPT, finalT);
+			}
+
+			gizmo->local_transform = finalT;
             gizmo->active = true;
         }
-    }
+    } else if (engine_2drenderer_gizmo_idx < engine_2drenderer_main_scene.editor_object_count) {
+		PX_2D_Editor_Object* gizmo = &engine_2drenderer_main_scene.editor_objects[engine_2drenderer_gizmo_idx];
+		gizmo->active = false;
+	}
 
 	// Resize Handling
 	if (engine_flag_panel_resize && engine_flag_panel_resize_panel && engine_flag_panel_resize_panel->anchor && engine_flag_panel_resize_panel->anchor->window) {

@@ -537,6 +537,7 @@ __PFUNC void px_rs_update_scene_cam_3d(PX_Vector2 mdelta, PX_EKeycodes key); // 
 __PFUNC void px_rs_update_scene_cam_2d(PX_Vector2 mdelta, PX_EKeycodes key); // Update the 2D Scene Camera
 __PFUNC void px_rs_config_scene_cam_3d(float mouse_sensitivity, float speed); // Configurate 3D Scene Camera
 __PFUNC void px_rs_config_scene_cam_2d(float speed); // Configurate 2D Scene Camera
+__PFUNC float px_rs_get_scene_cam_2d_zoom(void); // Get 2D Scene Camera Zoom factor
 __PFUNC t_err_codes px_rs_draw_panel(PX_AnchorRect local_viewport, PX_Transform2 transform, PX_Panel panel, bool fixed_on_screen); // Draw a UI Panel
 __PFUNC t_err_codes px_rs_draw_circle(PX_AnchorRect local_viewport, PX_Transform2 transform, PX_Circle circle, bool fixed_on_screen); // Draw a UI Circle (If the scale w/h differ, circle+rectangle shapes will be allowed to form)
 __PFUNC int px_rs_text_width(struct PX_Font* font, const char* text, float pixel_height); // Get Final Width of UI Text on Screen without Drawing it

@@ -21,7 +21,7 @@ varying vec4 v_color;
 
 float rounded_rect(vec2 p, vec2 half_size, float radius) {
     vec2 q = abs(p) - half_size + vec2(radius);
-    return length(max(q, 0.0)) - radius;
+    return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - radius;
 }
 
 float hash(vec2 p) {
@@ -39,10 +39,11 @@ void main() {
     vec2 quad_size = u_size + vec2(2.0 * pad);
     vec2 p = (v_uv - 0.5) * quad_size;
 
-	float d = u_is_circle ? (length(p) - u_size.x * 0.5) : rounded_rect(p, u_size * 0.5, u_corner_radius);
+	float radius = min(u_size.x, u_size.y) * 0.5;
+	float d = u_is_circle ? (length(p) - radius) : rounded_rect(p, u_size * 0.5, u_corner_radius);
 
-    float aa = max(fwidth(d), 0.5);
-	float alpha = 1.0 - smoothstep(0, aa, d);
+    float aa = max(fwidth(d), 0.00001);
+	float alpha = 1.0 - smoothstep(-0.5 * aa, 0.5 * aa, d);
     
     // Outer glow
     float glow = 0.0;
@@ -52,7 +53,7 @@ void main() {
         float t = 1.0 - clamp(max(d, 0.0) / u_glow_radius, 0.0, 1.0);
         glow = clamp(t * t * u_glow_strength, 0.0, 1.0);
 
-        float inner_radius = max(u_is_circle ? u_size.x * 0.5 : u_corner_radius, 1.0);
+        float inner_radius = max(u_is_circle ? radius : u_corner_radius, aa);
         inner_glow = (1.0 - smoothstep(0.0, inner_radius, -min(d, 0.0))) * u_glow_strength;
     }
 

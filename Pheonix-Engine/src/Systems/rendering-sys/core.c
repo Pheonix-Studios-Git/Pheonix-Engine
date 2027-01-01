@@ -2,8 +2,6 @@
 #include <pio.h>
 #include <pmaths.h>
 
-#include <cglm/cglm.h>
-
 #include <Common/event-sys/keycodes.h>
 
 #include <Systems/decoders/unicode.h>
@@ -18,123 +16,21 @@
 #define __PHEONIX_ENGINE__RENDERING_SYS__VULKAN_NO_INC__
 #include <Systems/rendering-sys/vulkan.h>
 
+#include <cglm/cglm.h>
+
 struct batch_sys_2d gr_batch_2d_raw = {0};
 struct batch_sys_3d gr_batch_3d_raw = {0};
 struct batch_sys_2d* gr_batch_2d = &gr_batch_2d_raw;
 struct batch_sys_3d* gr_batch_3d = &gr_batch_3d_raw;
 
 struct scene_cam_3d gscene_cam_3d = {0};
-struct scene_cam_2d gscene_cam_2d = {.zoom=10.0f};
+struct scene_cam_2d gscene_cam_2d = {.zoom=250.0f};
 
 PX_AnchorRect viewport_3d = {0};
 PX_AnchorRect viewport_2d = {0};
 
 static PX_GPU_Backend current_backend = __PHEONIX_ENGINE__RENDERING_SYS__DEFAULT_BACKEND__;
 static bool backend_initialized = false;
-
-static PX_Transform3 combine_transform3(PX_Transform3 parent, PX_Transform3 local) {
-    PX_Transform3 out = {0};
-
-    out.scale.w = parent.scale.w * local.scale.w;
-    out.scale.h = parent.scale.h * local.scale.h;
-    out.scale.l = parent.scale.l * local.scale.l;
-
-    versor p = {
-        parent.rot.x,
-        parent.rot.y,
-        parent.rot.z,
-        parent.rot.w
-    };
-
-    versor l = {
-        local.rot.x,
-        local.rot.y,
-        local.rot.z,
-        local.rot.w
-    };
-
-    versor r;
-    glm_quat_mul(p, l, r);
-
-    out.rot.x = r[0];
-    out.rot.y = r[1];
-    out.rot.z = r[2];
-    out.rot.w = r[3];
-
-    vec3 lp = {
-        local.pos.x,
-        local.pos.y,
-        local.pos.z
-    };
-
-    lp[0] *= parent.scale.w;
-    lp[1] *= parent.scale.h;
-    lp[2] *= parent.scale.l;
-
-    glm_quat_rotatev(p, lp, lp);
-
-    out.pos.x = parent.pos.x + lp[0];
-    out.pos.y = parent.pos.y + lp[1];
-    out.pos.z = parent.pos.z + lp[2];
-
-    return out;
-}
-
-static PX_Transform2 combine_transform2(PX_Transform2 parent, PX_Transform2 local) {
-    PX_Transform2 out = {0};
-
-    out.scale.w = parent.scale.w * local.scale.w;
-    out.scale.h = parent.scale.h * local.scale.h;
-
-    out.rot = parent.rot + local.rot;
-
-    float x = local.pos.x * (float)parent.scale.w;
-    float y = local.pos.y * (float)parent.scale.h;
-
-    float c = (float)cos((double)parent.rot);
-    float s = (float)sin((double)parent.rot);
-
-    float rotated_x = x * c - y * s;
-    float rotated_y = x * s + y * c;
-
-    out.pos.x = parent.pos.x + (int)round((double)rotated_x);
-    out.pos.y = parent.pos.y + (int)round((double)rotated_y);
-
-    return out;
-}
-
-static PX_Transform2 combine_transform2_as_container(PX_Transform2 parent, PX_Transform2 local) {
-    PX_Transform2 out = {0};
-
-    out.scale.w = local.scale.w;
-    out.scale.h = local.scale.h;
-	out.rot = parent.rot + local.rot;
-
-	float c = (float)cos((double)parent.rot);
-    float s = (float)sin((double)parent.rot);
-
-	float rotated_x = local.pos.x * c - local.pos.y * s;
-    float rotated_y = local.pos.x * s + local.pos.y * c;
-
-    out.pos.x = parent.pos.x + rotated_x;
-    out.pos.y = parent.pos.y + rotated_y;
-    return out;
-}
-
-static PX_Transform2 rotated_aabb(PX_Transform2 t) {
-    float c = (float)fabs(cos((double)t.rot)), s = (float)fabs(sin((double)t.rot));
-
-    float hw = t.scale.w * 0.5f, hh = t.scale.h * 0.5f;
-    float ex = hw * c + hh * s;
-    float ey = hw * s + hh * c;
-
-    PX_Transform2 o = {0};
-    o.pos.x = t.pos.x + hw - ex;
-    o.pos.y = t.pos.y + hh - ey;
-    o.scale.w = ex * 2.0f;
-    o.scale.h = ey * 2.0f;
-    return o;
-}
 
 static PX_Transform2 apply_camera_2d(PX_Transform2 transform, PX_Transform2 viewport) {
 	float center_x = viewport.pos.x + viewport.scale.w * 0.5f;
@@ -295,7 +191,7 @@ static void push_2d_quad(PX_Transform2 container, PX_Transform2 t, PX_Color4 c, 
 	b->visible = true;
 
 	PX_Transform2 transform = fixed_on_screen ? t : apply_camera_2d(t, container);
-	if (!is_transform_visible(rotated_aabb(transform), container)) {
+	if (!is_transform_visible(px_util_transform2_rotated_aabb(transform), container)) {
 		b->visible = false;
 		return;
 	}
@@ -382,14 +278,17 @@ static void push_2d_grid(PX_EditorGrid_2D* grid, PX_Transform2 container, struct
     const float right = container.pos.x + container.scale.w;
     const float bottom = container.pos.y + container.scale.h;
 
-    const float spacing = grid->spacing;
+	const float zoom = gscene_cam_2d.zoom;
+	float spacing = grid->spacing;
+	float screen_spacing = spacing * zoom;
+	while (screen_spacing < 40.0f) {spacing *= 2.0f; screen_spacing *= 2.0f;}
 
-	float half_view_x = (float)ceil((double)((container.scale.w / gscene_cam_2d.zoom) / spacing));
-	float half_view_y = (float)ceil((double)((container.scale.h / gscene_cam_2d.zoom) / spacing));
+	float half_view_x = (float)ceil((double)(container.scale.w / zoom / spacing));
+	float half_view_y = (float)ceil((double)(container.scale.h / zoom / spacing));
 	float half_view = max(half_view_x, half_view_y);
 
     float cam_x = (float)floor((double)(gscene_cam_2d.position[0] / spacing)) * spacing;
-    float cam_y = (float)floor((double)(gscene_cam_2d.position[1] / spacing)) * spacing;
+	float cam_y = (float)floor((double)(gscene_cam_2d.position[1] / spacing)) * spacing;
 
 	const float r = grid->color.r / 255.0f;
     const float g = grid->color.g / 255.0f;
@@ -438,19 +337,25 @@ static void push_2d_grid(PX_EditorGrid_2D* grid, PX_Transform2 container, struct
 }
 
 static void push_2d_line_quad(PX_Transform2 container, PX_Color4 color, PX_Vector2 start, PX_Vector2 end, float thickness, struct batch_2d* batch, bool fixed_on_screen) {
+	if (thickness <= 0.0f) return;
+
     PX_Vector2 delta = {.x=end.x-start.x, .y=end.y-start.y};
 
-    float length = (float)sqrt((double)(delta.x * delta.x + delta.y * delta.y));
+	float zoom = fixed_on_screen ? 1.0f : max(gscene_cam_2d.zoom, 0.01f);
+	float world_thickness = thickness / zoom;
+
+	float length = (float)sqrt((double)(delta.x * delta.x + delta.y * delta.y));
     if (length < 0.001f) return;
+	float world_length = length / zoom;
 
     PX_Transform2 t = (PX_Transform2){
         .pos = (PX_Vector2){
-            .x = (start.x + end.x) * 0.5f - length * 0.5f,
-            .y = (start.y + end.y) * 0.5f - thickness * 0.5f
+            .x = start.x + (delta.x/zoom) * 0.5f - world_length * 0.5f,
+            .y = start.y + (delta.y/zoom) * 0.5f - world_thickness * 0.5f
         },
         .scale = (PX_Scale2){
-            .w = length,
-            .h = thickness
+            .w = world_length,
+            .h = world_thickness
         },
         .rot = (float)atan2((double)delta.y, (double)delta.x)
     };
@@ -745,7 +650,7 @@ __PFUNC void px_rs_update_scene_cam_2d(PX_Vector2 mdelta, PX_EKeycodes key) {
 			float zoom_factor = (key == EKeycode_MouseScrollUp) ? 1.1f : (1.0f / 1.1f);
 			float new_zoom = old_zoom * zoom_factor;
 
-			if (new_zoom > 20.0f) new_zoom = 20.0f;
+			if (new_zoom > 400.0f) new_zoom = 400.0f;
 			if (new_zoom < 0.5f) new_zoom = 0.5f;
 
 			// MDelta here is just mouse coords
@@ -780,6 +685,10 @@ __PFUNC void px_rs_config_scene_cam_3d(float mouse_sensitivity, float speed) {
 
 __PFUNC void px_rs_config_scene_cam_2d(float speed) {
     if (speed > 0.0f) gscene_cam_2d.move_speed = speed;
+}
+
+__PFUNC float px_rs_get_scene_cam_2d_zoom(void) {
+	return gscene_cam_2d.zoom;
 }
 
 __PFUNC int px_rs_text_width(PX_Font* font, const char* text, float pixel_height) {
@@ -866,7 +775,7 @@ __PFUNC t_err_codes px_rs_draw_circle(PX_AnchorRect local_viewport, PX_Transform
 __PFUNC t_err_codes px_rs_render_text(const char* text, float pixel_height, PX_AnchorRect local_viewport, PX_Vector2 pos, PX_Color4 color, PX_Font* font) {
 	if (!text) return ERR_INVALID_ARGUMENTS;
 	PX_Transform2 lvt = px_util_convert_anchor_to_transform(local_viewport);
-	PX_Vector2 fpos = (combine_transform2_as_container(lvt, (PX_Transform2){.pos=pos, .scale=(PX_Scale2){1,1}, .rot=0})).pos;
+	PX_Vector2 fpos = (px_util_transform2_combine_as_container(lvt, (PX_Transform2){.pos=pos, .scale=(PX_Scale2){1,1}, .rot=0})).pos;
 
     int start_vertex = gr_batch_2d->vertex_count;
     float scale = pixel_height / (px_sdf_ascent(font) - px_sdf_descent(font));
@@ -914,13 +823,25 @@ __PFUNC t_err_codes px_rs_render_text(const char* text, float pixel_height, PX_A
 }
 
 __PFUNC t_err_codes px_rs_draw_line(PX_AnchorRect local_viewport, PX_Vector2 start, PX_Vector2 end, float thickness, PX_Panel visual, bool fixed_on_screen) {
-	if (thickness < 1.0f) return ERR_INVALID_ARGUMENTS;
+	PX_Transform2 lvt = px_util_convert_anchor_to_transform(local_viewport);
+	bool valid_tex = (visual.texture && visual.texture->handle != PX_RS_GPU_INVALID_HANDLE);
 
-	PX_Vector2 delta = (PX_Vector2){.x=end.x-start.x, .y=end.y-start.y};
-	float length = (float)sqrt((double)(delta.x * delta.x + delta.y * delta.y));
-	float angle = (float)atan2((double)delta.y, (double)delta.x);
+	struct batch_2d b = {0};
+    push_2d_line_quad(lvt, visual.color, start, end, thickness, &b, fixed_on_screen);
 
-	return px_rs_draw_panel(local_viewport, (PX_Transform2){.pos=start, .scale=(PX_Scale2){.w=length, .h=thickness}, .rot=angle}, visual, fixed_on_screen);
+    b.type = BATCH_2D_PANEL;
+    b.texel_size = valid_tex ? visual.texel_size : (PX_Scale2){1, 1};
+    b.corner_radius = visual.cradius;
+    b.noise = visual.noise;
+	b.glow_color = visual.glow_color;
+	b.glow_radius = visual.glow_radius;
+	b.glow_strength = visual.glow_strength;
+    b.texture = valid_tex ? visual.texture->handle : (PX_GPU_Handle)get_blank_tex();
+	b.pure_color = false;
+	b.switch_fbo = false;
+
+    push_2d_batch(&b);
+    return ERR_SUCCESS;
 }
 
 static t_err_codes px_rs_draw_dropdown_node(PX_AnchorRect local_viewport, PX_DropdownNode* node, PX_Transform2 menu_transform, PX_Vector2 text_start_off, PX_Dropdown* dd, bool vertical) {
@@ -928,7 +849,7 @@ static t_err_codes px_rs_draw_dropdown_node(PX_AnchorRect local_viewport, PX_Dro
 	PX_Transform2 lvt = px_util_convert_anchor_to_transform(local_viewport);
 	PX_DropdownNode* cnode = node;
 	
-	PX_Transform2 node_txt_transform = combine_transform2_as_container(menu_transform, (PX_Transform2){.pos=text_start_off, .scale=node->scale, .rot=node->rot});
+	PX_Transform2 node_txt_transform = px_util_transform2_combine_as_container(menu_transform, (PX_Transform2){.pos=text_start_off, .scale=node->scale, .rot=node->rot});
 	while (cnode) {
 		// Draw Node
 		cnode->rendered_transform = (PX_Transform2){
@@ -1058,7 +979,7 @@ __PFUNC t_err_codes px_rs_draw_editor_objects_3d(PX_Scene_3D* scene) {
         if (!obj->active) continue;
         PX_Transform3 localT = obj->local_transform;
         PX_Transform3 worldT = obj->world_transform;
-        PX_Transform3 finalT = combine_transform3(worldT, localT);
+        PX_Transform3 finalT = px_util_transform3_combine(worldT, localT);
 
         switch (obj->type){
             case PX_RS_OBJECT_3D_EDITOR_GRID: {
@@ -1152,7 +1073,7 @@ __PFUNC t_err_codes px_rs_draw_editor_objects_2d(PX_AnchorRect local_viewport, P
         if (!obj->active) continue;
         PX_Transform2 localT = obj->local_transform;
         PX_Transform2 worldT = obj->world_transform;
-        PX_Transform2 finalT = combine_transform2(worldT, localT);
+        PX_Transform2 finalT = px_util_transform2_combine(worldT, localT);
 
         switch (obj->type){
             case PX_RS_OBJECT_2D_EDITOR_GRID: {
@@ -1163,15 +1084,15 @@ __PFUNC t_err_codes px_rs_draw_editor_objects_2d(PX_AnchorRect local_viewport, P
             }
             case PX_RS_OBJECT_2D_EDITOR_GIZMO: {
 				if (!obj->ex_data) continue;
-                PX_Vector2 GXep = (PX_Vector2){finalT.pos.x - 25, finalT.pos.y};
+                PX_Vector2 GXep = (PX_Vector2){finalT.pos.x - 50, finalT.pos.y};
 				
 				PX_Color4 xcolor = (obj->ex_data && *(bool*)obj->ex_data) ? (PX_Color4){(float)0x75,(float)0x0,(float)0x0,(float)0xFF} : (PX_Color4){(float)0xFF,(float)0x0,(float)0x0,(float)0xFF};
-				push_2d_line_quad(lvt, xcolor, finalT.pos, GXep, 1.0f, &batch, false);
+				push_2d_line_quad(lvt, xcolor, finalT.pos, GXep, 3.0f, &batch, false);
                 push_2d_batch(&batch);
 
-				PX_Vector2 GYep = (PX_Vector2){finalT.pos.x, finalT.pos.y - 25}; // Upwards
+				PX_Vector2 GYep = (PX_Vector2){finalT.pos.x, finalT.pos.y - 50}; // Upwards
 				PX_Color4 ycolor = (obj->ex_data && *(bool*)obj->ex_data) ? (PX_Color4){(float)0x00,(float)0x75,(float)0x0,(float)0xFF} : (PX_Color4){(float)0x00,(float)0xFF,(float)0x0,(float)0xFF};
-				push_2d_line_quad(lvt, ycolor, finalT.pos, GYep, 1.0f, &batch, false);
+				push_2d_line_quad(lvt, ycolor, finalT.pos, GYep, 3.0f, &batch, false);
                 push_2d_batch(&batch);
                 
                 // Picker
@@ -1181,7 +1102,7 @@ __PFUNC t_err_codes px_rs_draw_editor_objects_2d(PX_AnchorRect local_viewport, P
                     .b = (float)(u8)0x0 // SubID -> 0=X, 1=Y
                 };
 
-				push_2d_line_quad(lvt, (PX_Color4){main_color.r, main_color.g, (float)0x0, (float)0xFF}, finalT.pos, GXep, 1.0f, &batch, false);
+				push_2d_line_quad(lvt, (PX_Color4){main_color.r, main_color.g, (float)0x0, (float)0xFF}, finalT.pos, GXep, 3.0f, &batch, false);
                 batch.fbo = (PX_GPU_Handle)get_flat_fbo(true);
                 batch.switch_fbo = true;
                 batch.pure_color = true;
@@ -1191,7 +1112,7 @@ __PFUNC t_err_codes px_rs_draw_editor_objects_2d(PX_AnchorRect local_viewport, P
                 batch.fbo_h = sscale.h;
                 push_2d_batch(&batch);
 
-				push_2d_line_quad(lvt, (PX_Color4){main_color.r, main_color.g, (float)0x1, (float)0xFF}, finalT.pos, GYep, 1.0f, &batch, false);
+				push_2d_line_quad(lvt, (PX_Color4){main_color.r, main_color.g, (float)0x1, (float)0xFF}, finalT.pos, GYep, 3.0f, &batch, false);
                 batch.fbo = (PX_GPU_Handle)get_flat_fbo(true);
                 batch.switch_fbo = true;
                 batch.pure_color = true;
@@ -1216,7 +1137,7 @@ __PFUNC t_err_codes px_rs_draw_scene_3d(PX_Scene_3D* scene) {
         if (!obj->active) continue;
         PX_Transform3 localT = obj->local_transform;
         PX_Transform3 worldT = obj->world_transform;
-        PX_Transform3 finalT = combine_transform3(worldT, localT);
+        PX_Transform3 finalT = px_util_transform3_combine(worldT, localT);
 
         struct batch_3d batch = {0};
         batch.depth_override = false;
@@ -1262,8 +1183,8 @@ static t_err_codes draw_scene_2d_recursive(PX_AnchorRect local_viewport, PX_2D_O
 	if (!obj->active) return ERR_SUCCESS;
 	PX_Transform2 localT = obj->local_transform;
 	PX_Transform2 worldT = obj->world_transform;
-	PX_Transform2 finalT = combine_transform2(worldT, localT);
-	if (parent_finalT) finalT = combine_transform2(finalT, *parent_finalT);
+	PX_Transform2 finalT = px_util_transform2_combine(worldT, localT);
+	if (parent_finalT) finalT = px_util_transform2_combine(finalT, *parent_finalT);
 
 	switch (obj->type){
 		case PX_RS_OBJECT_2D_TYPE_PANEL: {

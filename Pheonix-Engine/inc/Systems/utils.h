@@ -7,9 +7,13 @@
 
 #include <Common/event-sys/keycodes.h>
 
-__PFUNC char* px_util_strdup(const char* s, void* link);
+__PFUNC char* px_util_strdup(const char* s);
 __PFUNC PX_Transform2 px_util_convert_anchor_to_transform(PX_AnchorRect r);
 __PFUNC PX_AnchorRect px_util_convert_transform_to_anchor(PX_Transform2 t, PX_Window* win);
+__PFUNC PX_Transform3 px_util_transform3_combine(PX_Transform3 parent, PX_Transform3 local);
+__PFUNC PX_Transform2 px_util_transform2_combine(PX_Transform2 parent, PX_Transform2 local);
+__PFUNC PX_Transform2 px_util_transform2_combine_as_container(PX_Transform2 parent, PX_Transform2 local);
+__PFUNC PX_Transform2 px_util_transform2_rotated_aabb(PX_Transform2 t);
 __PFUNC PX_DropdownNode* px_util_dropdown_node_create(const char* label, PX_DropdownNode* parent, usize_t iden, PX_Font* font, float font_size, void (*on_select)(PX_DropdownNode* node, void* identifier));
 __PFUNC void px_util_dropdown_node_destroy(PX_DropdownNode* node);
 __PFUNC void px_util_dropdown_destroy(PX_Dropdown* dd);
